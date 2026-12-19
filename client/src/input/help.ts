@@ -140,8 +140,7 @@ export function openInputHelp(page: 'pad' | 'touch' | 'keys' = 'pad', padName = 
             <circle cx="56" cy="118" r="28" fill="#c0c0c0" fill-opacity=".8" stroke="#000"/><circle cx="62" cy="112" r="11" fill="#e8e8e8" stroke="#000"/>
             <circle cx="268" cy="126" r="16" fill="#c0c0c0" stroke="#000"/><text x="268" y="130" font-size="8" text-anchor="middle">Jump</text>
             <circle cx="236" cy="106" r="16" fill="#c0c0c0" stroke="#000"/><text x="236" y="110" font-size="8" text-anchor="middle">Attack</text>
-            <circle cx="262" cy="88" r="10" fill="#c0c0c0" stroke="#000"/><text x="262" y="91" font-size="6" text-anchor="middle">Alt</text>
-            <circle cx="242" cy="80" r="10" fill="#c0c0c0" stroke="#000"/><text x="242" y="83" font-size="6" text-anchor="middle">Spin</text>
+            <circle cx="262" cy="88" r="10" fill="#c0c0c0" stroke="#000"/><text x="262" y="91" font-size="6" text-anchor="middle">Kick</text>
             <circle cx="218" cy="84" r="9" fill="#c0c0c0" stroke="#000"/><text x="218" y="87" font-size="6" text-anchor="middle">Style</text>
             <rect x="22" y="20" width="46" height="6" fill="#3a3" stroke="#000"/><text x="72" y="26" font-size="6">health</text>
             <rect x="200" y="20" width="98" height="14" fill="#c0c0c0" stroke="#000"/><text x="249" y="30" font-size="7" text-anchor="middle">Menu  Play  Set  Turn</text>
@@ -158,8 +157,7 @@ export function openInputHelp(page: 'pad' | 'touch' | 'keys' = 'pad', padName = 
           <tr><td><b>Two fingers</b></td><td>slide the editor camera sideways or up and down</td></tr>
           <tr><td><b>Jump</b></td><td>hold to jump (with a saber: hold longer to jump higher)</td></tr>
           <tr><td><b>Attack</b></td><td>hold to attack, or use the building tool in hand (shown when you hold something)</td></tr>
-          <tr><td><b>Alt</b></td><td>alt attack (kicks, kata), with a saber</td></tr>
-          <tr><td><b>Spin</b></td><td>with a saber: hold with the stick forward and Attack for a spin attack</td></tr>
+          <tr><td><b>Kick</b></td><td>double saber with both blades lit: kick with the stick pushed; with Attack, standing still, the kata</td></tr>
           <tr><td><b>Style</b></td><td>saber stance, or the double saber's second blade</td></tr>
           <tr><td><b>Up, Down</b></td><td>fly up and down (editor)</td></tr>
           <tr><td><b>Menu, Play, Set, Turn</b></td><td>game menu, play / edit, building tools / weapons (in play), turn the brick (or change the tool's option)</td></tr>

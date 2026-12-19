@@ -191,8 +191,10 @@ body.playing #touch-ui [data-mode='edit'] {
 body:not([data-held]).playing #touch-ui .tc-rotate {
   display: none;
 }
-/* Alt, Spin and Style only act with a saber in hand (input/touch.ts sync); customizing shows them all */
-body.playing #touch-ui:not(.tc-saber):not(.tc-customizing) :is(.tc-alt, .tc-duck, .tc-stance) {
+/* Style only acts with a saber in hand, Kick only with the double saber's two blades lit
+   (input/touch.ts sync); customizing shows them all */
+body.playing #touch-ui:not(.tc-saber):not(.tc-customizing) .tc-stance,
+body.playing #touch-ui:not(.tc-staff):not(.tc-customizing) .tc-alt {
   display: none;
 }
 /* the building row: Turn back, Tip, Flip, Group (Shift), Fine (Alt), Cancel; only while a building
@@ -326,10 +328,6 @@ body.playing #touch-ui:not(.tc-saber):not(.tc-customizing) :is(.tc-alt, .tc-duck
 .tc-alt {
   right: 6px;
   bottom: 86px;
-}
-.tc-duck {
-  right: 70px;
-  bottom: 144px;
 }
 .tc-stance {
   right: 140px;
@@ -626,21 +624,21 @@ body.input-touch.in-game #hotbar .slot img {
 body.input-touch.in-game #hotbar .set-label {
   display: none;
 }
-/* the scoreboard under the button row */
-body.input-touch.in-game #scoreboard {
-  top: 52px !important;
-  right: max(4px, env(safe-area-inset-right)) !important;
-}
 }
 /* upright phones: the health bar top left, the button row beside it, the scoreboard below both */
 @media (orientation: portrait) {
 body.input-touch.in-game .tc-top {
   max-width: calc(100vw - 170px);
 }
-body.input-touch.in-game #scoreboard {
-  top: 132px !important;
-  right: max(4px, env(safe-area-inset-right)) !important;
 }
+/* the scoreboard just under the button row, wherever that row ends (it can wrap to two lines, or be
+   sized up: input/touch.ts keeps --tc-top-bottom), and never down into the buttons: a long list
+   scrolls */
+body.input-touch.in-game #scoreboard {
+  top: calc(var(--tc-top-bottom, 44px) + 6px) !important;
+  right: max(4px, env(safe-area-inset-right)) !important;
+  max-height: max(70px, calc(100vh - var(--tc-top-bottom, 44px) - 12px - var(--tc-floor, 28px) - 170px));
+  overflow-y: auto;
 }
 /* touch screens: health as a short bar across with the number beside it */
 body.input-touch.in-game #healthbar {
@@ -947,6 +945,144 @@ body.mobile.input-touch.in-game:not(.playing) #panel {
     width: auto !important;
     left: 0 !important;
   }
+}
+
+/* ==== phone pages: compact title, centred content, scrolling you can see, a proper button bar ==== */
+/* held sideways the title bar gives its height back to the content */
+@media (max-height: 500px) {
+  body.mobile .dialog > .dialog-title,
+  body.mobile .m-window > .dialog-title,
+  body.mobile #controls-screen > .dialog-title {
+    min-height: 32px;
+    font-size: 16px;
+  }
+}
+/* the content: centred, no wider than reads well (wide screens get margins, phones the full width);
+   shadows at the top and bottom edges show there is more to scroll to */
+body.mobile .m-window:not(.m-modal):not(.m-char-side) > .m-body,
+body.mobile .dialog:not(#tc-custom) .dialog-body,
+body.mobile .input-help .ih-body {
+  padding-left: max(10px, calc((100% - 880px) / 2));
+  padding-right: max(10px, calc((100% - 880px) / 2));
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  background:
+    linear-gradient(var(--face) 30%, rgba(192, 192, 192, 0)) center top,
+    linear-gradient(rgba(192, 192, 192, 0), var(--face) 70%) center bottom,
+    radial-gradient(farthest-side at 50% 0, rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0)) center top,
+    radial-gradient(farthest-side at 50% 100%, rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0)) center bottom;
+  background-color: var(--face);
+  background-repeat: no-repeat;
+  background-size: 100% 28px, 100% 28px, 100% 12px, 100% 12px;
+  background-attachment: local, local, scroll, scroll;
+}
+/* a scroll bar you can see and grab (Android; iOS shows its own while scrolling) */
+body.mobile ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+body.mobile ::-webkit-scrollbar-thumb {
+  background: #8a8a8a;
+  border-radius: 4px;
+}
+body.mobile ::-webkit-scrollbar-track {
+  background: transparent;
+}
+/* the button bar: along the bottom edge, set off from the content, buttons a thumb can hit */
+body.mobile .m-window:not(.m-modal):not(.m-char-side) > .m-foot {
+  flex: none;
+  flex-wrap: wrap;
+  border-top: 2px groove var(--hi);
+  padding: 6px max(10px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+}
+body.mobile .m-window > .m-foot button {
+  min-height: 40px;
+  min-width: 84px;
+  font-size: 15px;
+}
+/* Play Online: the lobby list fills the page instead of stopping halfway */
+body.mobile .m-window.m-online > .m-body {
+  display: flex;
+  flex-direction: column;
+}
+body.mobile .m-window.m-online .m-table-wrap {
+  flex: 1 1 auto;
+  max-height: none;
+  min-height: 120px;
+}
+/* the game menu: its buttons in the middle of the page, not stuck to the top */
+body.mobile #game-menu .gm-list {
+  margin: auto;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+/* game settings (Level Settings, Host Settings): the tab page fills the page and scrolls; OK and
+   Cancel stay in view along the bottom */
+body.mobile .dialog.settings-dialog > .dialog-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+body.mobile .dialog.settings-dialog .tab-page {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+}
+body.mobile .dialog.settings-dialog > .dialog-body > .buttons {
+  flex: none;
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+  border-top: 2px groove var(--hi);
+  padding: 6px 0 calc(6px + env(safe-area-inset-bottom));
+}
+body.mobile .dialog.settings-dialog > .dialog-body > .buttons button {
+  min-height: 40px;
+  min-width: 84px;
+  font-size: 15px;
+}
+/* Build a Level held sideways: the templates get most of the width, three to a row, so the size
+   and colour options under them come into view */
+@media (orientation: landscape) {
+  body.mobile .m-window.m-build .m-cols > .m-col:first-child {
+    flex: 1.7;
+  }
+  body.mobile .m-window.m-build .m-template-list {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+/* touch help held sideways: the phone drawing on the left (staying in view), what each control does
+   on the right, instead of the drawing taking the whole page */
+@media (orientation: landscape) {
+  body.mobile .input-help .ih-body:has(> .ih-touch) {
+    display: grid;
+    grid-template-columns: minmax(220px, 40%) 1fr;
+    column-gap: 12px;
+    align-items: start;
+  }
+  body.mobile .input-help .ih-body:has(> .ih-touch) > .ih-touch {
+    grid-row: 1 / span 2;
+    position: sticky;
+    top: 0;
+  }
+  body.mobile .input-help .ih-body:has(> .ih-touch) > :not(.ih-touch) {
+    grid-column: 2;
+  }
+  body.mobile .input-help .ih-body > .ih-touch .ih-phone {
+    width: 100%;
+  }
+}
+/* Build a Level's Create (its main action, inside the template column): as big as the bar's buttons */
+body.mobile .m-window.m-build .m-col button.m-primary {
+  min-height: 40px;
+  min-width: 120px;
+  font-size: 15px;
+}
+/* small questions: in the middle of the screen */
+body.mobile .m-window.m-modal {
+  top: 50% !important;
 }
 
 /* phones: notices under the top row, wrapped */

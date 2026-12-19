@@ -27,8 +27,7 @@ const LABELS: Record<string, string> = {
   stick: 'Move stick',
   jump: 'Jump',
   attack: 'Attack',
-  alt: 'Alt attack',
-  duck: 'Spin (saber)',
+  alt: 'Kick (double saber)',
   stance: 'Style (saber)',
   up: 'Fly up',
   down: 'Fly down',
@@ -112,14 +111,12 @@ const CSS = `
      Jump is as low as the hotbar, so the bar has the bottom of the screen between the thumbs. */
   #touch-ui .tc-attack { right: calc(80px * var(--s)); bottom: calc(60px * var(--s)); }
   #touch-ui .tc-alt { right: calc(6px * var(--s)); bottom: calc(86px * var(--s)); }
-  #touch-ui .tc-duck { right: calc(70px * var(--s)); bottom: calc(144px * var(--s)); }
   #touch-ui .tc-stance { right: calc(140px * var(--s)); bottom: calc(140px * var(--s)); }
   #touch-ui .tc-up { bottom: calc(86px * var(--s)); }
   /* left-handed: each button's offset from the right edge of the cluster becomes one from the left */
   #touch-ui.tc-mirror .tc-jump, #touch-ui.tc-mirror .tc-up, #touch-ui.tc-mirror .tc-down { right: auto; left: 0; }
   #touch-ui.tc-mirror .tc-attack { right: auto; left: calc(80px * var(--s)); }
   #touch-ui.tc-mirror .tc-alt { right: auto; left: calc(6px * var(--s)); }
-  #touch-ui.tc-mirror .tc-duck { right: auto; left: calc(70px * var(--s)); }
   #touch-ui.tc-mirror .tc-stance { right: auto; left: calc(140px * var(--s)); }
   #touch-ui .tc-btn.tc-placed, #touch-ui .tc-stick.tc-placed { transform: translate(-50%, -50%); }
   #touch-ui.tc-customizing { z-index: 60; display: block !important; }

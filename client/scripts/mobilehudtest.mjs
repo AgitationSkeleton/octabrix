@@ -68,7 +68,7 @@ for (const size of SIZES) {
       };
       const items = {
         hotbar: r('#hotbar'), health: r('#healthbar'), stick: r('.tc-stick'), top: r('.tc-top'), scores: r('#scoreboard'),
-        jump: r('.tc-jump'), attack: r('.tc-attack'), alt: r('.tc-alt'), spin: r('.tc-duck'), style: r('.tc-stance'),
+        jump: r('.tc-jump'), attack: r('.tc-attack'), kick: r('.tc-alt'), style: r('.tc-stance'),
         build: r('.tc-build'), panel: r('#panel'),
       };
       for (const k of Object.keys(items)) if (!items[k]) delete items[k];
@@ -122,7 +122,7 @@ for (const size of SIZES) {
       const p = problems(L);
       if (!L.items.attack) p.push('no Attack with an item in hand');
       if (p.length) bad.push(`#${i + 1} (${L.held}): ${p.join(', ')}`);
-      if (!saberShot && L.items.alt) {
+      if (!saberShot && L.items.kick) {
         saberShot = true;
         await page.screenshot({ path: `${outDir}/${size.name}-saber.png` });
       }
@@ -135,6 +135,14 @@ for (const size of SIZES) {
     check(`${size.name}: every ${set} item in hand (${n})`, bad.length === 0, bad.join(' | '));
     if (set === 'build') await tapSel('.tc-swap');
   }
+  // controls sized up (Customize > Size): the top row wraps; the scoreboard still sits under it
+  await tapSel('#hotbar .slot', 0);
+  await ev(() => document.getElementById('touch-ui').style.setProperty('--tc-scale', '1.6'));
+  await frames(6);
+  const LB = await layout();
+  const sb = LB.items.scores, tr = LB.items.top;
+  check(`${size.name}: controls at 1.6x, scoreboard under the top row`, !!sb && !!tr && sb.t >= tr.b && !(sb.l < tr.r && tr.l < sb.r && sb.t < tr.b), JSON.stringify({ top: tr, scores: sb }));
+  if (size.name === 'phone') await page.screenshot({ path: `${outDir}/${size.name}-big-controls.png` });
   check(`${size.name}: no page errors`, errors.length === 0, errors.join(' | '));
   await ctx.close();
 }

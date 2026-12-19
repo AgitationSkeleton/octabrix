@@ -1,3 +1,16 @@
+## Octabrix 1.1.3
+
+### Phones and tablets
+- Menus make better use of the screen: a compact title bar, content centred, shadows at the edges (and a scroll bar) where a page scrolls, and a button bar along the bottom with buttons sized for thumbs.
+- Play Online's lobby list fills the page; the game menu sits in the middle of the screen.
+- Level Settings and Host Settings keep OK and Cancel in view.
+- Build a Level held sideways shows the templates three to a row, so the size and colour options come into view.
+- The scoreboard sits under the button row even when that row wraps or the controls are sized up.
+
+### Saber
+- Alt attack is now called Kick (the double saber's kicks and kata, with both blades lit); on touch its button only shows then.
+- The Spin button and its key are gone.
+
 ## Octabrix 1.1.2
 
 ### Phones and tablets

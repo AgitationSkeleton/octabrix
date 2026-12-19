@@ -577,9 +577,9 @@ export class InputManager {
     if (this.touch && this.touch.attackPulse > 0) this.touch.attackPulse -= dt;
 
     // touch: the building row shows while a building tool is in use (editor build set, or in hand in play)
-    this.touch?.sync(!!g && (g.play.active ? !!g.play.buildTool : g.editSet() === 'build'), !!g && g.play.active && g.play.saberInHand, !!g && g.play.active && g.play.slot !== 'none');
+    this.touch?.sync(!!g && (g.play.active ? !!g.play.buildTool : g.editSet() === 'build'), !!g && g.play.active && g.play.saberInHand, !!g && g.play.active && g.play.slot !== 'none', !!g && g.play.active && g.play.staffInHand);
     // the first time in the editor with touch: how the gestures work (once per device)
-    if (g && this.kind === 'touch' && !g.play.active && !this.gestureTipShown) {
+    if (g && this.kind === 'touch' && !g.play.active && !this.gestureTipShown && !menuUp) {
       this.gestureTipShown = true;
       let seen = false;
       try {
@@ -591,7 +591,8 @@ export class InputManager {
       if (!seen) this.indicator.toast(EDITOR_TOUCH_TIP, 9000);
     }
     // the editor's gesture tip is about the editor: gone as soon as play starts
-    if (g?.play.active) this.indicator.hideToast(EDITOR_TOUCH_TIP);
+    // (and while a window is open: it is about the game view, and would cover the window)
+    if (g?.play.active || menuUp) this.indicator.hideToast(EDITOR_TOUCH_TIP);
     // while a pad is the input in use, weapons and tools aim at the middle of the view (crosshair)
     play.padAim = this.kind === 'gamepad';
     if (play.active) {
@@ -669,7 +670,6 @@ export class InputManager {
         V.jump ||= ts.jump;
         V.attack ||= (ts.attack && !play.buildTool) || (this.touch!.attackPulse > 0 && !play.buildTool);
         V.alt ||= ts.alt;
-        V.duck ||= ts.duck;
       }
       V.forward = V.moveY > DIR_THRESHOLD;
       V.back = V.moveY < -DIR_THRESHOLD;

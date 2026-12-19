@@ -20,8 +20,8 @@
  *
  * Double beam saber (JKA staff style, play/saberRules.ts, research 6): the same seven swing
  * directions from the movement keys, chained without limit while attack is held; L toggles the
- * second blade (one blade = single-saber moves in the current stance); F is the alt attack:
- * F + direction kicks, F + click standing still is the kata; C + W + click is the spin attack;
+ * second blade (one blade = single-saber moves in the current stance); F is Kick:
+ * F + direction kicks, F + click standing still is the kata;
  * jump + W / S / A / D + click are the forward jump attack, back flip attack and butterflies.
  */
 import * as THREE from 'three';
@@ -44,9 +44,9 @@ export interface PlayInput extends MoveKeys {
   jump: boolean;
   attack: boolean;
   walk: boolean;
-  /** Alt attack (F): staff kicks and, with attack, the kata. */
+  /** Kick (F): staff kicks and, with attack, the kata; in a vehicle, its nose up / climb. */
   alt?: boolean;
-  /** Duck modifier (C): with forward + attack, the staff spin attack. */
+  /** Vehicles only: nose down / slow (no on-foot action). */
   duck?: boolean;
   /**
    * Analog movement from a stick (input/): right and forward, -1..1. When non-zero it replaces the
@@ -710,7 +710,11 @@ export class PlayMode {
     p.setSecondBlade(c.blades === 2);
   }
 
-  /** The double saber with both blades lit: the staff style and its specials apply. */
+  /** The double saber with both blades lit: the staff style and its specials (Kick) apply. */
+  get staffInHand(): boolean {
+    return this.staff;
+  }
+
   private get staff() {
     return this.animator.ctx.tool === 'dsaber' && this.animator.ctx.blades === 2;
   }
@@ -1005,7 +1009,7 @@ export class PlayMode {
     if (((attackPressed && i.alt) || (altPressed && i.attack)) && still && this.grounded && !i.jump && ready) return { id: 'kata', side: 0 };
     // kicks: alt attack + a direction (sideways wins), from ready or a swing's return, not ducked;
     // in the air only well above the take-off point (JKA: more than 64 u up)
-    if (altPressed && !i.attack && !i.duck && !still && (ready || canStart) && (this.grounded || rise > jkaHeight(64))) {
+    if (altPressed && !i.attack && !still && (ready || canStart) && (this.grounded || rise > jkaHeight(64))) {
       const k = this.swingKeys();
       const kick = k.right && !k.left ? 'R' : k.left && !k.right ? 'L' : i.forward ? 'F' : 'B';
       return { id: 'kick', side: 0, kick };
@@ -1019,8 +1023,6 @@ export class PlayMode {
       if (i.forward && !i.back) return { id: 'jumpatk', side: 0 };
       if (i.back && !i.forward) return { id: 'backflip', side: 0 };
     }
-    // spin attack: duck + forward + attack on the ground, from ready
-    if (i.duck && i.forward && !i.back && this.grounded && ready) return { id: 'spinatk', side: 0 };
     return null;
   }
 

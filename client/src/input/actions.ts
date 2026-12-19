@@ -71,8 +71,7 @@ export const ACTIONS: ActionDef[] = [
   { id: 'play.walk', cat: 'play', label: 'Walk (hold)', keys: ['KeyC'], pad: [L3] },
   { id: 'play.shoulder', cat: 'play', label: 'Over-the-shoulder view (tap)', keys: ['ShiftLeft', 'ShiftRight'], pad: [] },
   { id: 'play.attack', cat: 'play', label: 'Attack / use the tool in hand', keys: ['Mouse0'], pad: [RT] },
-  { id: 'play.alt', cat: 'play', label: 'Alt attack (kicks, kata)', keys: ['KeyF'], pad: [LT, X] },
-  { id: 'play.duck', cat: 'play', label: 'Spin attack (saber)', keys: ['KeyZ'], pad: [B] },
+  { id: 'play.alt', cat: 'play', label: 'Kick (double saber, both blades)', keys: ['KeyF'], pad: [LT, X] },
   { id: 'play.stance', cat: 'play', label: 'Saber stance / second blade', keys: ['KeyL'], pad: [R3] },
   { id: 'play.swap', cat: 'play', label: 'Swap building tools / weapons', keys: ['Tab'], pad: [Up] },
   ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => ({ id: `play.slot${n}`, cat: 'play' as Category, label: `Hotbar slot ${n}`, keys: [`Digit${n % 10}`], pad: [] })),
@@ -412,6 +411,7 @@ export function fieldAction(f: HeldField, mode: string | null | undefined): stri
     const m: Partial<Record<HeldField, string | null>> = { forward: 'veh.pitchFwd', back: 'veh.pitchBack', left: 'veh.left', right: 'veh.right', alt: 'veh.climb', duck: 'veh.slow' };
     if (f in m) return m[f] ?? null;
   }
+  if (f === 'duck') return null; // vehicles only
   return `play.${f}`;
 }
 

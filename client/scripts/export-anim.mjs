@@ -783,12 +783,6 @@ async function staffSection() {
     const bk = s.special;
     r = finish();
     check('jump + back + click = back flip attack (about 12.6 studs), lands upright', bk === 'backflip' && upright() && s.grounded && r.rise > 11 && r.dz < -1, `special=${bk} rise=${r.rise.toFixed(1)} dz=${r.dz.toFixed(1)}`);
-    s = special({ duck: true, forward: true }, 2);
-    const sp = s.special;
-    const z0 = s.pos[2];
-    for (let k = 0; k < 90; k++) s = o.advance(1 / 120);
-    check('C + forward + click = spin attack, movement locked', sp === 'spinatk' && Math.abs(s.pos[2] - z0) < 0.6, `special=${sp} moved=${(s.pos[2] - z0).toFixed(2)}`);
-    finish();
     s = special({ alt: true }, 2);
     check('F + click standing still = kata', s.special === 'kata', String(s.special));
     finish();

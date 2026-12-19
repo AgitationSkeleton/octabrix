@@ -341,14 +341,14 @@ try {
   const turnPad = await pb('play.turn');
   check('pad: Swap gives Turn the A button', turnPad.join() === '0', turnPad.join());
   // Start cancels a pad capture
-  await clickSlot('play.duck', 'pad', 1);
+  await clickSlot('play.alt', 'pad', 1);
   await btn(B.Start, 1);
   await frames(3);
   await btn(B.Start, 0);
   await frames(3);
-  const duckPad = await pb('play.duck');
+  const kickPad = await pb('play.alt');
   const openAfterStart = await ev(() => !!document.querySelector('.cb-shade'));
-  check("pad: Start cancels a capture (window stays open)", duckPad.join() === '1' && openAfterStart, duckPad.join());
+  check("pad: Start cancels a capture (window stays open)", kickPad.join() === '6,2' && openAfterStart, kickPad.join());
   await shot('controls-play-pad');
   await closeControls();
   await frames(4);

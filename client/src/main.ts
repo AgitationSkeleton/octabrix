@@ -534,7 +534,7 @@ async function onMenu(a: MenuAction) {
           <tr><td><b>${k('play.turnLeft')} / ${k('play.turnRight')}</b></td><td>turn the camera left / right</td></tr>
           <tr><td><b>Wheel, ${k('play.zoomIn')} / ${k('play.zoomOut')}</b></td><td>zoom; all the way in is first person (click to capture the mouse, Esc lets it go); ${k('play.view')} switches first / third person</td></tr>
           <tr><td><b>${k('play.attack')}</b></td><td>attack, or use the building tool in hand</td></tr>
-          <tr><td><b>${k('play.alt')} / ${k('play.duck')}</b></td><td>alt attack / duck</td></tr>
+          <tr><td><b>${k('play.alt')}</b></td><td>kick (double saber, both blades)</td></tr>
           <tr><td><b>${toolKeys('play.slot', 10).replace('1 - 10', '1 - 8, 9, 0')}</b></td><td>building tools, your weapon, empty hands</td></tr>
           <tr><td><b>${k('play.stance')}</b></td><td>saber stance: fast / medium / strong</td></tr>
           <tr><td><b>${escHtml(keysLabel('play.scoreboard', true))}</b></td><td>scoreboard: tap to show or hide, hold to peek</td></tr>
@@ -1915,6 +1915,8 @@ const hooks = {
     fly.setPose(new THREE.Vector3(x, y, z), THREE.MathUtils.degToRad(yawDeg), THREE.MathUtils.degToRad(pitchDeg));
     camera.updateMatrixWorld();
   },
+  /** Put a hotbar slot in hand (tests), e.g. 'w:tool-double-beam-saber'; 'none' empties the hands. */
+  selectSlot: (slot: string) => play.selectSlot(slot as Parameters<typeof play.selectSlot>[0]),
   /** The camera's world position and facing (tests): [x, y, z, yaw, pitch] in radians. */
   camPose() {
     const p = camera.getWorldPosition(new THREE.Vector3());
@@ -2006,7 +2008,7 @@ const lastFocusFar = new THREE.Vector3(1e9, 0, 0);
 /** The tips name the current bindings (Options > Controls). "Click" while attack is the left button. */
 /** On touch screens tips name the on-screen buttons, not keys. */
 const onTouch = () => document.body.classList.contains('input-touch');
-const TOUCH_BUTTON: Record<string, string> = { 'play.stance': 'Style', 'play.jump': 'Jump', 'play.alt': 'Alt', 'play.duck': 'Spin', 'play.attack': 'Attack' };
+const TOUCH_BUTTON: Record<string, string> = { 'play.stance': 'Style', 'play.jump': 'Jump', 'play.alt': 'Kick', 'play.attack': 'Attack' };
 const tipKey = (action: string) => (onTouch() && TOUCH_BUTTON[action] ? TOUCH_BUTTON[action] : key1(action));
 const clickWord = () => (onTouch() ? 'Tap Attack' : keysOf('play.attack')[0] === 'Mouse0' ? 'Click' : `Press ${key1('play.attack')}`);
 function weaponTip(id: string): string | undefined {
@@ -2057,7 +2059,7 @@ function currentHint(): string {
       let tip = weaponTip(weapon) ?? `${clickWord()} to use.`;
       // force jumps and staff kicks only when the level / host allows saber acrobatics
       if (play.acrobatics && weapon === 'tool-beam-saber') tip += ` Hold ${tipKey('play.jump')} to force-jump.`;
-      if (play.acrobatics && weapon === 'tool-double-beam-saber') tip += ` ${tipKey('play.alt')} kicks. Hold ${tipKey('play.jump')} to force-jump.`;
+      if (play.acrobatics && weapon === 'tool-double-beam-saber') tip += ` ${tipKey('play.alt')} with a direction to kick (both blades lit). Hold ${tipKey('play.jump')} to force-jump.`;
       return `${accessoryById(weapon)?.name ?? 'Weapon'}: ${tip}`;
     }
     const seated = physics.seatedMode();

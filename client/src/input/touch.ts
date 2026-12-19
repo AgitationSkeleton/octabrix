@@ -3,7 +3,7 @@
  *
  *  Play mode   left thumb stick to move; drag anywhere else on the view to look; tap the view to
  *              attack toward that point (or use the building tool in hand there); pinch to zoom
- *              the camera; Jump, Attack, Alt and Spin buttons (Alt, Spin and Style with a saber in hand); the hotbar slots are tappable.
+ *              the camera; Jump and Attack buttons (Style with a saber in hand, Kick with the double saber's two blades lit); the hotbar slots are tappable.
  *  Editor      a piloted first-person camera: drag one finger to look around (the camera turns where
  *              it is), the stick flies where you look, Up / Down rise and sink; pinch to move forward
  *              or back, two fingers to slide sideways. Tap to use the current tool where you tap
@@ -31,8 +31,8 @@ export interface TouchState {
   stick: { x: number; y: number };
   jump: boolean;
   attack: boolean;
+  /** Kick (the staff's alt attack). */
   alt: boolean;
-  duck: boolean;
   up: boolean;
   down: boolean;
 }
@@ -61,7 +61,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text?: stri
 }
 
 export class TouchControls {
-  readonly state: TouchState = { stick: { x: 0, y: 0 }, jump: false, attack: false, alt: false, duck: false, up: false, down: false };
+  readonly state: TouchState = { stick: { x: 0, y: 0 }, jump: false, attack: false, alt: false, up: false, down: false };
   readonly root = el('div');
   private knob = el('div', 'tc-knob');
   private base = el('div', 'tc-stick');
@@ -175,22 +175,28 @@ export class TouchControls {
     this.base.dataset.ctl = 'stick';
     const jump = mk('Jump', 'tc-jump big', 'play', 'Jump');
     const attack = mk('Attack', 'tc-attack big', 'play', 'Attack / use tool');
-    const alt = mk('Alt', 'tc-alt', 'play', 'Alt attack');
-    const duck = mk('Spin', 'tc-duck', 'play', 'Spin attack: hold with forward + Attack (saber)');
+    const alt = mk('Kick', 'tc-alt', 'play', 'Kick (double saber, both blades): with the stick pushed, or with Attack standing still for the kata');
     const stance = mk('Style', 'tc-stance', 'play', 'Saber stance / second blade');
     const upB = mk('Up', 'tc-up big', 'edit', 'Fly up');
     const downB = mk('Down', 'tc-down big', 'edit', 'Fly down');
     hold(jump, 'jump');
     hold(attack, 'attack', () => this.attackDown());
     hold(alt, 'alt');
-    hold(duck, 'duck');
     tap(stance, 'stance');
     hold(upB, 'up');
     hold(downB, 'down');
-    btns.append(attack, jump, alt, duck, stance, upB, downB);
+    btns.append(attack, jump, alt, stance, upB, downB);
 
     this.root.append(top, build, this.base, btns);
     document.body.append(this.root);
+    // where the top button row ends (it wraps on narrow screens, grows with the size setting): the
+    // scoreboard sits under it (input.css)
+    const topEdge = () => {
+      const r = top.getBoundingClientRect();
+      document.documentElement.style.setProperty('--tc-top-bottom', `${Math.ceil(r.height ? r.bottom : 0)}px`);
+    };
+    new ResizeObserver(topEdge).observe(top);
+    window.addEventListener('resize', topEdge);
     applyLayout(this.root, loadLayout()); // the player's own layout (input/touchLayout.ts)
     this.bindStick();
   }
@@ -227,12 +233,13 @@ export class TouchControls {
   }
 
   /** Per frame: show the building row while a building tool is in use. */
-  sync(building: boolean, saber = false, armed = true) {
+  sync(building: boolean, saber = false, armed = true, staff = false) {
     this.root.classList.toggle('tc-building', building);
     // Attack only with something in hand (empty hands have no attack)
     this.root.classList.toggle('tc-armed', armed);
-    // Alt, Spin and Style only do something with a saber in hand (kicks, spin attack, stances)
+    // Style only does something with a saber in hand; Kick only with the double saber's two blades
     this.root.classList.toggle('tc-saber', saber);
+    this.root.classList.toggle('tc-staff', staff);
   }
 
   /** The Attack button: with a building tool in hand, use it at the middle of the view. */
@@ -290,7 +297,7 @@ export class TouchControls {
   /** Let go of everything (switched to another input, or a menu opened). */
   reset() {
     this.releaseStick();
-    for (const k of ['jump', 'attack', 'alt', 'duck', 'up', 'down'] as const) this.state[k] = false;
+    for (const k of ['jump', 'attack', 'alt', 'up', 'down'] as const) this.state[k] = false;
     this.root.querySelectorAll('.down').forEach((e) => e.classList.remove('down'));
     this.cancelGesture();
   }

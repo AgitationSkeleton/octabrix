@@ -87,10 +87,10 @@ try {
   check('play: pinch zooms the camera', pz > 0.3, `moved ${pz.toFixed(2)}`);
 
   // building tools in hand at the start of play: no saber buttons
-  const saberBtns = async () => ({ alt: await visible('.tc-alt'), spin: await visible('.tc-duck'), style: await visible('.tc-stance') });
+  const saberBtns = async () => ({ kick: await visible('.tc-alt'), style: await visible('.tc-stance'), spin: await page.$('.tc-duck') !== null });
   const none = await saberBtns();
-  check('play without a saber: no Alt, Spin or Style', !none.alt && !none.spin && !none.style, JSON.stringify(none));
-  check('the Spin button is not called Duck', (await page.textContent('.tc-duck'))?.trim() === 'Spin');
+  check('play without a saber: no Kick or Style, and no Spin button at all', !none.kick && !none.style && !none.spin, JSON.stringify(none));
+  check('the alt attack button is called Kick', (await page.textContent('.tc-alt'))?.trim() === 'Kick');
   // a saber in hand: they show
   const gotSaber = await page.evaluate(async () => {
     const o = window.__octabrix;
@@ -101,7 +101,11 @@ try {
   if (gotSaber) {
     await frames(5);
     const s = await saberBtns();
-    check('saber in hand: Alt, Spin and Style show', s.alt && s.spin && s.style, JSON.stringify(s));
+    check('single saber in hand: Style shows, Kick does not (only the staff kicks)', !s.kick && s.style, JSON.stringify(s));
+    await page.evaluate(() => window.__octabrix.selectSlot('w:tool-double-beam-saber'));
+    await frames(5);
+    const d = await saberBtns();
+    check('double saber, both blades: Kick and Style show', d.kick && d.style, JSON.stringify(d));
   } else console.log('(skip) no equipWeapon hook: saber buttons with a saber not checked here');
   check('no page errors', errors.length === 0, errors.slice(0, 3).join(' | '));
 

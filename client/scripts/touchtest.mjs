@@ -215,7 +215,7 @@ try {
   await tapSel('#tc-custom .tc-show'); // the panel back
   // hide Duck, bigger, left-handed
   await ev(() => {
-    const cb = document.querySelector('#tc-custom input[data-ctl="duck"]');
+    const cb = document.querySelector('#tc-custom input[data-ctl="alt"]');
     cb.checked = false;
     cb.dispatchEvent(new Event('change'));
     const [size] = document.querySelectorAll('#tc-custom input[type=range]');
@@ -228,7 +228,7 @@ try {
   await frames(3);
   await ev(() => [...document.querySelectorAll('#tc-custom button')].find((b) => b.textContent === 'Done').click());
   await frames(4);
-  const after2 = { duck: await box('.tc-duck'), stick: await box('.tc-stick'), scale: await ev(() => getComputedStyle(document.getElementById('touch-ui')).getPropertyValue('--tc-scale').trim()) };
+  const after2 = { duck: await box('.tc-alt'), stick: await box('.tc-stick'), scale: await ev(() => getComputedStyle(document.getElementById('touch-ui')).getPropertyValue('--tc-scale').trim()) };
   check('hidden control stays hidden after Done', !after2.duck?.visible, JSON.stringify(after2.duck));
   check('left-handed: the stick moves to the right side', after2.stick.x > 844 / 2, `stick x ${Math.round(after2.stick.x)}`);
   check('size applies', after2.scale === '1.4', after2.scale);
@@ -243,9 +243,9 @@ try {
   const kept = await ev(() => {
     const j = document.querySelector('.tc-jump');
     const s = document.querySelector('.tc-stick').getBoundingClientRect();
-    return { placed: j.classList.contains('tc-placed'), left: parseFloat(j.style.left) / 100 * innerWidth, duckHidden: document.querySelector('.tc-duck').classList.contains('tc-hidden'), stick: s.left + s.width / 2 };
+    return { placed: j.classList.contains('tc-placed'), left: parseFloat(j.style.left) / 100 * innerWidth, duckHidden: document.querySelector('.tc-alt').classList.contains('tc-hidden'), stick: s.left + s.width / 2 };
   });
-  check('layout kept after a reload (moved Jump, hidden Duck, left-handed)', kept.placed && Math.abs(kept.left - jb2.x) < 6 && kept.duckHidden && kept.stick > 844 / 2, JSON.stringify(kept));
+  check('layout kept after a reload (moved Jump, hidden Kick, left-handed)', kept.placed && Math.abs(kept.left - jb2.x) < 6 && kept.duckHidden && kept.stick > 844 / 2, JSON.stringify(kept));
   // Reset
   await ev(() => window.__octabrixInput.customizeTouch());
   await frames(2);
