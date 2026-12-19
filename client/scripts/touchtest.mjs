@@ -61,7 +61,7 @@ try {
         const b = e.getBoundingClientRect();
         return b.width ? { l: b.left, t: b.top, r: b.right, b: b.bottom } : null;
       };
-      const items = { hotbar: r('#hotbar'), health: r('#healthbar'), stick: r('.tc-stick'), top: r('.tc-top'), jump: r('.tc-jump'), attack: r('.tc-attack'), up: r('.tc-up'), down: r('.tc-down'), build: r('.tc-build'), panel: r('#panel') };
+      const items = { hotbar: r('#hotbar'), health: r('#healthbar'), stick: r('.tc-stick'), top: r('.tc-top'), jump: r('.tc-jump'), attack: r('.tc-attack'), up: r('.tc-up'), down: r('.tc-down'), build: r('.tc-build'), panel: r('#panel'), toolbar: r('#toolbar') };
       for (const k of Object.keys(items)) if (!items[k]) delete items[k];
       return { items, status: r('#statusbar'), w: innerWidth, armed: !!document.querySelector('#hotbar .slot.active') };
     });
@@ -114,6 +114,14 @@ try {
   await tapSel('.tc-tip');
   await tapSel('.tc-rotback');
   check('Turn < turns it the other way', (await ev(() => JSON.stringify(window.__octabrix.tools.placerM))) !== m2);
+  // only what works for the tool shows: the Placer has no Fine; the Painter's Group is Pick
+  const placeRow = await ev(() => ['.tc-fine', '.tc-group', '.tc-tip'].map((s) => getComputedStyle(document.querySelector(s)).display !== 'none'));
+  await ev(() => window.__octabrix.setTool('paint'));
+  await frames(3);
+  const paintRow = await ev(() => ({ tip: getComputedStyle(document.querySelector('.tc-tip')).display !== 'none', group: document.querySelector('.tc-group').textContent }));
+  check('building row: only the buttons that work for the tool (Placer: no Fine; Painter: Pick, no Tip)', !placeRow[0] && !placeRow[1] && placeRow[2] && !paintRow.tip && paintRow.group === 'Pick', JSON.stringify({ placeRow, paintRow }));
+  await ev(() => window.__octabrix.setTool('stretch'));
+  await frames(3);
   await tapSel('.tc-fine');
   const fine = await ev(() => ({ snap: window.__octabrix.tools.fineSnap, on: document.querySelector('.tc-fine').classList.contains('on') }));
   check('Fine latches 0.2-stud steps (like Alt)', fine.snap && fine.on, JSON.stringify(fine));
@@ -124,6 +132,7 @@ try {
     const o = window.__octabrix;
     o.setTool('copy');
   });
+  await frames(3);
   await tapSel('.tc-group');
   const groupOn = await ev(() => document.querySelector('.tc-group').classList.contains('on'));
   await page.touchscreen.tap(420, 250);
@@ -136,6 +145,44 @@ try {
   await ev(() => window.__octabrix.setTool('delete'));
   const swapE = await box('.tc-swap');
   check('editor: no Set button (weapons only in play)', !swapE?.visible, JSON.stringify(swapE));
+  // every tool on the tool bar, on screen (none scrolled out of sight)
+  const tb = await ev(() => [...document.querySelectorAll('#toolbar .tool')].filter((b) => getComputedStyle(b).display !== 'none').map((b) => {
+    const r = b.getBoundingClientRect();
+    return { t: b.dataset.tool, in: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight };
+  }));
+  check('editor: all 9 tools on the tool bar, all on screen', tb.length === 9 && tb.every((x) => x.in), JSON.stringify(tb.filter((x) => !x.in)));
+  // the tool in use shows its options without the brick panel; Turn says what it does
+  const opts = {};
+  for (const [tool, group, label] of [['paint', '.color-group', 'Colour'], ['place', '.type-group', 'Turn'], ['stretch', '.stretch-group', 'Mode'], ['move', '.move-group', 'Mode'], ['surface', '.surface-group', 'Surface'], ['delete', null, null]]) {
+    await ev((t) => window.__octabrix.setTool(t), tool);
+    await frames(3);
+    opts[tool] = await ev(([group]) => {
+      const p = document.getElementById('panel');
+      const shown = (e) => !!e && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().height > 0;
+      const rot = document.querySelector('.tc-rotate');
+      return { box: shown(p) && (!group || shown(p.querySelector(group))), turn: shown(rot) ? rot.textContent.trim() : null };
+    }, [group]);
+    opts[tool].want = { box: !!group, turn: label };
+  }
+  const bad = Object.entries(opts).filter(([, v]) => v.box !== v.want.box || v.turn !== v.want.turn);
+  check('editor: each tool shows its options box and a Turn label saying what it does', bad.length === 0, JSON.stringify(bad));
+  await ev(() => window.__octabrix.setTool('paint'));
+  await frames(3);
+  await shot('touch-editor-paint');
+  const LO = await layout();
+  check('editor, Painter: its colour box clear of every control', onStatus(LO).length === 0 && overlaps(LO.items).length === 0, JSON.stringify({ onStatus: onStatus(LO), overlaps: overlaps(LO.items) }));
+  // the menu bar's menus are reachable: Editor Menus in the game menu
+  await ev(() => window.__octabrixInput.openGameMenu());
+  await frames(3);
+  const em = await ev(() => {
+    document.querySelector('#game-menu [data-item="editor-menus"]')?.click();
+    const acts = [...document.querySelectorAll('#editor-menus [data-action]')].map((b) => b.dataset.action);
+    document.getElementById('editor-menus')?.remove();
+    return acts;
+  });
+  check('editor: Editor Menus offers the menu bar (New, Save to My Levels, Publish, ...)', ['new', 'save-slot', 'publish', 'open', 'undo'].every((a) => em.includes(a)), `${em.length} actions`);
+  await ev(() => window.__octabrix.setTool('delete'));
+  await frames(3);
   // the editor camera is piloted first person: a one-finger drag turns it where it is, never orbits
   const c0 = await ev(() => window.__octabrix.camPose());
   await touch('touchStart', [[520, 200]]);

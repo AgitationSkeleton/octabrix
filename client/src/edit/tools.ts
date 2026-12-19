@@ -568,6 +568,10 @@ export class ToolManager {
   fineSnap = false;
   // drag state
   private moving: { lifted: Brick[]; stamp: Stamp; target: BrickData[] | null } | null = null;
+  /** A brick (or group) is picked up by the Mover and follows the pointer: R turns it. */
+  get carrying(): boolean {
+    return !!this.moving;
+  }
   private stretching: { brick: Brick; axis: number; sign: number; start: THREE.Vector3; result: BrickData | null; blocked?: boolean } | null = null;
   /** Axis Pull: the brick being pulled along an axis by an arrow. */
   private pulling: { brick: Brick; axis: number; start: THREE.Vector3; result: BrickData | null; blocked: boolean } | null = null;

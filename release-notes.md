@@ -1,3 +1,12 @@
+## Octabrix 1.1.4
+
+### Phones and tablets
+- The editor reaches everything the desktop menu bar has: Menu > Editor Menus lists File, Edit, Insert, View, Script and Help as buttons (New, Open, Save to My Levels, Publish and the rest).
+- The tool in use shows its options straight away: the Painter its colours, the Placer its bricks and colours, the Mover, Stretcher and Lock their modes. All the tools fit on the tool bar.
+- The Turn button says what it does for the tool (Turn, Mode, Surface, Colour), and the building row only shows buttons that work for the tool in use (the Painter's Group is now Pick).
+- Windows fit what they hold and sit in the middle of the screen, never bigger than it; the pause menu no longer has empty space around it or runs off the edge.
+- Text no longer grows with the phone's font-size setting in the Android app, which was cutting off labels and spilling out of buttons.
+
 ## Octabrix 1.1.3
 
 ### Phones and tablets

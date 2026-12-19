@@ -1593,6 +1593,7 @@ input.attach({
   },
   editorPointer,
   menu: (a) => void onMenu(a as MenuAction),
+  menus: () => menus,
   status: (m) => ui.status(m),
   // the Esc menu (input/index.ts openGameMenu)
   online: () => (net ? { owner: () => net!.isHost, kick: (id, minutes) => net!.kick(id, minutes) } : null),

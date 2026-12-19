@@ -35,6 +35,27 @@ import { PadIndicator, closeInputHelp, openInputHelp, setCustomizeHandler, setTo
 import { HELD_FIELDS, HeldField, activeCapture, endCapture, fieldAction, keyHeld, padOf, bindableButton } from './actions';
 import { closeControls, controlsOpen, openControls } from './controlsScreen';
 import { onEscape } from './escape';
+import { openEditorMenus } from './editorMenus';
+import type { MenuItem } from '../ui/editorUI';
+
+/** What the Turn key (R) does for a tool, as a touch button label; null: nothing. */
+function turnLabel(tool: ToolId | null, carrying: boolean): string | null {
+  if (carrying) return 'Turn';
+  switch (tool) {
+    case 'place':
+      return 'Turn';
+    case 'move':
+    case 'stretch':
+    case 'lock':
+      return 'Mode';
+    case 'surface':
+      return 'Surface';
+    case 'paint':
+      return 'Colour';
+    default:
+      return null;
+  }
+}
 
 /** The first-time gesture tip in the editor on a touch screen. */
 const EDITOR_TOUCH_TIP = 'Tap to use the tool - drag to look around - pinch to move in or out - two fingers to slide the view - stick and Up / Down to fly';
@@ -63,6 +84,8 @@ export interface GameBridge {
   editorPointer(): boolean;
   /** Run an editor menu action ('undo', 'redo', 'save', 'character', 'title', 'help', ...). */
   menu(action: string): void;
+  /** The editor's menu bar menus (the Editor Menus page offers them where the bar is hidden). */
+  menus?(): Record<string, MenuItem[]>;
   status(msg: string): void;
   /** Show the scoreboard expanded while Back is held in play mode (false: back as it was). */
   scoreboardPeek?(on: boolean): void;
@@ -301,6 +324,7 @@ export class InputManager {
     if (!g.play.active) {
       items.push(
         // (the menu bar is hidden on touch screens: what it offers for a level is here too)
+        ...(g.menus ? [{ id: 'editor-menus', label: 'Editor Menus...', run: () => openEditorMenus(g.menus!(), (a) => g.menu(a)) }] : []),
         { id: 'level-rules', label: 'Level Settings...', run: () => g.menu('level-rules') },
         { id: 'undo', label: 'Undo', run: () => g.menu('undo'), stay: true },
         { id: 'redo', label: 'Redo', run: () => g.menu('redo'), stay: true },
@@ -578,6 +602,12 @@ export class InputManager {
 
     // touch: the building row shows while a building tool is in use (editor build set, or in hand in play)
     this.touch?.sync(!!g && (g.play.active ? !!g.play.buildTool : g.editSet() === 'build'), !!g && g.play.active && g.play.saberInHand, !!g && g.play.active && g.play.slot !== 'none', !!g && g.play.active && g.play.staffInHand);
+    // the Turn button says what R does for the tool in use (input/touch.ts setTurnLabel)
+    if (this.touch && g) {
+      const tool = g.play.active ? g.play.buildTool : g.editSet() === 'build' ? g.tools.current : null;
+      this.touch.setTurnLabel(turnLabel(tool, g.tools.carrying));
+      this.touch.setBuildTool(tool, g.tools.carrying);
+    }
     // the first time in the editor with touch: how the gestures work (once per device)
     if (g && this.kind === 'touch' && !g.play.active && !this.gestureTipShown && !menuUp) {
       this.gestureTipShown = true;

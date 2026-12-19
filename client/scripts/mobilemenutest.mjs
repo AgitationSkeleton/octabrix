@@ -45,6 +45,19 @@ const AUDIT = () => {
     const name = (w.id ? '#' + w.id : '.' + [...w.classList].join('.')) + (w.querySelector('.dialog-title, .m-title, legend')?.textContent ? ` "${w.querySelector('.dialog-title, .m-title, legend').textContent.trim().slice(0, 24)}"` : '');
     const wr = w.getBoundingClientRect();
     if (wr.left < -2 || wr.right > vw + 2) out.push(`${name}: ${Math.round(wr.width)}px wide on a ${vw}px screen`);
+    if (wr.top < -2 || wr.bottom > vh + 2) out.push(`${name}: runs off the screen (${Math.round(wr.top)}..${Math.round(wr.bottom)} on a ${vh}px screen)`);
+    // a button's label wider than the button (cut off, or spilling out of it), or a button sticking
+    // out past its window's edges
+    for (const b of w.querySelectorAll('button')) {
+      if (!shown(b) || b.classList.contains('small')) continue;
+      if (b.scrollWidth > b.clientWidth + 2) out.push(`${name}: button "${b.textContent.trim().slice(0, 20)}" label does not fit`);
+      const br = b.getBoundingClientRect();
+      const inScroller = (() => {
+        for (let a = b.parentElement; a && a !== w; a = a.parentElement) if (/(auto|scroll)/.test(getComputedStyle(a).overflowX) && a.scrollWidth > a.clientWidth + 1) return true;
+        return false;
+      })();
+      if (!inScroller && (br.left < wr.left - 1 || br.right > wr.right + 1)) out.push(`${name}: button "${b.textContent.trim().slice(0, 20)}" sticks out of its window`);
+    }
     for (const b of w.querySelectorAll('button, input, select, textarea, [data-item]')) {
       if (!shown(b)) continue;
       const br = b.getBoundingClientRect();
@@ -73,6 +86,7 @@ const AUDIT = () => {
 for (const [label, viewport] of [
   ['portrait', { width: 390, height: 844 }],
   ['landscape', { width: 844, height: 390 }],
+  ['android', { width: 740, height: 360 }],
 ]) {
   const ctx = await browser.newContext({ viewport, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
   await ctx.addInitScript(() => (navigator.getGamepads = () => []));
@@ -126,6 +140,7 @@ for (const [label, viewport] of [
     ['controls help', () => window.__octabrixInput.openHelp('touch')],
     ['customize controls', () => window.__octabrixInput.openControls()],
     ['game menu', () => window.__octabrixInput.openGameMenu()],
+    ['editor menus', () => { window.__octabrixInput.openGameMenu(); document.querySelector('#game-menu [data-item="editor-menus"]').click(); }],
     ['touch layout', () => window.__octabrixInput.customizeTouch()],
   ]) {
     await ev(open);
@@ -144,6 +159,15 @@ for (const [label, viewport] of [
   if (conf) {
     /* (optional: depends on hooks) */
   }
+  // the pause menu in play
+  await ev(() => window.__octabrix.menu('play'));
+  await settle(1500);
+  await ev(() => window.__octabrixInput.openGameMenu());
+  await settle(900);
+  await audit('paused menu');
+  await close();
+  await ev(() => window.__octabrix.menu('play'));
+  await settle(900);
   // Character Setup in the editor
   await ev(() => window.__octabrix.menu('character'));
   await settle(1500);

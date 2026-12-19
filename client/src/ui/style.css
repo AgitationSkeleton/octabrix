@@ -8,6 +8,12 @@
   --font: 'Comic Sans MS', 'Comic Neue', cursive;
 }
 
+html {
+  /* phones must not enlarge text on their own (font boosting, landscape text inflation): the HUD
+     and menus are laid out in CSS pixels, and grown text overflows its buttons and boxes */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
 html,
 body {
   margin: 0;
@@ -24,6 +30,7 @@ body {
   inset: 0;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
 }
 
 #view.lowres {
@@ -676,6 +683,7 @@ body.playing[data-held='move'] #panel .move-group {
   display: flex;
   flex-direction: column;
   max-height: calc(100vh - 64px);
+  max-height: calc(100dvh - 64px);
 }
 
 .config-dialog > .dialog-body {

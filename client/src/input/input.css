@@ -134,6 +134,7 @@ body.title-screen #pad-indicator {
   width: 720px;
   top: 50%;
   max-height: 94vh;
+  max-height: 94dvh;
   display: flex;
   flex-direction: column;
   z-index: 50;
@@ -188,8 +189,9 @@ body.playing #touch-ui [data-mode='play'] {
 body.playing #touch-ui [data-mode='edit'] {
   display: none;
 }
-body:not([data-held]).playing #touch-ui .tc-rotate {
-  display: none;
+body:not([data-held]).playing #touch-ui .tc-rotate,
+#touch-ui:not(.tc-customizing) .tc-off {
+  display: none !important;
 }
 /* Style only acts with a saber in hand, Kick only with the double saber's two blades lit
    (input/touch.ts sync); customizing shows them all */
@@ -424,6 +426,7 @@ body.input-touch.in-game:not(.playing) #panel {
   top: auto;
   bottom: 24px;
   max-height: 60vh;
+  max-height: 60dvh;
   overflow-y: auto;
 }
 body.input-touch.in-game.panel-open:not(.playing) #panel {
@@ -468,6 +471,7 @@ body.input-touch.in-game.panel-open .tc-panel {
     width: auto;
     bottom: 190px;
     max-height: 45vh;
+    max-height: 45dvh;
   }
   .dialog {
     min-width: 0 !important;
@@ -638,6 +642,7 @@ body.input-touch.in-game #scoreboard {
   top: calc(var(--tc-top-bottom, 44px) + 6px) !important;
   right: max(4px, env(safe-area-inset-right)) !important;
   max-height: max(70px, calc(100vh - var(--tc-top-bottom, 44px) - 12px - var(--tc-floor, 28px) - 170px));
+  max-height: max(70px, calc(100dvh - var(--tc-top-bottom, 44px) - 12px - var(--tc-floor, 28px) - 170px));
   overflow-y: auto;
 }
 /* touch screens: health as a short bar across with the number beside it */
@@ -758,6 +763,7 @@ body.input-touch.in-game.playing[data-held] #panel {
   width: 250px;
   max-width: 40vw;
   max-height: calc(100vh - max(8px, env(safe-area-inset-top)) - 26px - var(--tc-floor) - 150px);
+  max-height: calc(100dvh - max(8px, env(safe-area-inset-top)) - 26px - var(--tc-floor) - 150px);
   overflow-y: auto;
   box-sizing: border-box;
 }
@@ -841,28 +847,50 @@ body.input-touch.panel-open:not(.playing) #touch-ui .tc-down {
 }
 
 /* ==== phones (body.mobile, input/orientation.ts): pages and sheets, not floating windows ==== */
-/* every window is a full-screen page: a header with a big close button, the rest scrolls */
+/* every window is a box that fits what it holds: centred, as wide as suits it (--win-w) but never
+   wider or taller than the screen (its body scrolls then); the game or title behind is dimmed */
 body.mobile .dialog:not(#tc-custom),
 body.mobile .m-window:not(.m-modal):not(.m-char-side),
 body.mobile #controls-screen {
   position: fixed !important;
-  inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) !important;
-  top: env(safe-area-inset-top) !important;
-  width: auto !important;
+  left: 50% !important;
+  top: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: translate(-50%, -50%) !important;
+  translate: none !important;
+  width: min(var(--win-w, 760px), calc(100vw - 12px - env(safe-area-inset-left) - env(safe-area-inset-right))) !important;
   height: auto !important;
   min-width: 0 !important;
   max-width: none !important;
-  max-height: none !important;
+  max-height: calc(100vh - 12px) !important;
+  max-height: calc(100dvh - 12px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
   margin: 0 !important;
-  transform: none !important;
-  translate: none !important;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  border-width: 0;
-  box-shadow: none;
+  box-shadow: 2px 2px 0 var(--dk), 0 0 0 100vmax rgba(0, 0, 0, 0.35);
+}
+/* how wide each kind of window would like to be */
+body.mobile #game-menu {
+  --win-w: 400px;
+}
+body.mobile .m-window.m-options,
+body.mobile .dialog.settings-dialog {
+  --win-w: 700px;
+}
+body.mobile .m-window.m-online,
+body.mobile .m-window.m-build,
+body.mobile #controls-screen,
+body.mobile .input-help {
+  --win-w: 900px;
+}
+@media (orientation: landscape) {
+  body.mobile #game-menu {
+    --win-w: 620px;
+  }
 }
 body.mobile .dialog > .dialog-title,
 body.mobile .m-window > .dialog-title,
@@ -891,6 +919,7 @@ body.mobile #game-menu .gm-list {
   max-width: 420px;
   margin: 6px auto;
   width: 100%;
+  box-sizing: border-box; /* (its padding inside the width: it never runs off the screen) */
 }
 /* small questions (confirm, prompt) stay a box in the middle */
 body.mobile .m-window.m-modal {
@@ -1011,10 +1040,9 @@ body.mobile .m-window.m-online .m-table-wrap {
   max-height: none;
   min-height: 120px;
 }
-/* the game menu: its buttons in the middle of the page, not stuck to the top */
+/* the game menu: its window wraps its buttons (no empty page above and below them) */
 body.mobile #game-menu .gm-list {
-  margin: auto;
-  padding-bottom: env(safe-area-inset-bottom);
+  margin: 0 auto;
 }
 /* game settings (Level Settings, Host Settings): the tab page fills the page and scrolls; OK and
    Cancel stay in view along the bottom */
@@ -1080,6 +1108,105 @@ body.mobile .m-window.m-build .m-col button.m-primary {
   min-width: 120px;
   font-size: 15px;
 }
+/* ---- the editor on a touch screen ---- */
+/* the tool bar: every tool as an icon (the status bar names the tool in use), wrapping to a second
+   row rather than scrolling any out of sight; held sideways it has the width up to the top-right
+   buttons, upright the whole width under them */
+body.input-touch.in-game:not(.playing) #toolbar {
+  flex-wrap: wrap !important;
+  overflow-x: visible !important;
+}
+body.input-touch.in-game:not(.playing) #toolbar .tool {
+  font-size: 0;
+  min-width: 40px;
+  min-height: 36px;
+  padding: 2px 6px;
+}
+body.input-touch.in-game:not(.playing) #toolbar .tool .k {
+  display: none;
+}
+body.input-touch.in-game:not(.playing) #toolbar .tool img {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+}
+@media (orientation: landscape) {
+  body.input-touch.in-game:not(.playing) #toolbar {
+    max-width: calc(var(--tc-top-left, 58vw) - 12px) !important;
+  }
+}
+@media (orientation: portrait) {
+  body.input-touch.in-game:not(.playing) #toolbar {
+    top: calc(var(--tc-top-bottom, 44px) + 4px) !important;
+    left: max(4px, env(safe-area-inset-left)) !important;
+    max-width: calc(100vw - 8px) !important;
+  }
+}
+/* the tool in use shows its options without opening the brick panel: the Placer its bricks and
+   colours, the Painter its colours, the Mover / Stretcher / Lock their modes, Surface its surfaces;
+   under the tool bar on the left, clear of the stick (it scrolls when taller than the gap) */
+body.input-touch.in-game:not(.playing):not(.panel-open):is([data-tool='place'], [data-tool='paint'], [data-tool='surface'], [data-tool='lock'], [data-tool='stretch'], [data-tool='move']) #panel {
+  display: block;
+  top: calc(var(--tb-bottom, 48px) + 4px) !important;
+  bottom: auto !important;
+  left: max(6px, env(safe-area-inset-left)) !important;
+  right: auto !important;
+  width: 250px !important;
+  max-width: 40vw !important;
+  max-height: calc(100dvh - var(--tb-bottom, 48px) - 8px - var(--tc-floor, 28px) - 150px) !important;
+  overflow-y: auto;
+  box-sizing: border-box;
+  translate: none !important;
+}
+body.input-touch.in-game:not(.playing):not(.panel-open)[data-tool] #panel fieldset {
+  display: none;
+}
+body.input-touch.in-game:not(.playing):not(.panel-open)[data-tool='place'] #panel :is(.type-group, .color-group),
+body.input-touch.in-game:not(.playing):not(.panel-open)[data-tool='paint'] #panel .color-group,
+body.input-touch.in-game:not(.playing):not(.panel-open)[data-tool='surface'] #panel .surface-group,
+body.input-touch.in-game:not(.playing):not(.panel-open)[data-tool='lock'] #panel .lock-group,
+body.input-touch.in-game:not(.playing):not(.panel-open)[data-tool='stretch'] #panel .stretch-group,
+body.input-touch.in-game:not(.playing):not(.panel-open)[data-tool='move'] #panel .move-group {
+  display: block;
+}
+body.input-touch.in-game #panel .swatch {
+  min-width: 0; /* five to a row (touch buttons are otherwise at least 34px wide) */
+}
+
+/* ---- Editor Menus (game menu > Editor Menus...): the menu bar's menus as groups of buttons ---- */
+#editor-menus {
+  top: 50%;
+  width: min(760px, 94vw);
+  max-height: 90vh;
+  max-height: 90dvh;
+  display: flex;
+  flex-direction: column;
+  z-index: 46;
+}
+#editor-menus .em-body {
+  overflow-y: auto;
+  min-height: 0;
+}
+#editor-menus .em-group {
+  margin: 4px 0 8px;
+}
+#editor-menus .em-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 4px;
+}
+#editor-menus .em-btn {
+  min-height: 38px;
+  text-align: left;
+  padding: 2px 8px;
+  font-size: 14px;
+}
+#editor-menus .em-btn.on {
+  border-color: var(--lo) var(--hi) var(--hi) var(--lo);
+  background: #d4d0c8;
+  font-weight: bold;
+}
+
 /* small questions: in the middle of the screen */
 body.mobile .m-window.m-modal {
   top: 50% !important;
@@ -1107,4 +1234,5 @@ body.mobile #input-toast {
 body.mobile #tc-custom {
   width: min(420px, 92vw);
   max-height: 80vh;
+  max-height: 80dvh;
 }

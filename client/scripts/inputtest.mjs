@@ -435,7 +435,8 @@ async function newPage(opts = {}) {
   await ev(() => window.__octabrixInput && window.__octabrix.hover(195, 422));
   const ray1 = await ev(() => window.__octabrix.tools.lastRay.origin.toArray());
   const panned = Math.hypot(ray1[0] - ray0[0], ray1[1] - ray0[1], ray1[2] - ray0[2]);
-  check('touch: two fingers pan / pinch the editor camera', panned > 0.5, `moved ${panned.toFixed(2)}`);
+  const under = await ev(() => [[150, 400], [250, 400]].map(([x, y]) => { const e = document.elementFromPoint(x, y); return e ? (e.id ? '#' + e.id : e.tagName + '.' + e.className) : null; }).join(' / '));
+  check('touch: two fingers pan / pinch the editor camera', panned > 0.5, `moved ${panned.toFixed(2)}; under the fingers: ${under}`);
   await ev(() => {
     window.__octabrix.setTool('place');
     window.__octabrix.setCam(22, 14, 30, 25, -18);

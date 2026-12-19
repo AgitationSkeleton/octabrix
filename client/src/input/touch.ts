@@ -79,6 +79,12 @@ export class TouchControls {
   /** Fine (like Alt): 0.2-stud steps for the Stretcher and Axis Pull, until switched off. */
   fine = false;
   private groupBtn: HTMLElement | null = null;
+  private rotBtn: HTMLElement | null = null;
+  private edgeObserver: ResizeObserver | null = null;
+  private toolbarSeen = false;
+  private rotLabel = '';
+  private buildBtns: Record<string, HTMLElement> = {};
+  private buildKey = '';
 
   constructor(private host: TouchHost) {
     this.root.id = 'touch-ui';
@@ -136,6 +142,7 @@ export class TouchControls {
     tap(play, 'play');
     tap(swap, 'swap');
     tap(rot, 'rotate');
+    this.rotBtn = rot;
     tap(undo, 'undo');
     tap(redo, 'redo');
     tap(panel, 'panel');
@@ -169,6 +176,7 @@ export class TouchControls {
       if (g) g.tools.fineSnap = on;
     });
     this.groupBtn = group;
+    this.buildBtns = { rotback: rotBack, tip, flip, group, fine, cancel };
     build.append(rotBack, tip, flip, group, fine, cancel);
 
     const btns = el('div', 'tc-buttons');
@@ -191,12 +199,12 @@ export class TouchControls {
     document.body.append(this.root);
     // where the top button row ends (it wraps on narrow screens, grows with the size setting): the
     // scoreboard sits under it (input.css)
-    const topEdge = () => {
-      const r = top.getBoundingClientRect();
-      document.documentElement.style.setProperty('--tc-top-bottom', `${Math.ceil(r.height ? r.bottom : 0)}px`);
-    };
-    new ResizeObserver(topEdge).observe(top);
-    window.addEventListener('resize', topEdge);
+    // ... and where it starts (the editor's tool bar may use the width up to it), and where the
+    // editor's tool bar ends (the tool's options box sits under it)
+    const ro = new ResizeObserver(() => this.edges());
+    ro.observe(top);
+    window.addEventListener('resize', () => this.edges());
+    this.edgeObserver = ro;
     applyLayout(this.root, loadLayout()); // the player's own layout (input/touchLayout.ts)
     this.bindStick();
   }
@@ -232,14 +240,76 @@ export class TouchControls {
     customizeTouch(this.root, onDone);
   }
 
+  /** Publish the top row's and the tool bar's edges as CSS variables (input.css places things by them). */
+  private edges() {
+    const s = document.documentElement.style;
+    const t = this.root.querySelector('.tc-top')!.getBoundingClientRect();
+    s.setProperty('--tc-top-bottom', `${Math.ceil(t.height ? t.bottom : 0)}px`);
+    s.setProperty('--tc-top-left', `${Math.floor(t.width ? t.left : innerWidth)}px`);
+    const tb = document.getElementById('toolbar');
+    if (tb) {
+      const r = tb.getBoundingClientRect();
+      s.setProperty('--tb-bottom', `${Math.ceil(r.height ? r.bottom : 0)}px`);
+    }
+  }
+
   /** Per frame: show the building row while a building tool is in use. */
   sync(building: boolean, saber = false, armed = true, staff = false) {
+    if (!this.toolbarSeen) {
+      const tb = document.getElementById('toolbar');
+      if (tb) {
+        this.toolbarSeen = true;
+        this.edgeObserver?.observe(tb);
+        this.edges();
+      }
+    }
     this.root.classList.toggle('tc-building', building);
     // Attack only with something in hand (empty hands have no attack)
     this.root.classList.toggle('tc-armed', armed);
     // Style only does something with a saber in hand; Kick only with the double saber's two blades
     this.root.classList.toggle('tc-saber', saber);
     this.root.classList.toggle('tc-staff', staff);
+  }
+
+  /**
+   * What the Turn key does for the tool in use, as the button's label: it turns a brick (Placer, a
+   * brick the Mover carries), switches the mode (Mover, Stretcher, Lock), the surface, or steps the
+   * Painter's colour; with nothing to do the button goes (null).
+   */
+  setTurnLabel(label: string | null) {
+    const l = label ?? '';
+    if (l === this.rotLabel || !this.rotBtn) return;
+    this.rotLabel = l;
+    if (label) this.rotBtn.textContent = label;
+    this.rotBtn.classList.toggle('tc-off', !label);
+    this.rotBtn.title = label === 'Turn' ? 'Turn the brick (like R)' : label ? `Next ${label.toLowerCase()} (like R)` : '';
+  }
+
+  /**
+   * The building row shows only what does something for the tool in use: Turn back / Tip / Flip
+   * with a brick in hand (Placer, or one the Mover carries), Group where Shift acts on a group
+   * (Copier, Deleter, Mover) and as Pick for the Painter (picks up a colour), Fine for the
+   * Stretcher and Mover, Cancel for the tools that drag.
+   */
+  setBuildTool(tool: string | null, carrying: boolean) {
+    const key = `${tool}:${carrying}`;
+    if (key === this.buildKey) return;
+    this.buildKey = key;
+    const inHand = carrying || tool === 'place';
+    const on: Record<string, boolean> = {
+      rotback: inHand,
+      tip: inHand,
+      flip: inHand,
+      group: !carrying && (tool === 'copy' || tool === 'delete' || tool === 'move' || tool === 'paint'),
+      fine: tool === 'stretch' || tool === 'move',
+      cancel: tool === 'place' || tool === 'move' || tool === 'stretch' || tool === 'copy',
+    };
+    for (const [k, b] of Object.entries(this.buildBtns)) b.classList.toggle('tc-off', !on[k]);
+    const g = this.buildBtns.group;
+    if (g) {
+      g.textContent = tool === 'paint' ? 'Pick' : 'Group';
+      g.title = tool === 'paint' ? 'Next tap picks up the colour of the brick you tap (like Shift + click)' : 'Next use acts on the connected group, like Shift + click';
+    }
   }
 
   /** The Attack button: with a building tool in hand, use it at the middle of the view. */

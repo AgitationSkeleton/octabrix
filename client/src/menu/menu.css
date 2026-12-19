@@ -6,6 +6,7 @@
   inset: 0;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   z-index: 30;
   cursor: crosshair;
 }
@@ -231,6 +232,7 @@ button.m-primary {
   border-color: var(--lo) var(--hi) var(--hi) var(--lo);
   overflow-y: auto;
   max-height: 46vh;
+  max-height: 46dvh;
 }
 
 .m-table {
@@ -412,6 +414,7 @@ button.m-pick:disabled {
   top: 30px;
   bottom: auto;
   max-height: calc(100vh - 60px);
+  max-height: calc(100dvh - 60px);
   transform: none;
   width: 220px;
 }
@@ -448,6 +451,7 @@ button.m-pick:disabled {
   flex-direction: column;
   gap: 2px;
   max-height: 40vh;
+  max-height: 40dvh;
   overflow-y: auto;
 }
 
@@ -477,6 +481,7 @@ body.char-setup .title-corner {
 .m-window.m-fit {
   bottom: auto;
   max-height: 66vh;
+  max-height: 66dvh;
 }
 
 /* the host's game settings, shown inline in Host a Lobby */
