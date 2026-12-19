@@ -288,14 +288,18 @@ body.playing #touch-ui:not(.tc-saber):not(.tc-customizing) :is(.tc-alt, .tc-duck
 }
 
 .tc-buttons {
+  /* only the buttons take touches: the empty corners of the cluster must not swallow taps meant
+     for the hotbar or the game view under them */
+  pointer-events: none;
   position: fixed;
   right: max(14px, env(safe-area-inset-right));
   bottom: 40px;
   z-index: 13;
   width: 200px;
-  height: 170px;
+  height: 200px;
 }
 .tc-buttons .tc-btn {
+  pointer-events: auto;
   position: absolute;
   border-radius: 50%;
   width: 54px;
@@ -314,21 +318,22 @@ body.playing #touch-ui:not(.tc-saber):not(.tc-customizing) :is(.tc-alt, .tc-duck
   right: 0;
   bottom: 0;
 }
+/* (input/touchLayout.ts sets the sizes and these offsets scaled; the same thumb arc here) */
 .tc-attack {
-  right: 86px;
-  bottom: 24px;
+  right: 80px;
+  bottom: 60px;
 }
 .tc-alt {
-  right: 10px;
-  bottom: 88px;
+  right: 6px;
+  bottom: 86px;
 }
 .tc-duck {
-  right: 74px;
-  bottom: 112px;
+  right: 70px;
+  bottom: 144px;
 }
 .tc-stance {
-  right: 146px;
-  bottom: 104px;
+  right: 140px;
+  bottom: 140px;
   width: 46px !important;
   height: 46px !important;
 }
@@ -341,15 +346,6 @@ body.playing #touch-ui:not(.tc-saber):not(.tc-customizing) :is(.tc-alt, .tc-duck
   bottom: 0;
 }
 
-/* touch layout: hotbar above the thumbs, editor chrome out of the way */
-body.input-touch.in-game #hotbar {
-  bottom: auto;
-  top: 26px;
-  left: 6px;
-  transform: none;
-  max-width: calc(100vw - 330px);
-  overflow-x: auto;
-}
 body.input-touch.in-game #pad-indicator {
   display: none !important;
 }
@@ -408,9 +404,6 @@ body.big-targets #hotbar .slot {
 body.big-targets .tc-top {
   top: 34px;
 }
-body.big-targets.input-touch.in-game #hotbar {
-  top: 34px;
-}
 
 /* the editor's side bars on a touch screen: tool bar along the top, brick panel on request */
 body.input-touch.in-game:not(.playing) #toolbar {
@@ -445,19 +438,6 @@ body.input-touch.in-game.panel-open .tc-panel {
 
 /* ---- phones and small tablets ---- */
 @media (max-width: 760px) {
-  body.input-touch.in-game #hotbar,
-  body.big-targets.input-touch.in-game #hotbar {
-    max-width: calc(100vw - 12px);
-    top: auto;
-    bottom: 214px;
-    left: 50%;
-    transform: translateX(-50%);
-    /* a full bar of ten wraps onto a second row instead of running off the screen */
-    flex-wrap: wrap;
-    justify-content: center;
-    box-sizing: border-box;
-    width: max-content; /* (left: 50% would cap its width at half the screen) */
-  }
   body.input-touch.in-game #hotbar .slot {
     width: 40px;
     height: 40px;
@@ -502,17 +482,8 @@ body.input-touch.in-game.panel-open .tc-panel {
 }
 @media (max-height: 480px) {
   .tc-stick {
-    bottom: 22px;
     width: 112px;
     height: 112px;
-  }
-  .tc-buttons {
-    bottom: 18px;
-  }
-  body.input-touch.in-game #hotbar,
-  body.big-targets.input-touch.in-game #hotbar {
-    bottom: auto;
-    top: 34px;
   }
 }
 
@@ -642,15 +613,7 @@ body.input-touch.in-game:not(.playing) #toolbar .tool img {
   width: 22px;
   height: 22px;
 }
-/* play: the hotbar along the top left, smaller slots */
-body.input-touch.in-game #hotbar,
-body.big-targets.input-touch.in-game #hotbar {
-  top: max(4px, env(safe-area-inset-top)) !important;
-  bottom: auto !important;
-  left: max(4px, env(safe-area-inset-left)) !important;
-  transform: none !important;
-  max-width: calc(42vw - 12px) !important;
-}
+/* play: smaller hotbar slots */
 body.input-touch.in-game #hotbar .slot {
   width: 40px;
   height: 40px;
@@ -663,20 +626,14 @@ body.input-touch.in-game #hotbar .slot img {
 body.input-touch.in-game #hotbar .set-label {
   display: none;
 }
-/* the scoreboard under the buttons; the health bar under the hotbar */
+/* the scoreboard under the button row */
 body.input-touch.in-game #scoreboard {
   top: 52px !important;
   right: max(4px, env(safe-area-inset-right)) !important;
 }
-body.input-touch.in-game #healthbar {
-  top: 56px;
-}
 }
 /* upright phones: the health bar top left, the button row beside it, the scoreboard below both */
 @media (orientation: portrait) {
-body.input-touch.in-game #healthbar {
-  top: max(10px, env(safe-area-inset-top));
-}
 body.input-touch.in-game .tc-top {
   max-width: calc(100vw - 170px);
 }
@@ -725,6 +682,100 @@ body.input-touch.in-game #statusbar {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* ==== touch screens: where the HUD goes ====
+   The status bar is the bottom 20px; nothing sits on it: the stick, the buttons, the hotbar and the
+   building row all stand on --tc-floor above it.
+   - hotbar: one row, centred along the bottom between the two thumbs (scrolls sideways if a long
+     bar does not fit)
+   - health: top left, alone
+   - building row: along the bottom in the editor; in play, just above the hotbar
+   - Attack: only with something in hand (input/touch.ts sync: tc-armed) */
+body.input-touch.in-game {
+  --tc-floor: calc(28px + env(safe-area-inset-bottom));
+  /* room the stick takes at the bottom edge (input/touchLayout.ts sizes it); the hotbar keeps this
+     clear on both sides, so it fits left- or right-handed */
+  --tc-side: 158px;
+}
+@media (max-height: 500px) {
+  body.input-touch.in-game {
+    --tc-side: 134px;
+  }
+}
+body.input-touch.in-game .tc-stick {
+  bottom: var(--tc-floor);
+}
+body.input-touch.in-game .tc-buttons {
+  bottom: var(--tc-floor);
+}
+body.input-touch.in-game #hotbar,
+body.big-targets.input-touch.in-game #hotbar {
+  top: auto;
+  bottom: calc(var(--tc-floor) - 2px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--tc-side));
+  box-sizing: border-box;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+}
+body.input-touch.in-game #healthbar {
+  top: max(8px, env(safe-area-inset-top));
+  bottom: auto;
+}
+/* the building row: one row centred along the bottom (editor), above the hotbar (play) */
+body.input-touch.in-game #touch-ui .tc-build {
+  top: auto;
+  left: 50%;
+  bottom: var(--tc-floor);
+  transform: translateX(-50%);
+  flex-direction: row;
+}
+body.input-touch.in-game.playing #touch-ui .tc-build {
+  bottom: calc(var(--tc-floor) + 56px);
+}
+/* small phones held sideways: slightly smaller slots so a full set of building tools fits */
+@media (max-width: 760px) and (orientation: landscape) {
+  body.input-touch.in-game #hotbar .slot {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+  }
+  body.input-touch.in-game #hotbar .slot img {
+    width: 30px;
+    height: 30px;
+  }
+}
+body.playing #touch-ui:not(.tc-armed):not(.tc-customizing) .tc-attack {
+  display: none;
+}
+/* play with a building tool in hand: its options box (mode, brick, colour) under the health bar on
+   the left, kept clear of the stick below it (it scrolls when it is taller than the gap) */
+body.input-touch.in-game.playing[data-held] #panel {
+  top: calc(max(8px, env(safe-area-inset-top)) + 26px);
+  bottom: auto;
+  left: max(6px, env(safe-area-inset-left));
+  width: 250px;
+  max-width: 40vw;
+  max-height: calc(100vh - max(8px, env(safe-area-inset-top)) - 26px - var(--tc-floor) - 150px);
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+body.input-touch.in-game.playing[data-held] #panel .swatch {
+  min-width: 0; /* five to a row inside the box (touch buttons are otherwise at least 34px wide) */
+}
+/* upright phones: too narrow to fit the hotbar between the thumbs, so it sits above them */
+@media (orientation: portrait) {
+  body.input-touch.in-game #hotbar,
+  body.big-targets.input-touch.in-game #hotbar {
+    bottom: calc(var(--tc-floor) + 180px);
+    max-width: calc(100vw - 12px);
+  }
+  body.input-touch.in-game.playing #touch-ui .tc-build {
+    bottom: calc(var(--tc-floor) + 236px);
+  }
 }
 
 /* short screens (phones held sideways): everything a size smaller */

@@ -52,6 +52,30 @@ try {
       const cs = getComputedStyle(e);
       return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height, display: cs.display, visible: cs.display !== 'none' && r.width > 0 };
     }, sel);
+  /** Visible boxes of the HUD pieces, the status bar, and whether a hotbar slot is in hand. */
+  const layout = () =>
+    ev(() => {
+      const r = (s) => {
+        const e = document.querySelector(s);
+        if (!e || getComputedStyle(e).display === 'none') return null;
+        const b = e.getBoundingClientRect();
+        return b.width ? { l: b.left, t: b.top, r: b.right, b: b.bottom } : null;
+      };
+      const items = { hotbar: r('#hotbar'), health: r('#healthbar'), stick: r('.tc-stick'), top: r('.tc-top'), jump: r('.tc-jump'), attack: r('.tc-attack'), up: r('.tc-up'), down: r('.tc-down'), build: r('.tc-build'), panel: r('#panel') };
+      for (const k of Object.keys(items)) if (!items[k]) delete items[k];
+      return { items, status: r('#statusbar'), w: innerWidth, armed: !!document.querySelector('#hotbar .slot.active') };
+    });
+  const overlaps = (items) => {
+    const out = [];
+    const ks = Object.keys(items);
+    for (let i = 0; i < ks.length; i++)
+      for (let j = i + 1; j < ks.length; j++) {
+        const a = items[ks[i]], b = items[ks[j]];
+        if (a.l < b.r - 1 && b.l < a.r - 1 && a.t < b.b - 1 && b.t < a.b - 1) out.push(`${ks[i]}/${ks[j]}`);
+      }
+    return out;
+  };
+  const onStatus = (L) => Object.entries(L.items).filter(([, b]) => b.b > L.status.t + 0.5).map(([k]) => k);
   const tapSel = async (sel) => {
     const b = await box(sel);
     if (!b) throw new Error(`no ${sel}`);
@@ -112,6 +136,17 @@ try {
   await ev(() => window.__octabrix.setTool('delete'));
   const swapE = await box('.tc-swap');
   check('editor: no Set button (weapons only in play)', !swapE?.visible, JSON.stringify(swapE));
+  // the editor camera is piloted first person: a one-finger drag turns it where it is, never orbits
+  const c0 = await ev(() => window.__octabrix.camPose());
+  await touch('touchStart', [[520, 200]]);
+  for (let k = 1; k <= 6; k++) await touch('touchMove', [[520 - k * 20, 200 + k * 4]]);
+  await touch('touchEnd', []);
+  await frames(3);
+  const c1 = await ev(() => window.__octabrix.camPose());
+  const moved = Math.hypot(c1[0] - c0[0], c1[1] - c0[1], c1[2] - c0[2]);
+  check('editor: one-finger drag turns the camera in place (no orbit)', moved < 0.01 && Math.abs(c1[3] - c0[3]) > 0.2, `moved ${moved.toFixed(3)}, yaw ${c0[3].toFixed(2)} -> ${c1[3].toFixed(2)}`);
+  const LE = await layout();
+  check('editor: no control on the status bar, none overlapping', onStatus(LE).length === 0 && overlaps(LE.items).length === 0, JSON.stringify({ onStatus: onStatus(LE), overlaps: overlaps(LE.items) }));
 
   // ---- play mode: View, Aim, Scores ----
   await tapSel('.tc-play');
@@ -143,6 +178,20 @@ try {
   const hot = await box('#hotbar');
   const overlap = chat && hot && Math.abs(chat.x - hot.x) < (chat.w + hot.w) / 2 && Math.abs(chat.y - hot.y) < (chat.h + hot.h) / 2;
   check('Chat button shows in the touch top row, clear of the hotbar', chat?.visible && !overlap, JSON.stringify({ chat, hot }));
+  // ---- play HUD: hotbar centred along the bottom, health clear of it, nothing on the status bar
+  const LP = await layout();
+  const hb = LP.items.hotbar;
+  check('play: the hotbar is centred along the bottom', hb && Math.abs((hb.l + hb.r) / 2 - LP.w / 2) < 3 && LP.status.t - hb.b < 16, JSON.stringify({ hb, status: LP.status.t }));
+  check('play: no control on the status bar, none overlapping', onStatus(LP).length === 0 && overlaps(LP.items).length === 0, JSON.stringify({ onStatus: onStatus(LP), overlaps: overlaps(LP.items) }));
+  check('play: no Attack button with empty hands', !LP.armed && !LP.items.attack, JSON.stringify({ armed: LP.armed, attack: LP.items.attack }));
+  await tapSel('#hotbar .slot');
+  await frames(3);
+  const LA = await layout();
+  check('play: Attack shows with something in hand', LA.armed && !!LA.items.attack, JSON.stringify({ armed: LA.armed, attack: !!LA.items.attack }));
+  check('play, armed: still nothing overlapping', onStatus(LA).length === 0 && overlaps(LA.items).length === 0, JSON.stringify({ onStatus: onStatus(LA), overlaps: overlaps(LA.items) }));
+  await shot('touch-play-armed');
+  await tapSel('#hotbar .slot.active'); // put it away again
+  await frames(3);
   // a building tool in hand in play: the building row is back
   await ev(() => window.__octabrix.selectSlot?.('place'));
   await frames(4);

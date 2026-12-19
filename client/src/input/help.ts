@@ -141,8 +141,9 @@ export function openInputHelp(page: 'pad' | 'touch' | 'keys' = 'pad', padName = 
             <circle cx="268" cy="126" r="16" fill="#c0c0c0" stroke="#000"/><text x="268" y="130" font-size="8" text-anchor="middle">Jump</text>
             <circle cx="236" cy="106" r="16" fill="#c0c0c0" stroke="#000"/><text x="236" y="110" font-size="8" text-anchor="middle">Attack</text>
             <circle cx="262" cy="88" r="10" fill="#c0c0c0" stroke="#000"/><text x="262" y="91" font-size="6" text-anchor="middle">Alt</text>
-            <circle cx="242" cy="80" r="10" fill="#c0c0c0" stroke="#000"/><text x="242" y="83" font-size="6" text-anchor="middle">Duck</text>
+            <circle cx="242" cy="80" r="10" fill="#c0c0c0" stroke="#000"/><text x="242" y="83" font-size="6" text-anchor="middle">Spin</text>
             <circle cx="218" cy="84" r="9" fill="#c0c0c0" stroke="#000"/><text x="218" y="87" font-size="6" text-anchor="middle">Style</text>
+            <rect x="22" y="20" width="46" height="6" fill="#3a3" stroke="#000"/><text x="72" y="26" font-size="6">health</text>
             <rect x="200" y="20" width="98" height="14" fill="#c0c0c0" stroke="#000"/><text x="249" y="30" font-size="7" text-anchor="middle">Menu  Play  Set  Turn</text>
             <rect x="110" y="132" width="100" height="18" fill="#c0c0c0" stroke="#000"/><text x="160" y="144" font-size="7" text-anchor="middle">hotbar: tap a slot</text>
             <path d="M150 60 l30 -14 M150 60 l30 14" stroke="#000" fill="none" stroke-dasharray="3 2"/><text x="176" y="66" font-size="8">drag to look</text>
@@ -150,15 +151,15 @@ export function openInputHelp(page: 'pad' | 'touch' | 'keys' = 'pad', padName = 
         </div>
         <table class="bind-table">
           <tr><td><b>Left stick</b></td><td>move (push a little to walk); in the editor it flies</td></tr>
-          <tr><td><b>Drag the view</b></td><td>look around (play); orbit round the middle of the view (editor)</td></tr>
+          <tr><td><b>Drag the view</b></td><td>look around: the camera turns where it is (play and editor)</td></tr>
           <tr><td><b>Tap the view</b></td><td>attack toward that point, or use the building tool there; in the editor, use the current tool</td></tr>
           <tr><td><b>Drag from a brick</b></td><td>Mover and Stretcher drag it (editor)</td></tr>
-          <tr><td><b>Pinch</b></td><td>zoom the camera; pinch in all the way for first person (spread out again for third person)</td></tr>
-          <tr><td><b>Two fingers</b></td><td>pan the editor camera</td></tr>
+          <tr><td><b>Pinch</b></td><td>play: zoom the camera; pinch in all the way for first person (spread out again for third person). Editor: move forward or back</td></tr>
+          <tr><td><b>Two fingers</b></td><td>slide the editor camera sideways or up and down</td></tr>
           <tr><td><b>Jump</b></td><td>hold to jump (with a saber: hold longer to jump higher)</td></tr>
-          <tr><td><b>Attack</b></td><td>hold to attack, or use the building tool in hand</td></tr>
-          <tr><td><b>Alt</b></td><td>alt attack (kicks, kata)</td></tr>
-          <tr><td><b>Duck</b></td><td>hold to duck (stick forward + Attack while ducking: spin attack)</td></tr>
+          <tr><td><b>Attack</b></td><td>hold to attack, or use the building tool in hand (shown when you hold something)</td></tr>
+          <tr><td><b>Alt</b></td><td>alt attack (kicks, kata), with a saber</td></tr>
+          <tr><td><b>Spin</b></td><td>with a saber: hold with the stick forward and Attack for a spin attack</td></tr>
           <tr><td><b>Style</b></td><td>saber stance, or the double saber's second blade</td></tr>
           <tr><td><b>Up, Down</b></td><td>fly up and down (editor)</td></tr>
           <tr><td><b>Menu, Play, Set, Turn</b></td><td>game menu, play / edit, building tools / weapons (in play), turn the brick (or change the tool's option)</td></tr>
@@ -235,6 +236,13 @@ export class PadIndicator {
     this.box.innerHTML = `${glyph('A', 14)} <span>${shortPadName(names[0]).replace(/[<>&]/g, '')}${names.length > 1 ? ` +${names.length - 1}` : ''}</span>`;
     this.box.title = names.join('\n');
     this.box.style.display = '';
+  }
+
+  /** Take a notice down early (if it is still `text`, when given). */
+  hideToast(text?: string) {
+    if (text !== undefined && this.toastEl.textContent !== text) return;
+    clearTimeout(this.timer);
+    this.toastEl.style.display = 'none';
   }
 
   toast(text: string, ms = 3200) {

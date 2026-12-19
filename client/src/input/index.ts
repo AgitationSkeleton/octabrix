@@ -36,6 +36,9 @@ import { HELD_FIELDS, HeldField, activeCapture, endCapture, fieldAction, keyHeld
 import { closeControls, controlsOpen, openControls } from './controlsScreen';
 import { onEscape } from './escape';
 
+/** The first-time gesture tip in the editor on a touch screen. */
+const EDITOR_TOUCH_TIP = 'Tap to use the tool - drag to look around - pinch to move in or out - two fingers to slide the view - stick and Up / Down to fly';
+
 export type InputKind = 'kbm' | 'gamepad' | 'touch';
 
 /** What the input layer needs from the game (main.ts builds it). */
@@ -574,7 +577,7 @@ export class InputManager {
     if (this.touch && this.touch.attackPulse > 0) this.touch.attackPulse -= dt;
 
     // touch: the building row shows while a building tool is in use (editor build set, or in hand in play)
-    this.touch?.sync(!!g && (g.play.active ? !!g.play.buildTool : g.editSet() === 'build'), !!g && g.play.active && g.play.saberInHand);
+    this.touch?.sync(!!g && (g.play.active ? !!g.play.buildTool : g.editSet() === 'build'), !!g && g.play.active && g.play.saberInHand, !!g && g.play.active && g.play.slot !== 'none');
     // the first time in the editor with touch: how the gestures work (once per device)
     if (g && this.kind === 'touch' && !g.play.active && !this.gestureTipShown) {
       this.gestureTipShown = true;
@@ -585,8 +588,10 @@ export class InputManager {
       } catch {
         /* no storage */
       }
-      if (!seen) this.indicator.toast('Tap to use the tool - drag to look around - pinch to zoom - two fingers to slide the view - stick and Up / Down to fly', 9000);
+      if (!seen) this.indicator.toast(EDITOR_TOUCH_TIP, 9000);
     }
+    // the editor's gesture tip is about the editor: gone as soon as play starts
+    if (g?.play.active) this.indicator.hideToast(EDITOR_TOUCH_TIP);
     // while a pad is the input in use, weapons and tools aim at the middle of the view (crosshair)
     play.padAim = this.kind === 'gamepad';
     if (play.active) {

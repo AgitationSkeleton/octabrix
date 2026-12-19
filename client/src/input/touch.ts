@@ -4,9 +4,10 @@
  *  Play mode   left thumb stick to move; drag anywhere else on the view to look; tap the view to
  *              attack toward that point (or use the building tool in hand there); pinch to zoom
  *              the camera; Jump, Attack, Alt and Spin buttons (Alt, Spin and Style with a saber in hand); the hotbar slots are tappable.
- *  Editor      tap to use the current tool where you tap (Mover and Stretcher: drag from a brick);
- *              drag one finger to orbit round the point in the middle of the view; two fingers to
- *              pan, pinch to zoom; the stick and Up / Down fly.
+ *  Editor      a piloted first-person camera: drag one finger to look around (the camera turns where
+ *              it is), the stick flies where you look, Up / Down rise and sink; pinch to move forward
+ *              or back, two fingers to slide sideways. Tap to use the current tool where you tap
+ *              (Mover and Stretcher: drag from a brick).
  *  Both        Menu, Play / Edit, set swap and Rotate along the top.
  *
  * Touch events (not pointer events) so the same code works for real and dispatched touches.
@@ -67,7 +68,7 @@ export class TouchControls {
   private stickId: number | null = null;
   /** Touches that started on the game view. */
   private tracks = new Map<number, Track>();
-  private mode: 'none' | 'look' | 'orbit' | 'pending' | 'tool' | 'two' = 'none';
+  private mode: 'none' | 'look' | 'pending' | 'tool' | 'two' = 'none';
   private readonly bound = new WeakSet<HTMLCanvasElement>();
   private pinch0 = 0;
   private mid0 = { x: 0, y: 0 };
@@ -226,8 +227,10 @@ export class TouchControls {
   }
 
   /** Per frame: show the building row while a building tool is in use. */
-  sync(building: boolean, saber = false) {
+  sync(building: boolean, saber = false, armed = true) {
     this.root.classList.toggle('tc-building', building);
+    // Attack only with something in hand (empty hands have no attack)
+    this.root.classList.toggle('tc-armed', armed);
     // Alt, Spin and Style only do something with a saber in hand (kicks, spin attack, stances)
     this.root.classList.toggle('tc-saber', saber);
   }
@@ -335,7 +338,7 @@ export class TouchControls {
       return;
     }
     if (!g.editorPointer()) {
-      this.mode = 'orbit';
+      this.mode = 'look';
       return;
     }
     // drag tools start on the brick under the finger
@@ -393,20 +396,23 @@ export class TouchControls {
     const p = prev.get(tr.id) ?? { x: tr.x, y: tr.y };
     const dx = tr.x - p.x;
     const dy = tr.y - p.y;
-    if (this.mode === 'look') {
-      g.fly.yaw -= dx * LOOK_RATE * g.fly.sensitivity;
-      g.fly.pitch = THREE.MathUtils.clamp(g.fly.pitch - dy * LOOK_RATE * 0.8 * g.fly.sensitivity, -1.55, 1.55);
-    } else if (this.mode === 'orbit') this.orbit(g, dx, dy);
+    if (this.mode === 'look') this.look(g, dx, dy);
     else if (this.mode === 'tool') {
       const q = this.ndc(tr.x, tr.y, g.canvas);
       g.pointAt(q.x, q.y);
     } else if (this.mode === 'pending' && tr.moved) {
-      this.mode = 'orbit';
-      this.orbit(g, tr.x - tr.x0, tr.y - tr.y0);
+      this.mode = 'look';
+      this.look(g, tr.x - tr.x0, tr.y - tr.y0);
     }
   }
 
-  /** Distance to what is in the middle of the view (the orbit and zoom pivot). */
+  /** Turn the camera where it is (play and the editor alike): a piloted first-person view. */
+  private look(g: GameBridge, dx: number, dy: number) {
+    g.fly.yaw -= dx * LOOK_RATE * g.fly.sensitivity;
+    g.fly.pitch = THREE.MathUtils.clamp(g.fly.pitch - dy * LOOK_RATE * 0.8 * g.fly.sensitivity, -1.55, 1.55);
+  }
+
+  /** Distance to what is in the middle of the view (sets how far a pinch moves the camera). */
   private pivotDistance(g: GameBridge): number {
     const cam = g.fly.camera;
     const ray = new THREE.Raycaster();
@@ -415,25 +421,6 @@ export class TouchControls {
     return hit ? Math.max(4, hit.point.distanceTo(cam.position)) : 30;
   }
 
-  private orbitPivot: { at: THREE.Vector3; dist: number } | null = null;
-
-  /** Editor: turn the camera round the point in the middle of the view. */
-  private orbit(g: GameBridge, dx: number, dy: number) {
-    if (!dx && !dy) return;
-    const fly = g.fly;
-    const cam = fly.camera;
-    if (!this.orbitPivot) {
-      const dist = this.pivotDistance(g);
-      const dir = new THREE.Vector3();
-      cam.getWorldDirection(dir);
-      this.orbitPivot = { at: cam.position.clone().addScaledVector(dir, dist), dist };
-    }
-    const { at, dist } = this.orbitPivot;
-    fly.yaw -= dx * LOOK_RATE;
-    fly.pitch = THREE.MathUtils.clamp(fly.pitch - dy * LOOK_RATE * 0.8, -1.5, 1.5);
-    const d = new THREE.Vector3(-Math.sin(fly.yaw) * Math.cos(fly.pitch), Math.sin(fly.pitch), -Math.cos(fly.yaw) * Math.cos(fly.pitch));
-    fly.setPose(at.clone().addScaledVector(d, -dist), fly.yaw, fly.pitch);
-  }
 
   private onEnd(e: TouchEvent, cancel = false) {
     e.preventDefault();
@@ -451,7 +438,6 @@ export class TouchControls {
     }
     if (this.tracks.size === 0) {
       this.mode = 'none';
-      this.orbitPivot = null;
     } else if (this.mode === 'two' && this.tracks.size === 1) this.mode = 'none'; // the last finger does nothing until lifted
   }
 

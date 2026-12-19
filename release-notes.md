@@ -1,3 +1,13 @@
+## Octabrix 1.1.2
+
+### Phones and tablets
+- The hotbar sits centred along the bottom, between the stick and the buttons; health is on its own at the top left; nothing covers the status bar any more.
+- The buttons form a thumb arc: Jump in the corner, Attack above and to its left, the saber's Alt, Spin and Style above them.
+- Attack shows only when you hold something.
+- A building tool's options (brick, colour, mode) sit under the health bar, clear of the stick.
+- The editor camera is a piloted first-person view: drag one finger to look around where you are, the stick flies the way you look, pinch to move forward or back.
+- Taps near the buttons reach the hotbar again.
+
 ## Octabrix 1.1.1
 
 - The game's music and sounds now play alongside whatever you are already listening to (a music app, a video, a stream) instead of pausing it, on phones especially. On iPhone and iPad the game follows the silent switch.
