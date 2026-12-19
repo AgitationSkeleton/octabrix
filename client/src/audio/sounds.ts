@@ -154,8 +154,46 @@ const listener = { x: 0, y: 0, z: 0, rx: 1, rz: 0 };
 /** Distance (studs) at which a positional sound is at half volume. */
 const HALF_DIST = 28;
 
+/**
+ * The game's audio must never interrupt what the player is already listening to (a music app, a
+ * video, a stream). Web Audio does not take the phone's audio focus the way an <audio> element
+ * does, so all game audio, music included, goes through this one context. iOS (Safari 16.4+) is
+ * told the page's audio is 'ambient': it mixes with other apps' audio instead of pausing them.
+ */
+function mixWithOtherAudio() {
+  try {
+    const s = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+    if (s) s.type = 'ambient';
+  } catch {
+    /* not supported */
+  }
+}
+
+/** While the page is hidden (another app or tab in front) the game makes no sound at all. */
+let pausedByHide = false;
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => {
+    if (!ctx) return;
+    if (document.visibilityState === 'hidden') {
+      if (ctx.state === 'running') {
+        pausedByHide = true;
+        void ctx.suspend();
+      }
+    } else if (pausedByHide) {
+      pausedByHide = false;
+      void ctx.resume();
+    }
+  });
+}
+
+/** The shared AudioContext (null where Web Audio is unavailable); the music player uses it too. */
+export function audioContext(): AudioContext | null {
+  return audio();
+}
+
 function audio(): AudioContext | null {
   if (ctx || ctxFailed) return ctx;
+  mixWithOtherAudio();
   try {
     ctx = new AudioContext();
     master = ctx.createGain();
@@ -318,7 +356,7 @@ export function play(name: string | string[], opts: PlayOpts | number = {}, pitc
   if (volume < 0.003 || voices >= MAX_VOICES) return false;
   const a = audio();
   if (!a || !master) return true;
-  if (a.state === 'suspended') void a.resume();
+  if (a.state === 'suspended' && !document.hidden) void a.resume();
   voices++;
   void load(file).then((buf) => {
     if (!buf || !master) {
@@ -364,7 +402,7 @@ export function loop(name: string, opts: PlayOpts = {}): LoopHandle {
   const level = () => cue.volume * vol * spatial(at).gain;
   const a = audio();
   if (a && master) {
-    if (a.state === 'suspended') void a.resume();
+    if (a.state === 'suspended' && !document.hidden) void a.resume();
     void load(file).then((buf) => {
       if (!buf || !master || stopped) return;
       src = a.createBufferSource();

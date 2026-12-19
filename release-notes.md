@@ -1,3 +1,8 @@
+## Octabrix 1.1.1
+
+- The game's music and sounds now play alongside whatever you are already listening to (a music app, a video, a stream) instead of pausing it, on phones especially. On iPhone and iPad the game follows the silent switch.
+- The game goes quiet while another app or tab is in front, and picks up again when you come back.
+
 ## Octabrix 1.1.0: level scripts
 
 ### Scripted levels
