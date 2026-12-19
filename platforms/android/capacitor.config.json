@@ -1,0 +1,8 @@
+{
+  "appId": "xyz.viosarcade.octabrix",
+  "appName": "Octabrix",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#9ab4d0"
+  }
+}

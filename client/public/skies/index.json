@@ -1,0 +1,329 @@
+{
+  "about": "Octabrix cube-map skies, rendered procedurally in Blender by tools/skygen (Bryce-style, not made with Bryce). Faces: px nx py ny pz nz (three.js CubeTextureLoader order).",
+  "skies": [
+    {
+      "id": "bryce-noon",
+      "name": "Bryce Noon",
+      "family": "bryce",
+      "size": 1024,
+      "sun": {
+        "elevation": 62,
+        "azimuth": 35
+      },
+      "sunColor": "#cdcdc6",
+      "skyAmbient": "#9a9ca4",
+      "groundAmbient": "#757573",
+      "shadowColor": "#b3b3b8",
+      "shadows": true,
+      "night": false,
+      "horizon": "#c4dcf3",
+      "zenith": "#6276c1"
+    },
+    {
+      "id": "bryce-golden",
+      "name": "Golden Afternoon",
+      "family": "bryce",
+      "size": 1024,
+      "sun": {
+        "elevation": 22,
+        "azimuth": -35
+      },
+      "sunColor": "#d2c3a0",
+      "skyAmbient": "#9a968f",
+      "groundAmbient": "#73695e",
+      "shadowColor": "#ae9f98",
+      "shadows": true,
+      "night": false,
+      "horizon": "#ccb99d",
+      "zenith": "#325ba5"
+    },
+    {
+      "id": "bryce-sunset",
+      "name": "Sunset Water",
+      "family": "bryce",
+      "size": 1024,
+      "sun": {
+        "elevation": 3,
+        "azimuth": 160
+      },
+      "sunColor": "#d6a07a",
+      "skyAmbient": "#8e7a8a",
+      "groundAmbient": "#665a5c",
+      "shadowColor": "#a5909f",
+      "shadows": true,
+      "night": false,
+      "horizon": "#da856d",
+      "zenith": "#252146"
+    },
+    {
+      "id": "bryce-dusk",
+      "name": "Purple Dusk",
+      "family": "bryce",
+      "size": 1024,
+      "sun": {
+        "elevation": 12,
+        "azimuth": 200
+      },
+      "sunColor": "#9a86a8",
+      "skyAmbient": "#6e6684",
+      "groundAmbient": "#4a4458",
+      "shadowColor": "#958aa8",
+      "shadows": true,
+      "night": false,
+      "horizon": "#865171",
+      "zenith": "#151038"
+    },
+    {
+      "id": "bryce-night",
+      "name": "Starry Night",
+      "family": "bryce",
+      "size": 1024,
+      "sun": {
+        "elevation": 38,
+        "azimuth": 120
+      },
+      "sunColor": "#424a66",
+      "skyAmbient": "#40465c",
+      "groundAmbient": "#282833",
+      "shadowColor": "#8c8caa",
+      "shadows": true,
+      "night": true,
+      "horizon": "#141f3e",
+      "zenith": "#101627"
+    },
+    {
+      "id": "bryce-overcast",
+      "name": "Overcast Hills",
+      "family": "bryce",
+      "size": 1024,
+      "sun": {
+        "elevation": 55,
+        "azimuth": 40
+      },
+      "sunColor": "#404042",
+      "skyAmbient": "#bdbdc2",
+      "groundAmbient": "#8f8f8f",
+      "shadowColor": "#c8c8cc",
+      "shadows": false,
+      "night": false,
+      "horizon": "#b1b5b8",
+      "zenith": "#9ca2ac"
+    },
+    {
+      "id": "bryce-alien",
+      "name": "Alien Mesa",
+      "family": "bryce",
+      "size": 1024,
+      "sun": {
+        "elevation": 34,
+        "azimuth": 60
+      },
+      "sunColor": "#cfc8b4",
+      "skyAmbient": "#8fa09e",
+      "groundAmbient": "#76665a",
+      "shadowColor": "#a9a7b8",
+      "shadows": true,
+      "night": false,
+      "horizon": "#cbc5a4",
+      "zenith": "#174060"
+    },
+    {
+      "id": "bryce-checker",
+      "name": "Checker Plain Morning",
+      "family": "bryce",
+      "size": 1024,
+      "sun": {
+        "elevation": 16,
+        "azimuth": -70
+      },
+      "sunColor": "#cbc3aa",
+      "skyAmbient": "#90949e",
+      "groundAmbient": "#6b6b6b",
+      "shadowColor": "#aaaaba",
+      "shadows": true,
+      "night": false,
+      "horizon": "#e8d9cb",
+      "zenith": "#4673bd"
+    },
+    {
+      "id": "wire-ice",
+      "name": "Ice Planet Grid",
+      "family": "wire",
+      "size": 1024,
+      "sun": {
+        "elevation": 30,
+        "azimuth": 50
+      },
+      "sunColor": "#b8c8d8",
+      "skyAmbient": "#7088a0",
+      "groundAmbient": "#4a5868",
+      "shadowColor": "#8aa0c0",
+      "shadows": true,
+      "night": false,
+      "horizon": "#397c9b",
+      "zenith": "#040d18"
+    },
+    {
+      "id": "wire-police",
+      "name": "Space Police Grid",
+      "family": "wire",
+      "size": 1024,
+      "sun": {
+        "elevation": 36,
+        "azimuth": -30
+      },
+      "sunColor": "#c8c4b0",
+      "skyAmbient": "#6e6c64",
+      "groundAmbient": "#45443e",
+      "shadowColor": "#8c8a80",
+      "shadows": true,
+      "night": false,
+      "horizon": "#8c6e12",
+      "zenith": "#050401"
+    },
+    {
+      "id": "wire-classic",
+      "name": "Classic Space Grid",
+      "family": "wire",
+      "size": 1024,
+      "sun": {
+        "elevation": 42,
+        "azimuth": 15
+      },
+      "sunColor": "#d0ccc4",
+      "skyAmbient": "#70748a",
+      "groundAmbient": "#4a4c5a",
+      "shadowColor": "#8a8ca8",
+      "shadows": true,
+      "night": false,
+      "horizon": "#3f4d9d",
+      "zenith": "#180f1c"
+    },
+    {
+      "id": "wire-phosphor",
+      "name": "Phosphor Radar",
+      "family": "wire",
+      "size": 1024,
+      "sun": {
+        "elevation": 45,
+        "azimuth": 80
+      },
+      "sunColor": "#b4c8b4",
+      "skyAmbient": "#5e7464",
+      "groundAmbient": "#3a4a3e",
+      "shadowColor": "#80a088",
+      "shadows": true,
+      "night": false,
+      "horizon": "#197a33",
+      "zenith": "#010300"
+    },
+    {
+      "id": "grad-town",
+      "name": "Town Blue",
+      "family": "gradient",
+      "size": 1024,
+      "sun": {
+        "elevation": 45,
+        "azimuth": 30
+      },
+      "sunColor": "#c7c7c2",
+      "skyAmbient": "#999a9e",
+      "groundAmbient": "#757573",
+      "shadowColor": "#b3b3b8",
+      "shadows": true,
+      "night": false,
+      "horizon": "#f2f9fe",
+      "zenith": "#4ea2e8"
+    },
+    {
+      "id": "grad-harbour",
+      "name": "Harbour Blue and Gold",
+      "family": "gradient",
+      "size": 1024,
+      "sun": {
+        "elevation": 35,
+        "azimuth": -40
+      },
+      "sunColor": "#cfc8b0",
+      "skyAmbient": "#959aa6",
+      "groundAmbient": "#76725e",
+      "shadowColor": "#aeacb8",
+      "shadows": true,
+      "night": false,
+      "horizon": "#f3ebc0",
+      "zenith": "#1f3996"
+    },
+    {
+      "id": "grad-castle",
+      "name": "Castle Dusk",
+      "family": "gradient",
+      "size": 1024,
+      "sun": {
+        "elevation": 8,
+        "azimuth": 170
+      },
+      "sunColor": "#c89a7a",
+      "skyAmbient": "#86708a",
+      "groundAmbient": "#5a4a54",
+      "shadowColor": "#9e8aa0",
+      "shadows": true,
+      "night": false,
+      "horizon": "#f38845",
+      "zenith": "#2a184b"
+    },
+    {
+      "id": "grad-forest",
+      "name": "Forest Fog",
+      "family": "gradient",
+      "size": 1024,
+      "sun": {
+        "elevation": 40,
+        "azimuth": 60
+      },
+      "sunColor": "#a8b4a6",
+      "skyAmbient": "#8a9e96",
+      "groundAmbient": "#5e6c62",
+      "shadowColor": "#a0b0aa",
+      "shadows": false,
+      "night": false,
+      "horizon": "#9dc9bc",
+      "zenith": "#0e2e21"
+    },
+    {
+      "id": "grad-dawn",
+      "name": "Pink Dawn",
+      "family": "gradient",
+      "size": 1024,
+      "sun": {
+        "elevation": 12,
+        "azimuth": -80
+      },
+      "sunColor": "#d4bcae",
+      "skyAmbient": "#9e96a6",
+      "groundAmbient": "#72686c",
+      "shadowColor": "#b0a4b4",
+      "shadows": true,
+      "night": false,
+      "horizon": "#fcd3c3",
+      "zenith": "#7b82ca"
+    },
+    {
+      "id": "grad-night",
+      "name": "Night Castle",
+      "family": "gradient",
+      "size": 1024,
+      "sun": {
+        "elevation": 45,
+        "azimuth": 140
+      },
+      "sunColor": "#464e6a",
+      "skyAmbient": "#40465e",
+      "groundAmbient": "#282a36",
+      "shadowColor": "#8c8cac",
+      "shadows": true,
+      "night": true,
+      "horizon": "#354482",
+      "zenith": "#0e122d"
+    }
+  ]
+}

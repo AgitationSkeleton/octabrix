@@ -1,0 +1,17 @@
+// The game's website (https://octabrix.viosarcade.xyz): the built client served as static files by
+// a Cloudflare Worker with no code of its own. Deploy after building the client:
+//
+//   cd client && npm run build && cd ../site && npx wrangler deploy
+{
+	"$schema": "../server/node_modules/wrangler/config-schema.json",
+	"name": "octabrix-site",
+	"compatibility_date": "2026-09-01",
+	"assets": {
+		"directory": "../client/dist",
+		"not_found_handling": "single-page-application"
+	},
+	"routes": [
+		{ "pattern": "octabrix.viosarcade.xyz", "custom_domain": true }
+	],
+	"workers_dev": false
+}

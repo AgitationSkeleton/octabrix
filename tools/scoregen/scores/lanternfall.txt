@@ -1,0 +1,131 @@
+# Lanternfall -- atmospheric "fjord-style" piece no. 2
+# B minor, 92 BPM, 4/4. Loops back to A1 after the outro (outro ends on F#sus4 = V, A1 opens on i).
+#
+# Form (bars): intro 4 | A1 8 | A2 8 | B1 8 | B2 8 | break 4 | A3 8 | outro 4  = 52 bars, 2:16
+#   intro  warm synth-string pad, vibraphone arpeggio in a 3+3+2 lilt (with echo)
+#   A1     + synth (saw) lead theme with echo, fingered bass. i-iv-VII-III | VI-iv-Vsus4-V
+#   A2     + soft drums, + flute descant answering each held lead note (call and response);
+#          bar 6 darkens to C#m7b5 (ii half-diminished) before the dominant
+#   B1     relative major (D). Texture swap: "space voice" pad replaces the synth strings, lead moves
+#          to the flute in its middle register, saw lead rests, drums go half-time
+#   B2     climax: both pads, saw lead high with the flute below it in counterpoint, full drums,
+#          tom fill into the break; Em - F#7 turns back to B minor
+#   break  warm pad + vibraphone alone (G add9, Em, F#sus4-F#)
+#   A3     full return (A2 material with crash)
+#   outro  pad, arp, bass in whole notes and a last statement of the opening motif
+
+title    Lanternfall
+tempo    92
+key      B minor
+quality  8 12000
+restart  A1
+gain     64
+mix      1.2
+
+inst pad     warmpad  vol=26 pan=-44 voices=3 alt hold attack=0.45 release=2.0
+inst vox     voxpad   vol=20 pan=44  voices=3 alt hold attack=0.40 release=2.2
+inst arp     vibes    vol=40 pan=50  echo=3,0.5,-50 release=1.5
+inst lead    sawlead  vol=44 pan=-18 alt echo=6,0.35,40 attack=0.03 release=0.35 vib=0,16,2,12
+inst flute   flute    vol=46 pan=24  alt vib=0,12,3,10 release=0.5
+inst bass    fbass    vol=56 release=0.25
+inst kick    kick     vol=60 oneshot
+inst snare   snare    vol=44 pan=-12 oneshot
+inst hat     hat      vol=46 pan=36 oneshot
+inst crash   crash    vol=50 pan=-34 oneshot
+inst tomhi   tomhi    vol=46 pan=-30 oneshot
+inst tommid  tommid   vol=46 pan=0  oneshot share=tomhi
+inst tomlo   tomlo    vol=48 pan=30 oneshot share=tomhi
+
+# --- material -------------------------------------------------------------------------------------
+def PAD_A1   = [B2 F#3 D4]w | [B2 G3 E4]w | [C#3 A3 E4]w | [D3 A3 F#4]w | [D3 B3 G4]w | [E3 B3 G4]w | [F#3 B3 F#4]w | [F#3 A#3 F#4]w
+def PAD_A2   = [B2 F#3 D4]w | [B2 G3 E4]w | [C#3 A3 E4]w | [D3 A3 F#4]w | [D3 B3 G4]w | [E3 B3 G4]w | [F#3 B3 F#4]w | [E3 A#3 F#4]w
+def ARP_A1   = fig(e: 1 2 3 1 2 3 1 2) [B4 D5 F#5]w | [B4 E5 G5]w | [C#5 E5 A5]w | [D5 F#5 A5]w | [D5 G5 B5]w | [B4 E5 G5]w | [C#5 F#5 B5]w | [C#5 F#5 A#5]w
+def ARP_A2   = fig(e: 1 2 3 1 2 3 1 2) [B4 D5 F#5]w | [B4 E5 G5]w | [C#5 E5 A5]w | [D5 F#5 A5]w | [D5 G5 B5]w | [C#5 E5 G5]w | [C#5 F#5 B5]w | [C#5 E5 A#5]w
+def THEME_A  = D5e C#5e B4q F#5h | G5q. F#5e E5q B4q | C#5e D5e E5q A5h | F#5q. E5e D5h | B4e C#5e D5q G5q F#5q | E5q. D5e B4q G4q | B4h. C#5q | A#4h. rq
+def DESCANT  = rh B5h | B5h G5h | rh E5h | A5h F#5h | rh B5q D6q | E6h. D6e B5e | C#6h B5h | A#5h. rq
+def BASS_A1  = B1h. F#2q | E2h. B1q | A1h. E2q | D2h. A1q | G1h. D2q | E2h. B1q | F#1h. C#2q | F#1h. F#2q
+def BASS_A2  = B1h. F#2q | E2h. B1q | A1h. E2q | D2h. A1q | G1h. D2q | C#2h. E2q | F#1h. C#2q | F#1h. E2q
+
+def K_A  = x......x..x.....
+def S_A  = ....x.......x..o
+def H_A  = o.x.o.x.o.x.o.x.
+def K_B  = x.........x.....
+def S_B  = ........x.......
+def H_B  = x...x...x...x...
+def NONE = ................
+
+# --- sections --------------------------------------------------------------------------------------
+section intro 4
+  chords: Bm(add9) | G/B | Bm | F#sus4/C# F#/C#
+  pad:   [B2 F#3 D4]w | [B2 G3 D4]w | [B2 F#3 D4]w | [C#3 F#3 B3]h [C#3 F#3 A#3]h
+  arp:   fig(e: 1 2 3 1 2 3 1 2) [B4 C#5 F#5]w | [B4 D5 G5]w | [B4 D5 F#5]w | [C#5 F#5 B5]h [C#5 F#5 A#5]h
+
+section A1 8
+  chords: Bm | Em | A | D | G | Em | F#sus4 | F#
+  pad:   $PAD_A1
+  arp:   $ARP_A1
+  lead:  $THEME_A
+  bass:  $BASS_A1
+
+section A2 8
+  chords: Bm | Em | A | D | G | C#m7b5 | F#sus4 | F#7
+  pad:   $PAD_A2
+  arp:   $ARP_A2
+  lead:  $THEME_A
+  flute: $DESCANT
+  bass:  $BASS_A2
+  kick:  $K_A*8
+  snare: $S_A*8
+  hat:   $H_A*8
+
+section B1 8
+  chords: D | A/C# | Bm | G | D | A/C# | G | A
+  vox:   [D4 F#4 A4]w | [C#4 E4 A4]w | [D4 F#4 B4]w | [D4 G4 B4]w | [D4 F#4 A4]w | [C#4 E4 A4]w | [D4 G4 B4]w | [C#4 E4 A4]w
+  arp:   fig(q: 1 2 3 2) [D5 F#5 A5]w | [C#5 E5 A5]w | [B4 D5 F#5]w | [B4 D5 G5]w | [D5 F#5 A5]w | [C#5 E5 A5]w | [B4 D5 G5]w | [C#5 E5 A5]w
+  flute: A4q D5q F#5q. E5e | E5h C#5q A4q | B4q D5q F#5q B5q | A5h G5h | F#5q. E5e D5q A4q | C#5q. D5e E5h | B4q D5q G5q B5q | A5h. rq
+  bass:  D2h. A1q | C#2h. A1q | B1h. F#1q | G1h. D2q | D2h. A1q | C#2h. A1q | G1h. D2q | A1h. E2q
+  kick:  $K_B*8
+  snare: $S_B*8
+  hat:   $H_B*8
+
+section B2 8
+  chords: G | A | F#m | Bm | G | A | Em | F#7
+  pad:   [D3 G3 B3]w | [E3 A3 C#4]w | [F#3 A3 C#4]w | [F#3 B3 D4]w | [G3 B3 D4]w | [A3 C#4 E4]w | [G3 B3 E4]w | [F#3 A#3 E4]w
+  vox:   [D4 G4 B4]w | [E4 A4 C#5]w | [F#4 A4 C#5]w | [F#4 B4 D5]w | [G4 B4 D5]w | [E4 A4 C#5]w | [E4 G4 B4]w | [E4 A#4 C#5]w
+  arp:   fig(e: 1 2 3 1 2 3 1 2) [D5 G5 B5]w | [C#5 E5 A5]w | [C#5 F#5 A5]w | [D5 F#5 B5]w | [D5 G5 B5]w | [C#5 E5 A5]w | [B4 E5 G5]w | [C#5 E5 A#5]w
+  lead:  B5q. A5e G5q D5q | C#6q. B5e A5h | A5q. G#5e F#5q C#5q | D5q F#5q B5h | B5q. A5e G5q B5q | C#6q E6q D6q C#6q | B5q G5q E5q G5q | A#5q C#6q E6h
+  flute: D5h B4h | C#5h E5h | C#5h A4h | B4q C#5q D5q F#5q | G5h D5h | E5h A5h | E5h G5h | F#5h C#5h
+  bass:  G1h. D2q | A1h. E2q | F#1h. C#2q | B1h. F#2q | G1h. D2q | A1h. E2q | E2h. B1q | F#1h. C#2q
+  kick:  $K_A*7 x...x...x.......
+  snare: $S_A*7 ....x...........
+  hat:   $H_A*7 o.x.o.x.........
+  crash: X............... | $NONE*7
+  tomhi:  $NONE*7 ........xx......
+  tommid: $NONE*7 ..........xx....
+  tomlo:  $NONE*7 ............xx..
+
+section break 4
+  chords: Gadd9 | Gadd9 | Em | F#sus4 F#
+  pad:   [G2 D3 B3]w | [G2 D3 A3]w | [G2 E3 B3]w | [F#2 C#3 B3]h [F#2 C#3 A#3]h
+  arp:   fig(e: 1 2 3 1 2 3 1 2) [D5 G5 A5]w | [D5 G5 B5]w | [B4 E5 G5]w | [C#5 F#5 B5]h [C#5 F#5 A#5]h
+
+section A3 8
+  chords: Bm | Em | A | D | G | C#m7b5 | F#sus4 | F#7
+  pad:   $PAD_A2
+  arp:   $ARP_A2
+  lead:  $THEME_A
+  flute: $DESCANT
+  bass:  $BASS_A2
+  kick:  $K_A*8
+  snare: $S_A*8
+  hat:   $H_A*8
+  crash: X............... | $NONE*7
+
+section outro 4
+  chords: Bm | G | Em | F#sus4
+  pad:   [B2 F#3 D4]w | [B2 G3 D4]w | [B2 G3 E4]w | [C#3 F#3 B3]w
+  arp:   fig(e: 1 2 3 1 2 3 1 2) [B4 D5 F#5]w | [B4 D5 G5]w | [B4 E5 G5]w | [C#5 F#5 B5]w
+  lead:  D5e C#5e B4q F#5h | rw | rw | rw
+  bass:  B1w | G1w | E2w | F#1w
+
+order intro A1 A2 B1 B2 break A3 outro

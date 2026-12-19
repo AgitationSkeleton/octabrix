@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Octabrix</string>
+    <string name="title_activity_main">Octabrix</string>
+    <string name="package_name">xyz.viosarcade.octabrix</string>
+    <string name="custom_url_scheme">xyz.viosarcade.octabrix</string>
+</resources>

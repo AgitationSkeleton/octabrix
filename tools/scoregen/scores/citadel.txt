@@ -1,0 +1,170 @@
+# Citadel Dawn -- heroic orchestral-electronic "strategy-style" piece no. 2
+# F minor, 96 BPM, 4/4. Loops back to A1 after the outro (outro ends on C = V with a timpani roll).
+#
+# Form (bars): intro 4 | A1 8 | A2 8 | B1 8 | B2 8 | break 4 | A3 8 | outro 4  = 52 bars, 2:10
+#   intro  timpani + orchestra hit on each downbeat, piano ostinato (16ths grouped 3+3+2), choir
+#   A1     brass-section theme (syncopated e-q-e-h motif), horn answers the brass's held notes,
+#          synth bass in dotted quarters (3+3+2 like the piano), kick/snare. i-VI-III-VII-i-iv-ii(half-dim)-V
+#   A2     + bright string countermelody; bars 5-8 Db-Bbm-G7-C (secondary dominant V/V) and a
+#          harmonic-minor string run into B
+#   B1     contrast: Ab-major colour, half-time drums, piano in 8th-note broken chords, choir out,
+#          slow strings pad in; the horn sings a lyrical tune in its middle register with string
+#          answers; ends on Csus4-C (suspension resolves F to E)
+#   B2     climax: brass theme transposed to Db with the horn an octave below, strings high,
+#          choir + strings pad, piano ostinato back, full drums with crashes, timpani and hits
+#   break  piano + choir alone (Ab Eb/G Fm C)
+#   A3     tutti return with countermelody and strings pad
+#   outro  i-VI-iv-V, brass line on the chord roots, timpani roll into the loop
+
+title    Citadel Dawn
+tempo    96
+key      F minor
+quality  16 22050
+restart  A1
+gain     64
+mix      1.3
+
+inst piano   piano    vol=42 pan=24  alt release=0.4
+inst choir   choir    vol=28 pan=-36 voices=3 alt hold attack=0.25 release=1.5
+inst spad    slowstr  vol=24 pan=40  voices=3 alt hold attack=0.30 release=1.4
+inst brass   brass    vol=48 hot pan=-10 alt release=0.4
+inst horn    horn     vol=46 hot pan=14  alt vib=0,20,2,10 release=0.45
+inst cstr    strings  vol=54 hot pan=-48 alt release=0.5
+inst bass    synbass  vol=38 release=0.15
+inst timp    timpani  vol=56 oneshot
+inst hit     orchhit  vol=60 oneshot
+inst kick    kick     vol=64 oneshot
+inst snare   snare    vol=50 pan=10 oneshot
+inst hat     hat      vol=40 pan=-30 oneshot
+inst ohat    ohat     vol=34 pan=-30 oneshot share=hat
+inst crash   crash    vol=54 pan=30 oneshot
+
+# --- material --------------------------------------------------------------------------------------
+def OST     = fig(s: 1 2 3 1 2 3 4 3)
+def PIANO_A1 = $OST [F4 C5 F5 Ab5]w | [F4 Ab4 Db5 F5]w | [Eb4 Ab4 C5 Eb5]w | [Eb4 G4 Bb4 Eb5]w | [F4 C5 F5 Ab5]w | [F4 Bb4 Db5 F5]w | [F4 G4 Bb4 Db5]w | [E4 G4 C5 E5]w
+def PIANO_A2 = $OST [F4 C5 F5 Ab5]w | [F4 Ab4 Db5 F5]w | [Eb4 Ab4 C5 Eb5]w | [Eb4 G4 Bb4 Eb5]w | [F4 Ab4 Db5 F5]w | [F4 Bb4 Db5 F5]w | [F4 G4 B4 D5]w | [E4 G4 C5 E5]w
+def CHOIR_A1 = [F3 Ab3 C4]w | [F3 Ab3 Db4]w | [Eb3 Ab3 C4]w | [Eb3 G3 Bb3]w | [F3 Ab3 C4]w | [F3 Bb3 Db4]w | [F3 Bb3 Db4]w | [E3 G3 C4]w
+def CHOIR_A2 = [F3 Ab3 C4]w | [F3 Ab3 Db4]w | [Eb3 Ab3 C4]w | [Eb3 G3 Bb3]w | [F3 Ab3 Db4]w | [F3 Bb3 Db4]w | [F3 B3 D4]w | [E3 G3 C4]w
+def THEME_HEAD = F4e Ab4q C5e F5h | Eb5q. Db5e C5q Ab4q | Eb5e F5q G5e Ab5h | G5q. F5e Eb5h
+def THEME_A1   = $THEME_HEAD | F4e Ab4q C5e F5q Eb5q | Db5q. C5e Bb4q F4q | Bb4q. Ab4e G4q Bb4q | G4h. rq
+def THEME_A2   = $THEME_HEAD | F5e Ab5q F5e Db5h | Db5q. C5e Bb4q F4q | B4q. C5e D5q B4q | C5h. rq
+def HORN_A     = rh Ab3q C4q | Db4h C4h | rh Eb4q C4q | rh Bb3q G3q | rh Ab3q C4q | Db4h F4h | Db4h Bb3h | C4h. rq
+def STR_A2     = Ab5h C6h | Db6q C6q Bb5q Ab5q | C6h Eb6h | Bb5e C6e Bb5e G5e Eb5q G5q | Ab5h F5h | F5q Db5q F5q Bb5q | D6q B5q G5q F5q | E5e F5e G5e Bb5e C6e Bb5e G5e E5e
+
+def BF  = F1q. F1q. F2q
+def BDB = Db2q. Db2q. Db3q
+def BAB = Ab1q. Ab1q. Ab2q
+def BEB = Eb2q. Eb2q. Eb3q
+def BBB = Bb1q. Bb1q. Bb2q
+def BG  = G1q. G1q. G2q
+def BC  = C2q. C2q. C3q
+def BASS_A1 = $BF | $BDB | $BAB | $BEB | $BF | $BBB | $BG | $BC
+def BASS_A2 = $BF | $BDB | $BAB | $BEB | $BDB | $BBB | $BG | $BC
+
+def K_A  = x..x..x...x..x..
+def S_A  = ....x.......x...
+def H_A  = x.o.x.o.x.o.x...
+def O_A  = ..............o.
+def FILL = ....x...xxxxXXXX
+def NONE = ................
+
+# --- sections --------------------------------------------------------------------------------------
+section intro 4
+  chords: Fm | Fm | Db | C
+  piano: $OST [F4 C5 F5 Ab5]w | [F4 C5 F5 Ab5]w | [F4 Ab4 Db5 F5]w | [E4 G4 C5 E5]w
+  choir: rw | [F3 Ab3 C4]w | [F3 Ab3 Db4]w | [E3 G3 C4]w
+  timp:  F2q rq rh | F2q rq rh | F2q rq rh | v40 C2w!roll
+  hit:   F4q rq rh | F4q rq rh | F4q rq rh | rw
+
+section A1 8
+  chords: Fm | Db | Ab | Eb | Fm | Bbm | Gm7b5 | C
+  piano: $PIANO_A1
+  choir: $CHOIR_A1
+  brass: $THEME_A1
+  horn:  $HORN_A
+  bass:  $BASS_A1
+  timp:  F2q rq rh | rw | rw | rw | F2q rq rh | rw | rw | C2q rq C2q C2q
+  hit:   F4q rq rh | rw | rw | rh. Eb5q | rw | rw | rw | rh. C5q
+  kick:  $K_A*8
+  snare: $S_A*7 $FILL
+  hat:   $H_A*8
+  ohat:  $O_A*7 $NONE
+
+section A2 8
+  chords: Fm | Db | Ab | Eb | Db | Bbm | G7 | C
+  piano: $PIANO_A2
+  choir: $CHOIR_A2
+  brass: $THEME_A2
+  cstr:  $STR_A2
+  bass:  $BASS_A2
+  timp:  F2q rq rh | rw | rw | rw | rw | rw | G2q rq G2q G2q | v40 C2w!roll
+  hit:   F4q rq rh | rw | rw | rh. Eb5q | rw | rw | rw | rh. C5q
+  kick:  $K_A*8
+  snare: $S_A*7 $FILL
+  hat:   $H_A*8
+  ohat:  $O_A*7 $NONE
+  crash: X............... | $NONE*7
+
+section B1 8
+  chords: Db | Eb | Cm | Fm | Bbm | Eb | Ab | Csus4 C
+  piano: v44 fig(e: 1 2 3 4 3 2 3 4) [Db4 F4 Ab4 Db5]w | [Eb4 G4 Bb4 Eb5]w | [C4 Eb4 G4 C5]w | [C4 F4 Ab4 C5]w | [Db4 F4 Bb4 Db5]w | [Eb4 G4 Bb4 Eb5]w | [C4 Eb4 Ab4 C5]w | [C4 F4 G4 C5]h [C4 E4 G4 C5]h
+  spad:  [Ab3 Db4 F4]w | [G3 Bb3 Eb4]w | [G3 C4 Eb4]w | [Ab3 C4 F4]w | [Bb3 Db4 F4]w | [Bb3 Eb4 G4]w | [C4 Eb4 Ab4]w | [C4 F4 G4]h [C4 E4 G4]h
+  horn:  F4q Ab4q Db5q. C5e | Bb4h. G4q | Eb4q G4q C5q. Bb4e | Ab4w | Db5q. C5e Bb4q F4q | G4q Bb4q Eb5q Db5q | C5h. Eb5q | F5h E5h
+  cstr:  rw | rw | rw | rq C5q Db5q Eb5q | rw | rw | rw | rh G4q C5q
+  bass:  Db2h. Db2q | Eb2h. Eb2q | C2h. C2q | F1h. F1q | Bb1h. Bb1q | Eb2h. Eb2q | Ab1h. Ab1q | C2h. C2q
+  timp:  F2q rq rh | rw | rw | F2q rq rh | rw | rw | rw | v30 C2w!roll
+  kick:  x.........x..... | x............... | x.........x..... | x............... | x.........x..... | x............... | x...x...x...x... | x...x...x...x...
+  snare: ........o....... | ........o....... | ........o....... | ........o....... | ........o....... | ........o....... | o...o...x.x.x.x. | xxxxxxxxXXXXXXXX
+  hat:   x...x...x...x... | x...x...x...x... | x...x...x...x... | x...x...x...x... | x...x...x...x... | x...x...x...x... | $NONE*2
+
+section B2 8
+  chords: Db | Eb | Fm | Ab | Bbm | Eb | Csus4 | C
+  piano: $OST [F4 Ab4 Db5 F5]w | [Eb4 G4 Bb4 Eb5]w | [F4 C5 F5 Ab5]w | [Eb4 Ab4 C5 Eb5]w | [F4 Bb4 Db5 F5]w | [Eb4 G4 Bb4 Eb5]w | [F4 G4 C5 F5]w | [E4 G4 C5 E5]w
+  choir: [F3 Ab3 Db4]w | [G3 Bb3 Eb4]w | [Ab3 C4 F4]w | [Ab3 C4 Eb4]w | [Bb3 Db4 F4]w | [Bb3 Eb4 G4]w | [C4 F4 G4]w | [C4 E4 G4]w
+  spad:  [F4 Ab4 Db5]w | [G4 Bb4 Eb5]w | [F4 Ab4 C5]w | [Eb4 Ab4 C5]w | [F4 Bb4 Db5]w | [G4 Bb4 Eb5]w | [F4 G4 C5]w | [E4 G4 C5]w
+  brass: Ab4e Db5q F5e Ab5h | G5q. F5e Eb5q Bb4q | C5e F5q Ab5e C6h | Bb5q. Ab5e G5q Eb5q | Db5e F5q Bb5e Ab5h | G5q. Ab5e Bb5q G5q | F5h. G5q | E5w
+  horn:  Ab3e Db4q F4e Ab4h | G4q. F4e Eb4q Bb3q | C4e F4q Ab4e C5h | Bb4q. Ab4e G4q Eb4q | Db4e F4q Bb4e Ab4h | G4q. Ab4e Bb4q G4q | F4h. G4q | E4w
+  cstr:  Db6h C6h | Bb5q Eb6q Db6q Bb5q | Ab5h F5h | Eb6q C6q Ab5q C6q | Db6h Bb5h | Eb6q Bb5q G5q Bb5q | C6h. Bb5q | C6e Bb5e Ab5e G5e F5e E5e Db5e C5e
+  bass:  $BDB | $BEB | $BF | $BAB | $BBB | $BEB | $BC | $BC
+  timp:  Db2q rq rh | Eb2q rq rh | F2q rq rh | rw | Bb1q rq rh | Eb2q rq rh | C2q rq C2q C2q | v40 C2w!roll
+  hit:   Db5q rq rh | rw | rw | rh. Eb5q | rw | rw | rw | rh. C5q
+  kick:  $K_A*8
+  snare: $S_A*7 $FILL
+  hat:   $H_A*8
+  ohat:  $O_A*7 $NONE
+  crash: X............... | $NONE*3 | X............... | $NONE*3
+
+section break 4
+  chords: Ab | Eb/G | Fm | C
+  piano: v40 fig(e: 1 2 3 4 3 2 3 4) [Eb4 Ab4 C5 Eb5]w | [Eb4 G4 Bb4 Eb5]w | [F4 Ab4 C5 F5]w | [E4 G4 C5 E5]w
+  choir: [Eb3 Ab3 C4]w | [G3 Bb3 Eb4]w | [F3 Ab3 C4]w | [E3 G3 C4]w
+
+section A3 8
+  chords: Fm | Db | Ab | Eb | Db | Bbm | G7 | C
+  piano: $PIANO_A2
+  choir: $CHOIR_A2
+  spad:  [C4 F4 Ab4]w | [Db4 F4 Ab4]w | [C4 Eb4 Ab4]w | [Bb3 Eb4 G4]w | [Db4 F4 Ab4]w | [Db4 F4 Bb4]w | [D4 F4 B4]w | [C4 E4 G4]w
+  brass: $THEME_A2
+  horn:  $HORN_A
+  cstr:  $STR_A2
+  bass:  $BASS_A2
+  timp:  F2q rq rh | rw | rw | rw | rw | rw | G2q rq G2q G2q | C2q rq C2q C2q
+  hit:   F4q rq rh | rw | rw | rh. Eb5q | rw | rw | rw | rh. C5q
+  kick:  $K_A*8
+  snare: $S_A*7 $FILL
+  hat:   $H_A*8
+  ohat:  $O_A*7 $NONE
+  crash: X............... | $NONE*3 | X............... | $NONE*3
+
+section outro 4
+  chords: Fm | Db | Bbm | C
+  piano: $OST [F4 C5 F5 Ab5]w | [F4 Ab4 Db5 F5]w | [F4 Bb4 Db5 F5]w | [E4 G4 C5 E5]w
+  choir: [F3 Ab3 C4]w | [F3 Ab3 Db4]w | [F3 Bb3 Db4]w | [E3 G3 C4]w
+  brass: F4w | Ab4w | Bb4w | C5w
+  bass:  $BF | $BDB | $BBB | $BC
+  timp:  F2q rq rh | rw | rw | v36 C2w!roll
+  hit:   F4q rq rh | rw | rw | rw
+  kick:  $K_A*3 $NONE
+  snare: $S_A*3 $NONE
+
+order intro A1 A2 B1 B2 break A3 outro

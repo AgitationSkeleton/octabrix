@@ -1,0 +1,1011 @@
+{
+ "module": "a-windf.it",
+ "title": "Winds of Fjords",
+ "note": "descriptors only; no sample data, waveforms or note sequences",
+ "module_habits": {
+  "format": "it",
+  "channels_used": 29,
+  "speed": 6,
+  "tempo": 110,
+  "effective_bpm": 110.0,
+  "global_volume": 128,
+  "mix_volume": 37,
+  "echo_channel_onset_fraction": 0.0,
+  "echo_delay_rows_hist": {},
+  "channel_pan_hist_0_64": {
+   "40": 29
+  },
+  "pan_command_hist_0_64": {
+   "8": 149,
+   "24": 13,
+   "40": 176,
+   "56": 9,
+   "64": 134
+  },
+  "max_simultaneous_voices": 20,
+  "key": "D minor"
+ },
+ "roles": {
+  "arp": {
+   "instruments": 1,
+   "timbre_guesses": {
+    "soft mallet/pluck": 1
+   },
+   "octave_range_midi": {
+    "p10": 62.0,
+    "p50": 70.0,
+    "p90": 77.0
+   },
+   "effects_per_100_notes": {
+    "chanvol": 75.7,
+    "setpan": 1.5
+   }
+  },
+  "drums": {
+   "instruments": 5,
+   "timbre_guesses": {
+    "low drum (timpani/tom)": 2,
+    "snare": 1,
+    "swell / orchestral-style hit": 1,
+    "closed hat": 1
+   },
+   "octave_range_midi": {
+    "p10": 60.0,
+    "p50": 72.0,
+    "p90": 72.0
+   },
+   "effects_per_100_notes": {
+    "setpan": 23.6,
+    "notedelay": 9.9,
+    "chanvol": 1.5,
+    "offset": 0.2
+   }
+  },
+  "pad": {
+   "instruments": 7,
+   "timbre_guesses": {
+    "chord sample, open-fifth ensemble": 2,
+    "string pad": 1,
+    "chord sample, ensemble": 3,
+    "choir/soft pad": 1
+   },
+   "octave_range_midi": {
+    "p10": 55.6,
+    "p50": 62.0,
+    "p90": 74.0
+   },
+   "effects_per_100_notes": {
+    "chanvol": 118.3,
+    "vibrato": 68.1,
+    "vibvol": 64.3,
+    "toneporta": 50.8,
+    "setpan": 9.6,
+    "finegvslide": 9.5,
+    "midi": 9.0,
+    "globalvol": 5.0
+   }
+  }
+ },
+ "instruments": [
+  {
+   "id": "inst01",
+   "role": "drums",
+   "timbre_guess": "low drum (timpani/tom)",
+   "notes_played": 162,
+   "channels_used": 4,
+   "sounding_register_midi": null,
+   "note_volume": {
+    "p10": 64.0,
+    "p50": 64.0,
+    "p90": 64.0
+   },
+   "rate_hz": 8363,
+   "bits": 8,
+   "length_ms": 1056.0,
+   "loop": false,
+   "pingpong": false,
+   "loop_len_ms": null,
+   "default_volume": 64,
+   "sample_global_volume": 64,
+   "default_pan": null,
+   "autovibrato": {
+    "type": 0,
+    "speed": 0,
+    "depth": 0,
+    "sweep": 0
+   },
+   "attack_ms": 75.0,
+   "sustain_db": null,
+   "decay_ms": 490.0,
+   "tail_ms": 875.0,
+   "centroid_hz": 25.0,
+   "rolloff85_hz": 29.0,
+   "band_energy_db": [
+    -0.0,
+    -44.6,
+    -46.6,
+    -120.0
+   ],
+   "flatness": 0.01,
+   "f0_hz_at_native_rate": null,
+   "multisample_count": 1,
+   "instrument": {
+    "nna": "cut",
+    "fadeout_it": 8,
+    "global_volume": 128,
+    "default_pan": null,
+    "filter_cutoff": null,
+    "filter_resonance": null,
+    "vol_env": {
+     "points": 4,
+     "attack_ms": 0,
+     "start_level": 64,
+     "peak_level": 64,
+     "end_level": 0,
+     "total_ms": 2295
+    },
+    "vol_env_sustain": false
+   }
+  },
+  {
+   "id": "inst02",
+   "role": "pad",
+   "timbre_guess": "chord sample, open-fifth ensemble",
+   "notes_played": 2,
+   "channels_used": 1,
+   "sounding_register_midi": {
+    "p10": 62.0,
+    "p50": 62.0,
+    "p90": 62.0
+   },
+   "note_volume": {
+    "p10": 64.0,
+    "p50": 64.0,
+    "p90": 64.0
+   },
+   "rate_hz": 8363,
+   "bits": 8,
+   "length_ms": 2168.0,
+   "loop": true,
+   "pingpong": false,
+   "loop_len_ms": 1802.0,
+   "default_volume": 64,
+   "sample_global_volume": 64,
+   "default_pan": null,
+   "autovibrato": {
+    "type": 0,
+    "speed": 0,
+    "depth": 0,
+    "sweep": 0
+   },
+   "attack_ms": 205.0,
+   "sustain_db": -4.2,
+   "decay_ms": 5.0,
+   "tail_ms": null,
+   "centroid_hz": 181.0,
+   "rolloff85_hz": 262.0,
+   "band_energy_db": [
+    -1.0,
+    -7.1,
+    -33.6,
+    -120.0
+   ],
+   "flatness": 0.0,
+   "f0_hz_at_native_rate": 33.0,
+   "strongest_partials": [
+    4,
+    6,
+    8
+   ],
+   "f0_reliable": false,
+   "harmonics_db": [
+    -18.7,
+    -12.0,
+    -10.6,
+    0.0,
+    -11.7,
+    -5.3,
+    -19.5,
+    -9.9,
+    -23.9,
+    -16.3,
+    -22.7,
+    -20.1
+   ],
+   "noise_to_tone_db": -18.7,
+   "centroid_harmonic": 5.5,
+   "even_to_odd_db": 9.3,
+   "detune_width_cents": 10.6,
+   "amplitude_modulation": 0.23,
+   "multisample_count": 1,
+   "instrument": {
+    "nna": "cut",
+    "fadeout_it": 8,
+    "global_volume": 128,
+    "default_pan": null,
+    "filter_cutoff": null,
+    "filter_resonance": null,
+    "vol_env": null,
+    "vol_env_sustain": false
+   }
+  },
+  {
+   "id": "inst03",
+   "role": "pad",
+   "timbre_guess": "string pad",
+   "notes_played": 233,
+   "channels_used": 6,
+   "sounding_register_midi": {
+    "p10": 50.0,
+    "p50": 60.0,
+    "p90": 65.0
+   },
+   "note_volume": {
+    "p10": 20.0,
+    "p50": 30.0,
+    "p90": 30.0
+   },
+   "rate_hz": 8363,
+   "bits": 8,
+   "length_ms": 1748.0,
+   "loop": true,
+   "pingpong": false,
+   "loop_len_ms": 1496.0,
+   "default_volume": 64,
+   "sample_global_volume": 64,
+   "default_pan": null,
+   "autovibrato": {
+    "type": 0,
+    "speed": 0,
+    "depth": 0,
+    "sweep": 0
+   },
+   "attack_ms": 1090.0,
+   "sustain_db": -5.0,
+   "decay_ms": 5.0,
+   "tail_ms": null,
+   "centroid_hz": 404.0,
+   "rolloff85_hz": 536.0,
+   "band_energy_db": [
+    -9.1,
+    -0.6,
+    -31.0,
+    -120.0
+   ],
+   "flatness": 0.0,
+   "f0_hz_at_native_rate": 132.9,
+   "f0_reliable": true,
+   "harmonics_db": [
+    -4.0,
+    -3.1,
+    -4.1,
+    0.0,
+    -18.1,
+    -28.4,
+    -30.4,
+    -34.7,
+    -33.0,
+    -28.7,
+    -30.3,
+    -30.1
+   ],
+   "noise_to_tone_db": -11.6,
+   "centroid_harmonic": 3.04,
+   "even_to_odd_db": 5.7,
+   "detune_width_cents": 3.3,
+   "amplitude_modulation": 0.21,
+   "multisample_count": 1,
+   "instrument": {
+    "nna": "cut",
+    "fadeout_it": 14,
+    "global_volume": 128,
+    "default_pan": null,
+    "filter_cutoff": null,
+    "filter_resonance": null,
+    "vol_env": null,
+    "vol_env_sustain": false
+   }
+  },
+  {
+   "id": "inst04",
+   "role": "pad",
+   "timbre_guess": "chord sample, ensemble",
+   "notes_played": 12,
+   "channels_used": 1,
+   "sounding_register_midi": {
+    "p10": 58.0,
+    "p50": 62.0,
+    "p90": 64.0
+   },
+   "note_volume": {
+    "p10": 64.0,
+    "p50": 64.0,
+    "p90": 64.0
+   },
+   "rate_hz": 8363,
+   "bits": 8,
+   "length_ms": 1253.0,
+   "loop": true,
+   "pingpong": false,
+   "loop_len_ms": 551.0,
+   "default_volume": 64,
+   "sample_global_volume": 64,
+   "default_pan": null,
+   "autovibrato": {
+    "type": 0,
+    "speed": 0,
+    "depth": 0,
+    "sweep": 0
+   },
+   "attack_ms": 395.0,
+   "sustain_db": -5.8,
+   "decay_ms": 15.0,
+   "tail_ms": null,
+   "centroid_hz": 179.0,
+   "rolloff85_hz": 268.0,
+   "band_energy_db": [
+    -0.8,
+    -7.9,
+    -22.4,
+    -120.0
+   ],
+   "flatness": 0.0,
+   "f0_hz_at_native_rate": 32.92,
+   "strongest_partials": [
+    1,
+    4,
+    5
+   ],
+   "f0_reliable": false,
+   "harmonics_db": [
+    -2.6,
+    -3.5,
+    -3.9,
+    0.0,
+    -1.8,
+    -9.7,
+    -33.3,
+    -11.3,
+    -36.8,
+    -8.5,
+    -34.9,
+    -13.7
+   ],
+   "noise_to_tone_db": -8.3,
+   "centroid_harmonic": 5.44,
+   "even_to_odd_db": 1.8,
+   "detune_width_cents": 15.7,
+   "amplitude_modulation": 0.19,
+   "multisample_count": 1,
+   "instrument": {
+    "nna": "cut",
+    "fadeout_it": 8,
+    "global_volume": 128,
+    "default_pan": null,
+    "filter_cutoff": null,
+    "filter_resonance": null,
+    "vol_env": null,
+    "vol_env_sustain": false
+   }
+  },
+  {
+   "id": "inst05",
+   "role": "arp",
+   "timbre_guess": "soft mallet/pluck",
+   "notes_played": 991,
+   "channels_used": 15,
+   "sounding_register_midi": {
+    "p10": 62.0,
+    "p50": 70.0,
+    "p90": 77.0
+   },
+   "note_volume": {
+    "p10": 64.0,
+    "p50": 64.0,
+    "p90": 64.0
+   },
+   "rate_hz": 6652,
+   "bits": 8,
+   "length_ms": 1480.0,
+   "loop": false,
+   "pingpong": false,
+   "loop_len_ms": null,
+   "default_volume": 64,
+   "sample_global_volume": 64,
+   "default_pan": null,
+   "autovibrato": {
+    "type": 0,
+    "speed": 0,
+    "depth": 0,
+    "sweep": 0
+   },
+   "attack_ms": 25.0,
+   "sustain_db": null,
+   "decay_ms": 1255.0,
+   "tail_ms": 1465.0,
+   "centroid_hz": 283.0,
+   "rolloff85_hz": 265.0,
+   "band_energy_db": [
+    -45.6,
+    -0.0,
+    -38.8,
+    -120.0
+   ],
+   "flatness": 0.0,
+   "f0_hz_at_native_rate": 264.52,
+   "f0_reliable": true,
+   "harmonics_db": [
+    0.0,
+    -17.8,
+    -16.4,
+    -43.8,
+    -28.2,
+    -42.6,
+    -50.0,
+    -52.3,
+    -60.0,
+    -60.0,
+    -60.0,
+    -60.0
+   ],
+   "noise_to_tone_db": -36.1,
+   "centroid_harmonic": 1.07,
+   "even_to_odd_db": -1.7,
+   "detune_width_cents": 3.1,
+   "amplitude_modulation": 0.57,
+   "multisample_count": 1,
+   "instrument": {
+    "nna": "cut",
+    "fadeout_it": 8,
+    "global_volume": 128,
+    "default_pan": null,
+    "filter_cutoff": null,
+    "filter_resonance": null,
+    "vol_env": {
+     "points": 7,
+     "attack_ms": 0,
+     "start_level": 64,
+     "peak_level": 64,
+     "end_level": 0,
+     "total_ms": 1045
+    },
+    "vol_env_sustain": false
+   }
+  },
+  {
+   "id": "inst06",
+   "role": "drums",
+   "timbre_guess": "snare",
+   "notes_played": 682,
+   "channels_used": 4,
+   "sounding_register_midi": null,
+   "note_volume": {
+    "p10": 20.0,
+    "p50": 50.0,
+    "p90": 64.0
+   },
+   "rate_hz": 8363,
+   "bits": 8,
+   "length_ms": 895.0,
+   "loop": false,
+   "pingpong": false,
+   "loop_len_ms": null,
+   "default_volume": 64,
+   "sample_global_volume": 64,
+   "default_pan": null,
+   "autovibrato": {
+    "type": 0,
+    "speed": 0,
+    "depth": 0,
+    "sweep": 0
+   },
+   "attack_ms": 0.0,
+   "sustain_db": null,
+   "decay_ms": 375.0,
+   "tail_ms": 765.0,
+   "centroid_hz": 719.0,
+   "rolloff85_hz": 1924.0,
+   "band_energy_db": [
+    -2.3,
+    -5.6,
+    -8.6,
+    -120.0
+   ],
+   "flatness": 0.19,
+   "f0_hz_at_native_rate": null,
+   "multisample_count": 1,
+   "instrument": {
+    "nna": "cut",
+    "fadeout_it": 8,
+    "global_volume": 128,
+    "default_pan": null,
+    "filter_cutoff": null,
+    "filter_resonance": null,
+    "vol_env": null,
+    "vol_env_sustain": false
+   }
+  },
+  {
+   "id": "inst07",
+   "role": "pad",
+   "timbre_guess": "chord sample, open-fifth ensemble",
+   "notes_played": 55,
+   "channels_used": 1,
+   "sounding_register_midi": {
+    "p10": 58.0,
+    "p50": 62.0,
+    "p90": 62.0
+   },
+   "note_volume": {
+    "p10": 50.0,
+    "p50": 50.0,
+    "p90": 50.0
+   },
+   "rate_hz": 8363,
+   "bits": 8,
+   "length_ms": 2368.0,
+   "loop": true,
+   "pingpong": false,
+   "loop_len_ms": 943.0,
+   "default_volume": 64,
+   "sample_global_volume": 64,
+   "default_pan": null,
+   "autovibrato": {
+    "type": 0,
+    "speed": 0,
+    "depth": 0,
+    "sweep": 0
+   },
+   "attack_ms": 80.0,
+   "sustain_db": -6.5,
+   "decay_ms": 15.0,
+   "tail_ms": null,
+   "centroid_hz": 212.0,
+   "rolloff85_hz": 396.0,
+   "band_energy_db": [
+    -1.1,
+    -6.4,
+    -24.4,
+    -120.0
+   ],
+   "flatness": 0.01,
+   "f0_hz_at_native_rate": 33.02,
+   "strongest_partials": [
+    1,
+    2,
+    3
+   ],
+   "f0_reliable": false,
+   "harmonics_db": [
+    0.0,
+    -2.2,
+    -4.3,
+    -4.7,
+    -14.5,
+    -11.1,
+    -17.2,
+    -11.0,
+    -22.3,
+    -14.1,
+    -21.9,
+    -14.7
+   ],
+   "noise_to_tone_db": -12.3,
+   "centroid_harmonic": 6.43,
+   "even_to_odd_db": 4.1,
+   "detune_width_cents": 12.3,
+   "amplitude_modulation": 0.16,
+   "multisample_count": 1,
+   "instrument": {
+    "nna": "cut",
+    "fadeout_it": 8,
+    "global_volume": 128,
+    "default_pan": null,
+    "filter_cutoff": null,
+    "filter_resonance": null,
+    "vol_env": null,
+    "vol_env_sustain": false
+   }
+  },
+  {
+   "id": "inst08",
+   "role": "pad",
+   "timbre_guess": "chord sample, ensemble",
+   "notes_played": 17,
+   "channels_used": 1,
+   "sounding_register_midi": {
+    "p10": 58.0,
+    "p50": 64.0,
+    "p90": 65.0
+   },
+   "note_volume": {
+    "p10": 50.0,
+    "p50": 64.0,
+    "p90": 64.0
+   },
+   "rate_hz": 8362,
+   "bits": 8,
+   "length_ms": 1421.0,
+   "loop": true,
+   "pingpong": false,
+   "loop_len_ms": 367.0,
+   "default_volume": 64,
+   "sample_global_volume": 64,
+   "default_pan": null,
+   "autovibrato": {
+    "type": 0,
+    "speed": 0,
+    "depth": 0,
+    "sweep": 0
+   },
+   "attack_ms": 315.0,
+   "sustain_db": -3.4,
+   "decay_ms": 5.0,
+   "tail_ms": null,
+   "centroid_hz": 100.0,
+   "rolloff85_hz": 131.0,
+   "band_energy_db": [
+    -0.3,
+    -11.8,
+    -35.2,
+    -120.0
+   ],
+   "flatness": 0.0,
+   "f0_hz_at_native_rate": 32.81,
+   "strongest_partials": [
+    1,
+    2,
+    4
+   ],
+   "f0_reliable": false,
+   "harmonics_db": [
+    -9.6,
+    0.0,
+    -22.7,
+    -5.2,
+    -14.7,
+    -23.3,
+    -18.0,
+    -16.4,
+    -27.2,
+    -19.2,
+    -25.1,
+    -26.5
+   ],
+   "noise_to_tone_db": -16.9,
+   "centroid_harmonic": 3.06,
+   "even_to_odd_db": 13.7,
+   "detune_width_cents": 11.9,
+   "amplitude_modulation": 0.14,
+   "multisample_count": 1,
+   "instrument": {
+    "nna": "cut",
+    "fadeout_it": 8,
+    "global_volume": 128,
+    "default_pan": null,
+    "filter_cutoff": null,
+    "filter_resonance": null,
+    "vol_env": null,
+    "vol_env_sustain": false
+   }
+  },
+  {
+   "id": "inst09",
+   "role": "pad",
+   "timbre_guess": "chord sample, ensemble",
+   "notes_played": 17,
+   "channels_used": 1,
+   "sounding_register_midi": {
+    "p10": 70.0,
+    "p50": 74.0,
+    "p90": 77.0
+   },
+   "note_volume": {
+    "p10": 64.0,
+    "p50": 64.0,
+    "p90": 64.0
+   },
+   "rate_hz": 6652,
+   "bits": 8,
+   "length_ms": 3546.0,
+   "loop": true,
+   "pingpong": false,
+   "loop_len_ms": 1931.0,
+   "default_volume": 64,
+   "sample_global_volume": 64,
+   "default_pan": null,
+   "autovibrato": {
+    "type": 0,
+    "speed": 0,
+    "depth": 0,
+    "sweep": 0
+   },
+   "attack_ms": 290.0,
+   "sustain_db": -6.0,
+   "decay_ms": 5.0,
+   "tail_ms": null,
+   "centroid_hz": 268.0,
+   "rolloff85_hz": 528.0,
+   "band_energy_db": [
+    -2.9,
+    -3.1,
+    -26.1,
+    -120.0
+   ],
+   "flatness": 0.01,
+   "f0_hz_at_native_rate": 33.07,
+   "strongest_partials": [
+    1,
+    2,
+    8
+   ],
+   "f0_reliable": false,
+   "harmonics_db": [
+    0.0,
+    -4.0,
+    -10.2,
+    -4.9,
+    -9.2,
+    -13.6,
+    -16.5,
+    -1.1,
+    -29.9,
+    -10.8,
+    -21.5,
+    -12.1
+   ],
+   "noise_to_tone_db": -17.4,
+   "centroid_harmonic": 8.11,
+   "even_to_odd_db": 8.1,
+   "detune_width_cents": 11.1,
+   "amplitude_modulation": 0.19,
+   "multisample_count": 1,
+   "instrument": {
+    "nna": "cut",
+    "fadeout_it": 8,
+    "global_volume": 128,
+    "default_pan": null,
+    "filter_cutoff": null,
+    "filter_resonance": null,
+    "vol_env": null,
+    "vol_env_sustain": false
+   }
+  },
+  {
+   "id": "inst10",
+   "role": "drums",
+   "timbre_guess": "low drum (timpani/tom)",
+   "notes_played": 252,
+   "channels_used": 3,
+   "sounding_register_midi": null,
+   "note_volume": {
+    "p10": 64.0,
+    "p50": 64.0,
+    "p90": 64.0
+   },
+   "rate_hz": 8363,
+   "bits": 8,
+   "length_ms": 1322.0,
+   "loop": false,
+   "pingpong": false,
+   "loop_len_ms": null,
+   "default_volume": 64,
+   "sample_global_volume": 64,
+   "default_pan": null,
+   "autovibrato": {
+    "type": 0,
+    "speed": 0,
+    "depth": 0,
+    "sweep": 0
+   },
+   "attack_ms": 10.0,
+   "sustain_db": null,
+   "decay_ms": 440.0,
+   "tail_ms": 1245.0,
+   "centroid_hz": 106.0,
+   "rolloff85_hz": 160.0,
+   "band_energy_db": [
+    -0.2,
+    -13.5,
+    -40.4,
+    -120.0
+   ],
+   "flatness": 0.0,
+   "f0_hz_at_native_rate": null,
+   "multisample_count": 1,
+   "instrument": {
+    "nna": "cut",
+    "fadeout_it": 8,
+    "global_volume": 128,
+    "default_pan": null,
+    "filter_cutoff": null,
+    "filter_resonance": null,
+    "vol_env": null,
+    "vol_env_sustain": false
+   }
+  },
+  {
+   "id": "inst11",
+   "role": "pad",
+   "timbre_guess": "choir/soft pad",
+   "notes_played": 68,
+   "channels_used": 4,
+   "sounding_register_midi": {
+    "p10": 65.0,
+    "p50": 74.0,
+    "p90": 81.0
+   },
+   "note_volume": {
+    "p10": 50.0,
+    "p50": 64.0,
+    "p90": 64.0
+   },
+   "rate_hz": 16700,
+   "bits": 8,
+   "length_ms": 914.0,
+   "loop": true,
+   "pingpong": false,
+   "loop_len_ms": 914.0,
+   "default_volume": 64,
+   "sample_global_volume": 64,
+   "default_pan": null,
+   "autovibrato": {
+    "type": 0,
+    "speed": 0,
+    "depth": 0,
+    "sweep": 0
+   },
+   "attack_ms": 275.0,
+   "sustain_db": -1.5,
+   "decay_ms": 15.0,
+   "tail_ms": null,
+   "centroid_hz": 1118.0,
+   "rolloff85_hz": 1581.0,
+   "band_energy_db": [
+    -26.0,
+    -0.6,
+    -8.9,
+    -22.2
+   ],
+   "flatness": 0.0,
+   "f0_hz_at_native_rate": 526.41,
+   "f0_reliable": true,
+   "harmonics_db": [
+    -0.9,
+    0.0,
+    -12.5,
+    -7.3,
+    -23.2,
+    -20.5,
+    -22.7,
+    -17.5,
+    -22.6,
+    -21.9,
+    -27.9,
+    -24.7
+   ],
+   "noise_to_tone_db": -24.5,
+   "centroid_harmonic": 2.12,
+   "even_to_odd_db": 12.3,
+   "detune_width_cents": 1.5,
+   "amplitude_modulation": 0.1,
+   "multisample_count": 1,
+   "instrument": {
+    "nna": "cut",
+    "fadeout_it": 8,
+    "global_volume": 128,
+    "default_pan": null,
+    "filter_cutoff": null,
+    "filter_resonance": null,
+    "vol_env": null,
+    "vol_env_sustain": false
+   }
+  },
+  {
+   "id": "inst12",
+   "role": "drums",
+   "timbre_guess": "swell / orchestral-style hit",
+   "notes_played": 11,
+   "channels_used": 3,
+   "sounding_register_midi": null,
+   "note_volume": {
+    "p10": 40.0,
+    "p50": 64.0,
+    "p90": 64.0
+   },
+   "rate_hz": 8363,
+   "bits": 8,
+   "length_ms": 2087.0,
+   "loop": false,
+   "pingpong": false,
+   "loop_len_ms": null,
+   "default_volume": 64,
+   "sample_global_volume": 64,
+   "default_pan": null,
+   "autovibrato": {
+    "type": 0,
+    "speed": 0,
+    "depth": 0,
+    "sweep": 0
+   },
+   "attack_ms": 165.0,
+   "sustain_db": null,
+   "decay_ms": 1285.0,
+   "tail_ms": 1960.0,
+   "centroid_hz": 2833.0,
+   "rolloff85_hz": 3858.0,
+   "band_energy_db": [
+    -20.4,
+    -8.3,
+    -0.7,
+    -120.0
+   ],
+   "flatness": 0.21,
+   "f0_hz_at_native_rate": null,
+   "multisample_count": 1,
+   "instrument": {
+    "nna": "cut",
+    "fadeout_it": 8,
+    "global_volume": 128,
+    "default_pan": null,
+    "filter_cutoff": null,
+    "filter_resonance": null,
+    "vol_env": null,
+    "vol_env_sustain": false
+   }
+  },
+  {
+   "id": "inst13",
+   "role": "drums",
+   "timbre_guess": "closed hat",
+   "notes_played": 513,
+   "channels_used": 2,
+   "sounding_register_midi": null,
+   "note_volume": {
+    "p10": 22.0,
+    "p50": 22.0,
+    "p90": 64.0
+   },
+   "rate_hz": 8363,
+   "bits": 8,
+   "length_ms": 239.0,
+   "loop": false,
+   "pingpong": false,
+   "loop_len_ms": null,
+   "default_volume": 64,
+   "sample_global_volume": 64,
+   "default_pan": null,
+   "autovibrato": {
+    "type": 0,
+    "speed": 0,
+    "depth": 0,
+    "sweep": 0
+   },
+   "attack_ms": 5.0,
+   "sustain_db": null,
+   "decay_ms": 150.0,
+   "tail_ms": 235.0,
+   "centroid_hz": 3758.0,
+   "rolloff85_hz": 4030.0,
+   "band_energy_db": [
+    -27.2,
+    -21.5,
+    -0.0,
+    -120.0
+   ],
+   "flatness": 0.09,
+   "f0_hz_at_native_rate": null,
+   "multisample_count": 1,
+   "instrument": {
+    "nna": "cut",
+    "fadeout_it": 8,
+    "global_volume": 128,
+    "default_pan": null,
+    "filter_cutoff": null,
+    "filter_resonance": null,
+    "vol_env": null,
+    "vol_env_sustain": false
+   }
+  }
+ ]
+}

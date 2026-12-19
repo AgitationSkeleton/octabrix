@@ -1,0 +1,2 @@
+numpy>=2.0
+soundfile>=0.12  # only for audio_probe.py (mp3/ogg)

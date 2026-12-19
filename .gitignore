@@ -1,0 +1,24 @@
+node_modules/
+dist/
+.wrangler/
+.dev.vars
+.env
+*.log
+.DS_Store
+Thumbs.db
+# reference material lives outside the repo (../reference) and is never committed
+reference/
+
+# client screenshots
+client/shots/
+
+# trackergen (tools/trackergen): local venv, preview renders, downloaded third-party tools
+tools/trackergen/.venv/
+tools/trackergen/out/
+tools/openmpt-dl/
+__pycache__/
+*.pyc
+client/dist-*/
+
+# scoregen (tools/scoregen): local venv; the SoundFont download stays outside the repo
+tools/scoregen/.venv/

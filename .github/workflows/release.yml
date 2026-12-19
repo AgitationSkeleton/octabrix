@@ -1,0 +1,181 @@
+# Octabrix's releases: on a version tag (v1.2.3) the game is built once, then
+#   - the desktop app (platforms/desktop, Electron): Windows 10+ installer + zip, macOS dmg + zip,
+#     Linux AppImage + deb;
+#   - the Android app (platforms/android, Capacitor): an .apk, signed with the release key;
+#   - Octabrix for older Windows (platforms/xp): XP SP3 / Vista / 7 / 8, a portable zip;
+# and they go up on a GitHub release whose notes are release-notes.md (the patch notes, written
+# for each release) followed by how to install.
+#
+# Secrets (repository settings): OCTABRIX_KEYSTORE_BASE64, OCTABRIX_KEYSTORE_PASSWORD,
+# OCTABRIX_KEY_ALIAS, OCTABRIX_KEY_PASSWORD (the Android release key; the same key for every
+# release, or installed apps cannot update).
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+concurrency:
+  group: release
+  cancel-in-progress: false
+jobs:
+  game:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: version
+        run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+        working-directory: client
+      - run: npx tsc --noEmit && npx vite build
+        working-directory: client
+        env:
+          VITE_OCTABRIX_VERSION: ${{ steps.version.outputs.version }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: game
+          path: client/dist/
+          retention-days: 3
+      - name: A draft release with the patch notes
+        run: |
+          v="${{ steps.version.outputs.version }}"
+          {
+            cat release-notes.md
+            echo
+            echo "## Installing"
+            echo
+            echo "The same game as the website, https://octabrix.viosarcade.xyz, at this version. Pick the one for your device below."
+            echo
+            echo "- **Windows 10 / 11:** \`Octabrix-$v-windows-setup.exe\` installs it (or unzip \`Octabrix-$v-win-x64.zip\` and run Octabrix.exe). Windows may warn that it does not know the publisher: More info, Run anyway."
+            echo "- **Windows XP, Vista, 7, 8:** unzip \`Octabrix-$v-windows-xp.zip\` and start OctabrixXP.exe (Read Me.txt inside says more)."
+            echo "- **macOS:** the .dmg. The first time, right-click the app and choose Open."
+            echo "- **Linux:** the .AppImage (make it executable and run it) or the .deb."
+            echo "- **Android:** open the .apk on the phone to install it, letting your browser install apps if asked."
+            echo "- **iPhone and iPad:** open the website in Safari, then Share, Add to Home Screen."
+          } > "$RUNNER_TEMP/notes.md"
+          gh release create "v$v" --target "$GITHUB_SHA" --draft --title "Octabrix $v" --notes-file "$RUNNER_TEMP/notes.md" || gh release edit "v$v" --notes-file "$RUNNER_TEMP/notes.md"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  desktop:
+    needs: game
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-15-intel, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: game
+          path: client/dist
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+        working-directory: platforms/desktop
+      - run: npm version "${{ needs.game.outputs.version }}" --no-git-tag-version --allow-same-version
+        working-directory: platforms/desktop
+      - name: Build
+        shell: bash
+        working-directory: platforms/desktop
+        # (npx exits silently on the Windows runner: run the CLI with node, the platform named)
+        run: |
+          case "$RUNNER_OS" in Windows) p=--win ;; macOS) p=--mac ;; *) p=--linux ;; esac
+          node "$(node -p "require.resolve('electron-builder/cli.js')")" --config electron-builder.js "$p" --publish never
+          ls -l dist
+          ls dist | grep -E -q '^Octabrix-.*\.(exe|dmg|AppImage)$' || { echo "::error::no installer was built"; exit 1; }
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Into the release
+        shell: bash
+        working-directory: platforms/desktop/dist
+        run: |
+          shopt -s nullglob
+          files=(*.exe *.zip *.dmg *.AppImage *.deb)
+          echo "${files[@]}"
+          gh release upload "v${{ needs.game.outputs.version }}" "${files[@]}" --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  android:
+    needs: game
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: game
+          path: client/dist
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+        working-directory: platforms/android
+      - run: npm run sync
+        working-directory: platforms/android
+      - name: The release key
+        run: |
+          if [ -z "$KS" ]; then echo "::error::the OCTABRIX_KEYSTORE_BASE64 secret is not set"; exit 1; fi
+          echo "$KS" | base64 -d > "$RUNNER_TEMP/release.jks"
+        env:
+          KS: ${{ secrets.OCTABRIX_KEYSTORE_BASE64 }}
+      - name: The APK
+        working-directory: platforms/android/android
+        run: chmod +x gradlew && ./gradlew assembleRelease "-PversionCode=${{ github.run_number }}" "-PversionName=${{ needs.game.outputs.version }}" --no-daemon
+        env:
+          OCTABRIX_KEYSTORE: ${{ runner.temp }}/release.jks
+          OCTABRIX_KEYSTORE_PASSWORD: ${{ secrets.OCTABRIX_KEYSTORE_PASSWORD }}
+          OCTABRIX_KEY_ALIAS: ${{ secrets.OCTABRIX_KEY_ALIAS }}
+          OCTABRIX_KEY_PASSWORD: ${{ secrets.OCTABRIX_KEY_PASSWORD }}
+      - name: Into the release
+        run: |
+          f="Octabrix-${{ needs.game.outputs.version }}-android.apk"
+          cp platforms/android/android/app/build/outputs/apk/release/app-release.apk "$f"
+          gh release upload "v${{ needs.game.outputs.version }}" "$f" --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  xp:
+    needs: game
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: game
+          path: client/dist
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq gcc-mingw-w64-i686 zip unzip
+      - run: bash platforms/xp/build.sh "${{ needs.game.outputs.version }}"
+      - name: Into the release
+        run: gh release upload "v${{ needs.game.outputs.version }}" "platforms/xp/out/Octabrix-${{ needs.game.outputs.version }}-windows-xp.zip" --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  publish:
+    needs: [game, desktop, android, xp]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Every file is there
+        run: |
+          assets="$(gh release view "v${{ needs.game.outputs.version }}" --json assets --jq '.assets[].name')"
+          echo "$assets"
+          for want in 'windows-setup\.exe$' 'win-x64\.zip$' '\.dmg$' '\.AppImage$' '\.deb$' 'android\.apk$' 'windows-xp\.zip$'; do
+            echo "$assets" | grep -E -q -- "$want" || { echo "::error::the release has no file matching $want"; exit 1; }
+          done
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: gh release edit "v${{ needs.game.outputs.version }}" --draft=false --latest
+        env:
+          GH_TOKEN: ${{ github.token }}

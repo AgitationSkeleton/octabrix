@@ -1,0 +1,140 @@
+# Frostlight Harbor -- atmospheric "fjord-style" piece
+# E minor, 100 BPM, 4/4. Loops back to A1 after the outro (outro ends on Bsus4 = V, A1 opens on i).
+#
+# Form (bars): intro 4 | A1 8 | A2 8 | B1 8 | B2 8 | break 4 | A3 8 | A4 8 | outro 4  = 60 bars, 2:24
+#   intro  strings pad + celesta arpeggio (with echo)
+#   A1     + flute theme (call bars 1-4, answer bars 5-8), fingered bass
+#   A2     + soft drums, + "ooh" voice countermelody answering the flute's held notes; pivots to D (V of G)
+#   B1     relative major (G). Texture swap: choir pad replaces strings, glockenspiel replaces celesta,
+#          flute drops an octave, drums go half-time
+#   B2     climax: strings + choir together, celesta back, flute high, bright string countermelody,
+#          full drums; Am-D-G-Em-C-Am-Bsus4-B7 turns back to E minor
+#   break  strings + celesta only (sustained Cmaj7 / Am9 / Bsus4)
+#   A3     full return of the theme with countermelody
+#   A4     varied theme (ornamented, higher), open hats, choir doubling
+#   outro  thins to pad, arp, bass and a last flute note; ends on Bsus4 for the loop
+
+title    Frostlight Harbor
+tempo    100
+key      E minor
+quality  8 16000
+restart  A1
+gain     64
+mix      1.25
+
+inst pad     slowstr  vol=30 pan=-40 voices=3 alt hold attack=0.35 release=1.6
+inst choir   choir    vol=34 pan=44  voices=3 alt hold attack=0.30 release=1.8
+inst arp     celesta  vol=30 pan=52  echo=3,0.45,-52 release=1.2
+inst glock   glock    vol=56 pan=48  release=1.0
+inst lead    flute    vol=50 pan=-14 alt vib=0,12,3,10 release=0.5
+inst counter oohs     vol=43 pan=30  alt release=0.9
+inst cstr    strings  vol=45 pan=60  alt release=0.8
+inst bass    fbass    vol=58 release=0.25
+inst kick    kick     vol=64 oneshot
+inst snare   snare    vol=48 pan=-10 oneshot
+inst hat     hat      vol=50 pan=34 oneshot
+inst ohat    ohat     vol=44 pan=34 oneshot share=hat
+inst crash   crash    vol=56 pan=-30 oneshot
+
+# --- reusable material --------------------------------------------------------------------------
+def PAD_A    = [E3 B3 G4]w | [E3 C4 G4]w | [D3 B3 G4]w | [D3 A3 F#4]w | [E3 B3 G4]w | [E3 C4 G4]w | [E3 C4 A4]w
+def ARP_A    = fig(e: 1 2 3 4 3 2 3 4) [B4 E5 G5 B5]w | [C5 E5 G5 C6]w | [B4 D5 G5 B5]w | [A4 D5 F#5 A5]w | [B4 E5 G5 B5]w | [C5 E5 G5 C6]w | [A4 C5 E5 G5]w
+def BASS_A   = E2h. B1q | C2h. G1q | G1h. D2q | D2h. A1q | E2h. B1q | C2h. E2q | A1h. E2q
+def THEME_1  = E5q. F#5e G5q B5q | A5h G5q E5q | D5q. E5e G5q D5q | F#5h. rq
+def THEME_2  = E5q. F#5e G5q B5q | C6h B5q G5q | A5q. G5e E5q C5q
+def COUNTER_A = G4h B4h | C5h E5q D5q | B4h D5h | A4q B4q A4q F#4q | G4h B4h | G4h C5h | C5h A4h
+
+def K_A  = x.....o...x.....
+def S_A  = ....x.......x...
+def H_A  = x.o.x.o.x.o.x.o.
+def K_B  = x...............
+def S_B  = ........x.......
+def H_B  = o...o...o...o...
+def NONE = ................
+
+# --- sections ------------------------------------------------------------------------------------
+section intro 4
+  chords: Em(add9) | Cmaj7 | G/B | Dsus4 D/A
+  pad:   [E3 B3 F#4]w | [C3 G3 E4]w | [B2 G3 D4]w | [A2 G3 D4]h [A2 F#3 D4]h
+  arp:   fig(e: 1 2 3 4 3 2 3 4) [B4 E5 G5 B5]w | [C5 E5 G5 B5]w | [B4 D5 G5 B5]w | [A4 D5 G5 A5]h [A4 D5 F#5 A5]h
+
+section A1 8
+  chords: Em | C | G | D | Em | C | Am7 | Bsus4 B7
+  pad:   $PAD_A | [E3 B3 F#4]h [D#3 B3 F#4]h
+  arp:   $ARP_A | [B4 E5 F#5 B5]h [B4 D#5 F#5 A5]h
+  lead:  $THEME_1 | $THEME_2 | E5q D#5h.
+  bass:  $BASS_A | B1h. B1q
+
+section A2 8
+  chords: Em | C | G | D | Em | C | Am7 | D7
+  pad:   $PAD_A | [D3 A3 F#4]h [D3 A3 F#4]h
+  arp:   $ARP_A | [A4 D5 F#5 A5]h [A4 C5 F#5 A5]h
+  lead:  $THEME_1 | $THEME_2 | D5q C5q A4q F#4q
+  counter: $COUNTER_A | A4h F#4h
+  bass:  $BASS_A | D2h. A1q
+  kick:  $K_A*8
+  snare: $S_A*8
+  hat:   $H_A*8
+
+section B1 8
+  chords: G | D/F# | Em | C | G | D/F# | C | D
+  choir: [G3 D4 B4]w | [F#3 D4 A4]w | [G3 E4 B4]w | [G3 E4 C5]w | [G3 D4 B4]w | [F#3 D4 A4]w | [G3 E4 C5]w | [F#3 D4 A4]w
+  glock: fig(q: 1 2 3 2) [G5 B5 D6]w | [F#5 A5 D6]w | [G5 B5 E6]w | [G5 C6 E6]w | [G5 B5 D6]w | [F#5 A5 D6]w | [G5 C6 E6]w | [F#5 A5 D6]w
+  lead:  G4q B4q D5h | F#4q. G4e A4h | B4q. A4e G4q E4q | G4h E4h | G4q B4q D5q G5q | F#5h. E5e D5e | E5q. D5e C5q E5q | D5h. rq
+  bass:  G1h. D2q | F#1h. D2q | E2h. B1q | C2h. G1q | G1h. D2q | F#1h. A1q | C2h. E2q | D2h. A1q
+  kick:  $K_B*8
+  snare: $S_B*8
+  hat:   $H_B*8
+
+section B2 8
+  chords: Am | D | G | Em | C | Am | Bsus4 | B7
+  pad:   [E3 C4 A4]w | [F#3 D4 A4]w | [G3 D4 B4]w | [G3 E4 B4]w | [G3 E4 C5]w | [A3 E4 C5]w | [B3 E4 F#4]w | [B3 D#4 A4]w
+  choir: [A3 E4 C5]w | [A3 D4 F#4]w | [B3 D4 G4]w | [B3 E4 G4]w | [C4 E4 G4]w | [C4 E4 A4]w | [B3 E4 B4]w | [B3 F#4 B4]w
+  arp:   fig(e: 1 2 3 4 3 2 3 4) [A4 C5 E5 A5]w | [A4 D5 F#5 A5]w | [B4 D5 G5 B5]w | [B4 E5 G5 B5]w | [C5 E5 G5 C6]w | [A4 C5 E5 A5]w | [B4 E5 F#5 B5]w | [B4 D#5 F#5 A5]w
+  lead:  C6q. B5e A5q E5q | F#5q. G5e A5h | B5q. A5e G5q D5q | E5h B5h | C6h D6q C6q | B5q A5q C6q E6q | E6h D6q C6q | B5h. rq
+  cstr:  A4h C5h | A4h D5q C5q | B4h D5h | G4q A4q B4h | E5q D5q C5h | C5h A4h | B4h A4h | D#5h. rq
+  bass:  A1h. E2q | D2h. A1q | G1h. D2q | E2h. B1q | C2h. G1q | A1h. E2q | B1h. F#2q | B1h. B1q
+  kick:  $K_A*8
+  snare: $S_A*7 ....x.......x.o.
+  hat:   $H_A*8
+  crash: X............... | $NONE*7
+
+section break 4
+  chords: Cmaj7 | Cmaj7 | Am9 | Bsus4
+  pad:   [C3 B3 E4]w | [C3 B3 E4]w | [A2 B3 E4]w | [B2 F#3 E4]w
+  arp:   fig(e: 1 2 3 4 3 2 3 4) [C5 E5 G5 B5]w | [C5 E5 G5 B5]w | [A4 C5 E5 B5]w | [B4 E5 F#5 B5]w
+
+section A3 8
+  chords: Em | C | G | D | Em | C | Am7 | Bsus4 B7
+  pad:   $PAD_A | [E3 B3 F#4]h [D#3 B3 F#4]h
+  arp:   $ARP_A | [B4 E5 F#5 B5]h [B4 D#5 F#5 A5]h
+  lead:  $THEME_1 | $THEME_2 | E5q D#5h.
+  counter: $COUNTER_A | B4h. rq
+  bass:  $BASS_A | B1h. B1q
+  kick:  $K_A*8
+  snare: $S_A*8
+  hat:   $H_A*8
+  crash: X............... | $NONE*7
+
+section A4 8
+  chords: Em | C | G | D | Em | C | Am7 | Bsus4 B7
+  pad:   $PAD_A | [E3 B3 F#4]h [D#3 B3 F#4]h
+  choir: [G3 E4 B4]w | [G3 E4 C5]w | [G3 D4 B4]w | [F#3 D4 A4]w | [G3 E4 B4]w | [G3 E4 C5]w | [A3 E4 C5]w | [B3 E4 B4]h [B3 D#4 B4]h
+  arp:   $ARP_A | [B4 E5 F#5 B5]h [B4 D#5 F#5 A5]h
+  lead:  E5e F#5e G5e B5e E6q. D6e | C6h B5q G5q | D6q. B5e G5q D5q | F#5h. A5q | G5q. F#5e E5q B5q | C6q E6q D6q B5q | C6q. B5e A5q E5q | E5q D#5h.
+  cstr:  $COUNTER_A | B4h. rq
+  bass:  $BASS_A | B1h. B1q
+  kick:  $K_A*8
+  snare: $S_A*7 ....x.......x.o.
+  hat:   x.o.x.o.x.o.x.o. x.o.x.o.x.o.x... | x.o.x.o.x.o.x.o. x.o.x.o.x.o.x... | x.o.x.o.x.o.x.o. x.o.x.o.x.o.x... | x.o.x.o.x.o.x.o. x.o.x.o.x.o.x...
+  ohat:  $NONE ..............o. | $NONE ..............o. | $NONE ..............o. | $NONE ..............o.
+  crash: X............... | $NONE*7
+
+section outro 4
+  chords: Em | C | Am | Bsus4
+  pad:   [E3 B3 G4]w | [E3 C4 G4]w | [E3 C4 A4]w | [E3 B3 F#4]w
+  arp:   fig(e: 1 2 3 4 3 2 3 4) [B4 E5 G5 B5]w | [C5 E5 G5 C6]w | [A4 C5 E5 A5]w | [B4 E5 F#5 B5]w
+  lead:  E5w | rw | rw | rw
+  bass:  E2w | C2w | A1w | B1w
+
+order intro A1 A2 B1 B2 break A3 A4 outro

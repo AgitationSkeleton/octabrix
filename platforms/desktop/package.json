@@ -1,0 +1,20 @@
+{
+  "name": "octabrix-desktop",
+  "productName": "Octabrix",
+  "version": "1.0.0",
+  "description": "Octabrix for desktop: the brick-building and battle game in a window of its own.",
+  "author": "Octabrix",
+  "license": "MIT",
+  "homepage": "https://octabrix.viosarcade.xyz",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --config electron-builder.js --publish never",
+    "dist:dir": "electron-builder --config electron-builder.js --dir --publish never"
+  },
+  "devDependencies": {
+    "electron": "^38.0.0",
+    "electron-builder": "^26.0.12"
+  }
+}

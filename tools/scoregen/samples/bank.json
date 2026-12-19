@@ -1,0 +1,1743 @@
+{
+ "source": "FluidR3_GM.sf2",
+ "sha256": "74594e8f4250680adf590507a306655a299935343583256f3b722c48a1bc1cb0",
+ "instruments": {
+  "piano": {
+   "preset": "Yamaha Grand Piano",
+   "bank": 0,
+   "program": 0,
+   "drum_key": null,
+   "zones": [
+    {
+     "file": "piano/00_38.flac",
+     "rate": 22050.0,
+     "root": 38,
+     "tune_cents": 0,
+     "loop_start": 0,
+     "loop_len": 0,
+     "key_lo": 35,
+     "key_hi": 38,
+     "gain": 0.19952623149688797,
+     "sample_name": "P200 Piano D3(L)"
+    },
+    {
+     "file": "piano/01_46.flac",
+     "rate": 22050.0,
+     "root": 46,
+     "tune_cents": 0,
+     "loop_start": 0,
+     "loop_len": 0,
+     "key_lo": 43,
+     "key_hi": 46,
+     "gain": 0.19952623149688797,
+     "sample_name": "P200 Piano A#3(L)"
+    },
+    {
+     "file": "piano/02_54.flac",
+     "rate": 22050.0,
+     "root": 54,
+     "tune_cents": 0,
+     "loop_start": 0,
+     "loop_len": 0,
+     "key_lo": 51,
+     "key_hi": 54,
+     "gain": 0.19952623149688797,
+     "sample_name": "P200 Piano F#4(L)"
+    },
+    {
+     "file": "piano/03_62.flac",
+     "rate": 22050.0,
+     "root": 62,
+     "tune_cents": 0,
+     "loop_start": 0,
+     "loop_len": 0,
+     "key_lo": 59,
+     "key_hi": 62,
+     "gain": 0.19952623149688797,
+     "sample_name": "P200 Piano D5(L)"
+    },
+    {
+     "file": "piano/04_70.flac",
+     "rate": 22050.0,
+     "root": 70,
+     "tune_cents": 0,
+     "loop_start": 0,
+     "loop_len": 0,
+     "key_lo": 67,
+     "key_hi": 70,
+     "gain": 0.19952623149688797,
+     "sample_name": "P200 Piano A#5(L)"
+    },
+    {
+     "file": "piano/05_78.flac",
+     "rate": 22050.0,
+     "root": 78,
+     "tune_cents": 0,
+     "loop_start": 0,
+     "loop_len": 0,
+     "key_lo": 75,
+     "key_hi": 78,
+     "gain": 0.19952623149688797,
+     "sample_name": "P200 Piano F#6(L)"
+    },
+    {
+     "file": "piano/06_90.flac",
+     "rate": 22050.581134334316,
+     "root": 90,
+     "tune_cents": 0,
+     "loop_start": 27757,
+     "loop_len": 13814,
+     "key_lo": 85,
+     "key_hi": 90,
+     "gain": 0.19952623149688797,
+     "sample_name": "P200 Piano F#7(L)"
+    },
+    {
+     "file": "piano/07_94.flac",
+     "rate": 22048.324240062353,
+     "root": 94,
+     "tune_cents": 0,
+     "loop_start": 27719,
+     "loop_len": 884,
+     "key_lo": 91,
+     "key_hi": 94,
+     "gain": 0.19952623149688797,
+     "sample_name": "P200 Piano A#7(L)"
+    }
+   ],
+   "env": {
+    "attack": 0.007999728021037914,
+    "hold": 2.8007890632437187,
+    "decay": 44.99418533191517,
+    "sustain_db": 100.0,
+    "release": 0.9002098984181095
+   }
+  },
+  "celesta": {
+   "preset": "Celesta",
+   "bank": 0,
+   "program": 8,
+   "drum_key": null,
+   "zones": [
+    {
+     "file": "celesta/00_54.flac",
+     "rate": 22026.862539349422,
+     "root": 54,
+     "tune_cents": 0,
+     "loop_start": 12666,
+     "loop_len": 476,
+     "key_lo": 0,
+     "key_hi": 59,
+     "gain": 0.31622776601683794,
+     "sample_name": "Celesta F# 3(L)"
+    },
+    {
+     "file": "celesta/01_60.flac",
+     "rate": 21984.569732937685,
+     "root": 60,
+     "tune_cents": 0,
+     "loop_start": 9584,
+     "loop_len": 168,
+     "key_lo": 60,
+     "key_hi": 65,
+     "gain": 0.31622776601683794,
+     "sample_name": "Celesta C 4(L)"
+    },
+    {
+     "file": "celesta/02_66.flac",
+     "rate": 22003.77358490566,
+     "root": 66,
+     "tune_cents": 0,
+     "loop_start": 12215,
+     "loop_len": 238,
+     "key_lo": 66,
+     "key_hi": 71,
+     "gain": 0.31622776601683794,
+     "sample_name": "Celesta F# 4(L)"
+    },
+    {
+     "file": "celesta/03_72.flac",
+     "rate": 22050.0,
+     "root": 72,
+     "tune_cents": 0,
+     "loop_start": 11286,
+     "loop_len": 337,
+     "key_lo": 72,
+     "key_hi": 77,
+     "gain": 0.31622776601683794,
+     "sample_name": "Celesta C 5(L)"
+    },
+    {
+     "file": "celesta/04_78.flac",
+     "rate": 22003.77358490566,
+     "root": 78,
+     "tune_cents": 0,
+     "loop_start": 10676,
+     "loop_len": 238,
+     "key_lo": 78,
+     "key_hi": 83,
+     "gain": 0.31622776601683794,
+     "sample_name": "Celesta F# 5(L)"
+    },
+    {
+     "file": "celesta/05_84.flac",
+     "rate": 22002.169197396965,
+     "root": 84,
+     "tune_cents": 0,
+     "loop_start": 9811,
+     "loop_len": 230,
+     "key_lo": 84,
+     "key_hi": 89,
+     "gain": 0.31622776601683794,
+     "sample_name": "Celesta C 6(L)"
+    },
+    {
+     "file": "celesta/06_90.flac",
+     "rate": 22106.97674418605,
+     "root": 90,
+     "tune_cents": 0,
+     "loop_start": 4761,
+     "loop_len": 194,
+     "key_lo": 90,
+     "key_hi": 95,
+     "gain": 0.31622776601683794,
+     "sample_name": "Celesta F# 6(L)"
+    },
+    {
+     "file": "celesta/07_96.flac",
+     "rate": 21000.0,
+     "root": 96,
+     "tune_cents": 0,
+     "loop_start": 5564,
+     "loop_len": 10,
+     "key_lo": 96,
+     "key_hi": 108,
+     "gain": 0.31622776601683794,
+     "sample_name": "Celesta C 7(L)"
+    }
+   ],
+   "env": {
+    "attack": 0.0,
+    "hold": 0.10001812246532978,
+    "decay": 6.0001559571432725,
+    "sustain_db": 100.0,
+    "release": 3.151051499425968
+   }
+  },
+  "glock": {
+   "preset": "Glockenspiel",
+   "bank": 0,
+   "program": 9,
+   "drum_key": null,
+   "zones": [
+    {
+     "file": "glock/00_79.flac",
+     "rate": 22074.52725250278,
+     "root": 79,
+     "tune_cents": 0,
+     "loop_start": 17571,
+     "loop_len": 450,
+     "key_lo": 0,
+     "key_hi": 79,
+     "gain": 1.0,
+     "sample_name": "Glocken G7"
+    },
+    {
+     "file": "glock/01_87.flac",
+     "rate": 22050.0,
+     "root": 87,
+     "tune_cents": 0,
+     "loop_start": 17594,
+     "loop_len": 406,
+     "key_lo": 85,
+     "key_hi": 87,
+     "gain": 1.0,
+     "sample_name": "Glocken D#8"
+    },
+    {
+     "file": "glock/02_96.flac",
+     "rate": 22050.0,
+     "root": 96,
+     "tune_cents": 0,
+     "loop_start": 17518,
+     "loop_len": 482,
+     "key_lo": 92,
+     "key_hi": 96,
+     "gain": 1.0,
+     "sample_name": "Glocken C9"
+    },
+    {
+     "file": "glock/03_103.flac",
+     "rate": 22073.186119873815,
+     "root": 103,
+     "tune_cents": 0,
+     "loop_start": 17543,
+     "loop_len": 476,
+     "key_lo": 100,
+     "key_hi": 103,
+     "gain": 1.0,
+     "sample_name": "Glocken G9"
+    },
+    {
+     "file": "glock/04_108.flac",
+     "rate": 22027.338129496406,
+     "root": 108,
+     "tune_cents": 0,
+     "loop_start": 17496,
+     "loop_len": 486,
+     "key_lo": 104,
+     "key_hi": 127,
+     "gain": 1.0,
+     "sample_name": "Glocken C10"
+    }
+   ],
+   "env": {
+    "attack": 0.0,
+    "hold": 0.5,
+    "decay": 12.000311914286545,
+    "sustain_db": 100.0,
+    "release": 6.302102998851936
+   }
+  },
+  "vibes": {
+   "preset": "Vibraphone",
+   "bank": 0,
+   "program": 11,
+   "drum_key": null,
+   "zones": [
+    {
+     "file": "vibes/00_57.flac",
+     "rate": 22057.332889923513,
+     "root": 57,
+     "tune_cents": 0,
+     "loop_start": 7341,
+     "loop_len": 1504,
+     "key_lo": 0,
+     "key_hi": 57,
+     "gain": 0.2344228815319922,
+     "sample_name": "Vibraphone A4(L)"
+    },
+    {
+     "file": "vibes/01_66.flac",
+     "rate": 22142.25941422594,
+     "root": 66,
+     "tune_cents": 0,
+     "loop_start": 4700,
+     "loop_len": 120,
+     "key_lo": 64,
+     "key_hi": 66,
+     "gain": 0.2344228815319922,
+     "sample_name": "Vibraphone F#5(L)"
+    },
+    {
+     "file": "vibes/02_78.flac",
+     "rate": 22235.29411764706,
+     "root": 78,
+     "tune_cents": 0,
+     "loop_start": 3028,
+     "loop_len": 60,
+     "key_lo": 72,
+     "key_hi": 78,
+     "gain": 0.2344228815319922,
+     "sample_name": "Vibraphone F#6(L)"
+    },
+    {
+     "file": "vibes/03_85.flac",
+     "rate": 22188.67924528302,
+     "root": 85,
+     "tune_cents": 0,
+     "loop_start": 2594,
+     "loop_len": 80,
+     "key_lo": 82,
+     "key_hi": 85,
+     "gain": 0.2344228815319922,
+     "sample_name": "Vibraphone C#7(L)"
+    },
+    {
+     "file": "vibes/04_88.flac",
+     "rate": 22379.10447761194,
+     "root": 88,
+     "tune_cents": 0,
+     "loop_start": 2359,
+     "loop_len": 34,
+     "key_lo": 86,
+     "key_hi": 88,
+     "gain": 0.2344228815319922,
+     "sample_name": "Vibraphone E7(L)"
+    }
+   ],
+   "env": {
+    "attack": 0.0,
+    "hold": 0.0,
+    "decay": 7.59912512692908,
+    "sustain_db": 100.0,
+    "release": 0.9002098984181095
+   }
+  },
+  "tubular": {
+   "preset": "Tubular Bells",
+   "bank": 0,
+   "program": 14,
+   "drum_key": null,
+   "zones": [
+    {
+     "file": "tubular/00_84.flac",
+     "rate": 22050.0,
+     "root": 84,
+     "tune_cents": -18,
+     "loop_start": 30536,
+     "loop_len": 706,
+     "key_lo": 0,
+     "key_hi": 66,
+     "gain": 0.6309573444801932,
+     "sample_name": "Tubular Bells C7(L)"
+    }
+   ],
+   "env": {
+    "attack": 0.0,
+    "hold": 0.007999728021037914,
+    "decay": 12.000311914286545,
+    "sustain_db": 100.0,
+    "release": 19.99637616366252
+   }
+  },
+  "fbass": {
+   "preset": "Fingered Bass",
+   "bank": 0,
+   "program": 33,
+   "drum_key": null,
+   "zones": [
+    {
+     "file": "fbass/00_28.flac",
+     "rate": 22050.0,
+     "root": 28,
+     "tune_cents": 0,
+     "loop_start": 84046,
+     "loop_len": 535,
+     "key_lo": 0,
+     "key_hi": 28,
+     "gain": 1.0,
+     "sample_name": "Finger Bass EO"
+    },
+    {
+     "file": "fbass/01_32.flac",
+     "rate": 22050.0,
+     "root": 32,
+     "tune_cents": -4,
+     "loop_start": 69621,
+     "loop_len": 424,
+     "key_lo": 31,
+     "key_hi": 32,
+     "gain": 1.0,
+     "sample_name": "Finger Bass E4"
+    },
+    {
+     "file": "fbass/02_36.flac",
+     "rate": 22050.0,
+     "root": 36,
+     "tune_cents": 0,
+     "loop_start": 75898,
+     "loop_len": 338,
+     "key_lo": 35,
+     "key_hi": 37,
+     "gain": 1.0,
+     "sample_name": "Finger Bass A3"
+    },
+    {
+     "file": "fbass/03_41.flac",
+     "rate": 22050.0,
+     "root": 41,
+     "tune_cents": 1,
+     "loop_start": 64937,
+     "loop_len": 253,
+     "key_lo": 40,
+     "key_hi": 42,
+     "gain": 1.0,
+     "sample_name": "Finger Bass D3"
+    },
+    {
+     "file": "fbass/04_48.flac",
+     "rate": 22050.0,
+     "root": 48,
+     "tune_cents": 0,
+     "loop_start": 63955,
+     "loop_len": 506,
+     "key_lo": 48,
+     "key_hi": 84,
+     "gain": 1.0,
+     "sample_name": "Finger Bass G5"
+    }
+   ],
+   "env": {
+    "attack": 0.0,
+    "hold": 4.0,
+    "decay": 39.99275232732504,
+    "sustain_db": 100.0,
+    "release": 0.20003624493065955
+   }
+  },
+  "synbass": {
+   "preset": "Synth Bass 1",
+   "bank": 0,
+   "program": 38,
+   "drum_key": null,
+   "zones": [
+    {
+     "file": "synbass/00_45.flac",
+     "rate": 21995.012468827932,
+     "root": 45,
+     "tune_cents": 0,
+     "loop_start": 4,
+     "loop_len": 200,
+     "key_lo": 0,
+     "key_hi": 45,
+     "gain": 0.14125375446227545,
+     "sample_name": "saw-110(L)"
+    },
+    {
+     "file": "synbass/01_57.flac",
+     "rate": 22050.0,
+     "root": 57,
+     "tune_cents": 0,
+     "loop_start": 4,
+     "loop_len": 100,
+     "key_lo": 46,
+     "key_hi": 57,
+     "gain": 0.14125375446227545,
+     "sample_name": "saw-220(L)"
+    },
+    {
+     "file": "synbass/02_69.flac",
+     "rate": 22050.0,
+     "root": 69,
+     "tune_cents": 0,
+     "loop_start": 4,
+     "loop_len": 50,
+     "key_lo": 58,
+     "key_hi": 69,
+     "gain": 0.14125375446227545,
+     "sample_name": "saw-440(L)"
+    },
+    {
+     "file": "synbass/03_81.flac",
+     "rate": 22050.0,
+     "root": 81,
+     "tune_cents": 0,
+     "loop_start": 4,
+     "loop_len": 25,
+     "key_lo": 70,
+     "key_hi": 127,
+     "gain": 0.14125375446227545,
+     "sample_name": "saw-880(L)"
+    }
+   ],
+   "env": {
+    "attack": 0.0,
+    "hold": 0.15203759348270773,
+    "decay": 2.5996787088484976,
+    "sustain_db": 25.0,
+    "release": 0.6001243333326338
+   }
+  },
+  "timpani": {
+   "preset": "Timpani",
+   "bank": 0,
+   "program": 47,
+   "drum_key": null,
+   "zones": [
+    {
+     "file": "timpani/00_36.flac",
+     "rate": 22050.0,
+     "root": 36,
+     "tune_cents": 0,
+     "loop_start": 0,
+     "loop_len": 0,
+     "key_lo": 0,
+     "key_hi": 36,
+     "gain": 0.26607250597988097,
+     "sample_name": "Timpani 1(L)"
+    },
+    {
+     "file": "timpani/01_38.flac",
+     "rate": 22050.0,
+     "root": 38,
+     "tune_cents": 0,
+     "loop_start": 0,
+     "loop_len": 0,
+     "key_lo": 37,
+     "key_hi": 42,
+     "gain": 0.26607250597988097,
+     "sample_name": "Timpani 2(L)"
+    },
+    {
+     "file": "timpani/02_43.flac",
+     "rate": 22050.0,
+     "root": 43,
+     "tune_cents": 0,
+     "loop_start": 0,
+     "loop_len": 0,
+     "key_lo": 43,
+     "key_hi": 127,
+     "gain": 0.26607250597988097,
+     "sample_name": "Timpani 3(L)"
+    }
+   ],
+   "env": {
+    "attack": 0.007999728021037914,
+    "hold": 0.0,
+    "decay": 21.002657778780115,
+    "sustain_db": 0.0,
+    "release": 9.000467877510475
+   }
+  },
+  "strings": {
+   "preset": "Strings",
+   "bank": 0,
+   "program": 48,
+   "drum_key": null,
+   "zones": [
+    {
+     "file": "strings/00_31.flac",
+     "rate": 22050.1551721602,
+     "root": 31,
+     "tune_cents": 0,
+     "loop_start": 28413,
+     "loop_len": 46849,
+     "key_lo": 0,
+     "key_hi": 31,
+     "gain": 0.7079457843841379,
+     "sample_name": "Strings G2L"
+    },
+    {
+     "file": "strings/01_37.flac",
+     "rate": 22049.995232062338,
+     "root": 37,
+     "tune_cents": 0,
+     "loop_start": 19559,
+     "loop_len": 50582,
+     "key_lo": 35,
+     "key_hi": 37,
+     "gain": 0.7079457843841379,
+     "sample_name": "Strings C#3L"
+    },
+    {
+     "file": "strings/02_43.flac",
+     "rate": 22050.082424052125,
+     "root": 43,
+     "tune_cents": 0,
+     "loop_start": 32111,
+     "loop_len": 35112,
+     "key_lo": 41,
+     "key_hi": 43,
+     "gain": 0.7079457843841379,
+     "sample_name": "Strings G3L"
+    },
+    {
+     "file": "strings/03_49.flac",
+     "rate": 22050.22409984774,
+     "root": 49,
+     "tune_cents": 0,
+     "loop_start": 37630,
+     "loop_len": 32132,
+     "key_lo": 48,
+     "key_hi": 51,
+     "gain": 0.7079457843841379,
+     "sample_name": "Strings C#4L"
+    },
+    {
+     "file": "strings/04_58.flac",
+     "rate": 22049.850406192436,
+     "root": 58,
+     "tune_cents": 0,
+     "loop_start": 37770,
+     "loop_len": 64717,
+     "key_lo": 55,
+     "key_hi": 59,
+     "gain": 0.7079457843841379,
+     "sample_name": "Strings A#4L"
+    },
+    {
+     "file": "strings/05_64.flac",
+     "rate": 22049.78588978589,
+     "root": 64,
+     "tune_cents": 0,
+     "loop_start": 30551,
+     "loop_len": 49078,
+     "key_lo": 63,
+     "key_hi": 65,
+     "gain": 0.7079457843841379,
+     "sample_name": "Strings E5L"
+    },
+    {
+     "file": "strings/06_70.flac",
+     "rate": 22049.95516843858,
+     "root": 70,
+     "tune_cents": 0,
+     "loop_start": 19990,
+     "loop_len": 21518,
+     "key_lo": 69,
+     "key_hi": 71,
+     "gain": 0.7079457843841379,
+     "sample_name": "Strings A#5L"
+    },
+    {
+     "file": "strings/07_76.flac",
+     "rate": 22050.15628407356,
+     "root": 76,
+     "tune_cents": 0,
+     "loop_start": 14396,
+     "loop_len": 18959,
+     "key_lo": 75,
+     "key_hi": 77,
+     "gain": 0.7079457843841379,
+     "sample_name": "Strings E6L"
+    },
+    {
+     "file": "strings/08_83.flac",
+     "rate": 22049.81961862223,
+     "root": 83,
+     "tune_cents": 0,
+     "loop_start": 13946,
+     "loop_len": 16044,
+     "key_lo": 82,
+     "key_hi": 96,
+     "gain": 1.0,
+     "sample_name": "Strings B6L"
+    }
+   ],
+   "env": {
+    "attack": 0.0,
+    "hold": 0.06902837504652198,
+    "decay": 3.0000779785716363,
+    "sustain_db": 3.0,
+    "release": 1.6500388580269698
+   }
+  },
+  "slowstr": {
+   "preset": "Slow Strings",
+   "bank": 0,
+   "program": 49,
+   "drum_key": null,
+   "zones": [
+    {
+     "file": "strings/00_31.flac",
+     "rate": 22050.1551721602,
+     "root": 31,
+     "tune_cents": 0,
+     "loop_start": 28413,
+     "loop_len": 46849,
+     "key_lo": 0,
+     "key_hi": 31,
+     "gain": 0.7079457843841379,
+     "sample_name": "Strings G2L"
+    },
+    {
+     "file": "strings/01_37.flac",
+     "rate": 22049.995232062338,
+     "root": 37,
+     "tune_cents": 0,
+     "loop_start": 19559,
+     "loop_len": 50582,
+     "key_lo": 35,
+     "key_hi": 37,
+     "gain": 0.7079457843841379,
+     "sample_name": "Strings C#3L"
+    },
+    {
+     "file": "strings/02_43.flac",
+     "rate": 22050.082424052125,
+     "root": 43,
+     "tune_cents": 0,
+     "loop_start": 32111,
+     "loop_len": 35112,
+     "key_lo": 41,
+     "key_hi": 43,
+     "gain": 0.7079457843841379,
+     "sample_name": "Strings G3L"
+    },
+    {
+     "file": "strings/03_49.flac",
+     "rate": 22050.22409984774,
+     "root": 49,
+     "tune_cents": 0,
+     "loop_start": 37630,
+     "loop_len": 32132,
+     "key_lo": 48,
+     "key_hi": 51,
+     "gain": 0.7079457843841379,
+     "sample_name": "Strings C#4L"
+    },
+    {
+     "file": "strings/04_58.flac",
+     "rate": 22049.850406192436,
+     "root": 58,
+     "tune_cents": 0,
+     "loop_start": 37770,
+     "loop_len": 64717,
+     "key_lo": 55,
+     "key_hi": 59,
+     "gain": 0.7079457843841379,
+     "sample_name": "Strings A#4L"
+    },
+    {
+     "file": "strings/05_64.flac",
+     "rate": 22049.78588978589,
+     "root": 64,
+     "tune_cents": 0,
+     "loop_start": 30551,
+     "loop_len": 49078,
+     "key_lo": 63,
+     "key_hi": 65,
+     "gain": 0.7079457843841379,
+     "sample_name": "Strings E5L"
+    },
+    {
+     "file": "strings/06_70.flac",
+     "rate": 22049.95516843858,
+     "root": 70,
+     "tune_cents": 0,
+     "loop_start": 19990,
+     "loop_len": 21518,
+     "key_lo": 69,
+     "key_hi": 71,
+     "gain": 0.7079457843841379,
+     "sample_name": "Strings A#5L"
+    },
+    {
+     "file": "strings/07_76.flac",
+     "rate": 22050.15628407356,
+     "root": 76,
+     "tune_cents": 0,
+     "loop_start": 14396,
+     "loop_len": 18959,
+     "key_lo": 75,
+     "key_hi": 77,
+     "gain": 0.7079457843841379,
+     "sample_name": "Strings E6L"
+    },
+    {
+     "file": "strings/08_83.flac",
+     "rate": 22049.81961862223,
+     "root": 83,
+     "tune_cents": 0,
+     "loop_start": 13946,
+     "loop_len": 16044,
+     "key_lo": 82,
+     "key_hi": 96,
+     "gain": 1.0,
+     "sample_name": "Strings B6L"
+    }
+   ],
+   "env": {
+    "attack": 0.30006216666631697,
+    "hold": 0.0,
+    "decay": 0.0,
+    "sustain_db": 0.0,
+    "release": 3.600839593672438
+   }
+  },
+  "choir": {
+   "preset": "Ahh Choir",
+   "bank": 0,
+   "program": 52,
+   "drum_key": null,
+   "zones": [
+    {
+     "file": "choir/00_39.flac",
+     "rate": 22049.76877339793,
+     "root": 39,
+     "tune_cents": 61,
+     "loop_start": 26675,
+     "loop_len": 18774,
+     "key_lo": 0,
+     "key_hi": 39,
+     "gain": 0.5011872336272722,
+     "sample_name": "Ahh Choir D#3(L)"
+    },
+    {
+     "file": "choir/01_45.flac",
+     "rate": 22049.784378694283,
+     "root": 45,
+     "tune_cents": 7,
+     "loop_start": 19977,
+     "loop_len": 41384,
+     "key_lo": 43,
+     "key_hi": 45,
+     "gain": 0.5011872336272722,
+     "sample_name": "Ahh Choir G#3(L)"
+    },
+    {
+     "file": "choir/02_51.flac",
+     "rate": 22049.89751925931,
+     "root": 51,
+     "tune_cents": 42,
+     "loop_start": 30372,
+     "loop_len": 38998,
+     "key_lo": 49,
+     "key_hi": 51,
+     "gain": 0.5011872336272722,
+     "sample_name": "Ahh Choir D#4(L)"
+    },
+    {
+     "file": "choir/03_57.flac",
+     "rate": 22050.122632636878,
+     "root": 57,
+     "tune_cents": 22,
+     "loop_start": 20161,
+     "loop_len": 37366,
+     "key_lo": 55,
+     "key_hi": 57,
+     "gain": 0.5011872336272722,
+     "sample_name": "Ahh Choir A4(L)"
+    },
+    {
+     "file": "choir/04_63.flac",
+     "rate": 22049.69826056088,
+     "root": 63,
+     "tune_cents": 30,
+     "loop_start": 23196,
+     "loop_len": 31057,
+     "key_lo": 61,
+     "key_hi": 63,
+     "gain": 0.5011872336272722,
+     "sample_name": "Ahh Choir D#5(L)"
+    },
+    {
+     "file": "choir/05_69.flac",
+     "rate": 22050.101652965615,
+     "root": 69,
+     "tune_cents": -12,
+     "loop_start": 14486,
+     "loop_len": 38977,
+     "key_lo": 67,
+     "key_hi": 69,
+     "gain": 0.5011872336272722,
+     "sample_name": "Ahh Choir A5(L)"
+    },
+    {
+     "file": "choir/06_75.flac",
+     "rate": 22050.172317063396,
+     "root": 75,
+     "tune_cents": 22,
+     "loop_start": 16185,
+     "loop_len": 34390,
+     "key_lo": 73,
+     "key_hi": 75,
+     "gain": 0.5011872336272722,
+     "sample_name": "Ahh Choir D#6(L)"
+    },
+    {
+     "file": "choir/07_81.flac",
+     "rate": 22049.98006672402,
+     "root": 81,
+     "tune_cents": 5,
+     "loop_start": 18334,
+     "loop_len": 32840,
+     "key_lo": 79,
+     "key_hi": 96,
+     "gain": 0.5011872336272722,
+     "sample_name": "Ahh Choir A6(L)"
+    }
+   ],
+   "env": {
+    "attack": 0.0,
+    "hold": 0.0,
+    "decay": 0.0,
+    "sustain_db": 0.0,
+    "release": 2.5505941101503904
+   }
+  },
+  "oohs": {
+   "preset": "Ohh Voices",
+   "bank": 0,
+   "program": 53,
+   "drum_key": null,
+   "zones": [
+    {
+     "file": "oohs/00_48.flac",
+     "rate": 17000.0,
+     "root": 48,
+     "tune_cents": 0,
+     "loop_start": 23105,
+     "loop_len": 12352,
+     "key_lo": 0,
+     "key_hi": 53,
+     "gain": 0.5623413251903491,
+     "sample_name": "Ohh Voices C 4(L)"
+    },
+    {
+     "file": "oohs/01_54.flac",
+     "rate": 22050.498510941343,
+     "root": 54,
+     "tune_cents": 0,
+     "loop_start": 20496,
+     "loop_len": 12164,
+     "key_lo": 54,
+     "key_hi": 59,
+     "gain": 0.5623413251903491,
+     "sample_name": "Ohh Voices F# 4(L)"
+    },
+    {
+     "file": "oohs/02_60.flac",
+     "rate": 20000.0,
+     "root": 60,
+     "tune_cents": 0,
+     "loop_start": 26793,
+     "loop_len": 16671,
+     "key_lo": 60,
+     "key_hi": 65,
+     "gain": 0.5623413251903491,
+     "sample_name": "Ohh Voices C 5(L)"
+    },
+    {
+     "file": "oohs/03_66.flac",
+     "rate": 22050.17048222114,
+     "root": 66,
+     "tune_cents": 0,
+     "loop_start": 35645,
+     "loop_len": 12934,
+     "key_lo": 66,
+     "key_hi": 71,
+     "gain": 0.5623413251903491,
+     "sample_name": "Ohh Voices F# 5(L)"
+    },
+    {
+     "file": "oohs/04_72.flac",
+     "rate": 22050.031426775615,
+     "root": 72,
+     "tune_cents": 0,
+     "loop_start": 14718,
+     "loop_len": 9232,
+     "key_lo": 72,
+     "key_hi": 77,
+     "gain": 0.5623413251903491,
+     "sample_name": "Ohh Voices C 6(L)"
+    },
+    {
+     "file": "oohs/05_78.flac",
+     "rate": 22048.813444810403,
+     "root": 78,
+     "tune_cents": 0,
+     "loop_start": 19897,
+     "loop_len": 6527,
+     "key_lo": 78,
+     "key_hi": 83,
+     "gain": 0.5623413251903491,
+     "sample_name": "Ohh Voices F# 6(L)"
+    },
+    {
+     "file": "oohs/06_84.flac",
+     "rate": 22050.090890729145,
+     "root": 84,
+     "tune_cents": 0,
+     "loop_start": 17506,
+     "loop_len": 10917,
+     "key_lo": 84,
+     "key_hi": 96,
+     "gain": 0.5623413251903491,
+     "sample_name": "Ohh Voices C 7(L)"
+    }
+   ],
+   "env": {
+    "attack": 0.0,
+    "hold": 0.0,
+    "decay": 0.0,
+    "sustain_db": 0.0,
+    "release": 1.0192443785950769
+   }
+  },
+  "orchhit": {
+   "preset": "Orchestra Hit",
+   "bank": 0,
+   "program": 55,
+   "drum_key": null,
+   "zones": [
+    {
+     "file": "orchhit/00_68.flac",
+     "rate": 22050.0,
+     "root": 68,
+     "tune_cents": 0,
+     "loop_start": 0,
+     "loop_len": 0,
+     "key_lo": 0,
+     "key_hi": 68,
+     "gain": 0.35481338923357547,
+     "sample_name": "Orch Hit G#6(L)"
+    },
+    {
+     "file": "orchhit/01_80.flac",
+     "rate": 22050.0,
+     "root": 80,
+     "tune_cents": 0,
+     "loop_start": 0,
+     "loop_len": 0,
+     "key_lo": 69,
+     "key_hi": 96,
+     "gain": 0.5623413251903491,
+     "sample_name": "Orch Hit G#7(L)"
+    }
+   ],
+   "env": {
+    "attack": 0.0,
+    "hold": 3.0000779785716363,
+    "decay": 29.995343889919354,
+    "sustain_db": 0.0,
+    "release": 17.03976263001394
+   }
+  },
+  "horn": {
+   "preset": "French Horns",
+   "bank": 0,
+   "program": 60,
+   "drum_key": null,
+   "zones": [
+    {
+     "file": "horn/00_39.flac",
+     "rate": 22049.90015764582,
+     "root": 39,
+     "tune_cents": 0,
+     "loop_start": 31334,
+     "loop_len": 32782,
+     "key_lo": 0,
+     "key_hi": 40,
+     "gain": 0.6309573444801932,
+     "sample_name": "French Horns D#3(L)"
+    },
+    {
+     "file": "horn/01_45.flac",
+     "rate": 22049.896487596056,
+     "root": 45,
+     "tune_cents": 0,
+     "loop_start": 26773,
+     "loop_len": 39275,
+     "key_lo": 41,
+     "key_hi": 46,
+     "gain": 0.7943282347242815,
+     "sample_name": "French Horns A3(L)"
+    },
+    {
+     "file": "horn/02_51.flac",
+     "rate": 22050.066777071424,
+     "root": 51,
+     "tune_cents": 0,
+     "loop_start": 28673,
+     "loop_len": 64493,
+     "key_lo": 47,
+     "key_hi": 52,
+     "gain": 0.7943282347242815,
+     "sample_name": "French Horns D#4(L)"
+    },
+    {
+     "file": "horn/03_57.flac",
+     "rate": 22049.84109893545,
+     "root": 57,
+     "tune_cents": 0,
+     "loop_start": 15265,
+     "loop_len": 39678,
+     "key_lo": 53,
+     "key_hi": 58,
+     "gain": 0.7943282347242815,
+     "sample_name": "French Horns A4(L)"
+    },
+    {
+     "file": "horn/04_63.flac",
+     "rate": 22049.95457703201,
+     "root": 63,
+     "tune_cents": 0,
+     "loop_start": 46377,
+     "loop_len": 64472,
+     "key_lo": 59,
+     "key_hi": 64,
+     "gain": 0.7943282347242815,
+     "sample_name": "French Horns D#5(L)"
+    },
+    {
+     "file": "horn/05_69.flac",
+     "rate": 22049.880683378033,
+     "root": 69,
+     "tune_cents": 0,
+     "loop_start": 25393,
+     "loop_len": 32629,
+     "key_lo": 65,
+     "key_hi": 70,
+     "gain": 0.7943282347242815,
+     "sample_name": "French Horns A5(L)"
+    },
+    {
+     "file": "horn/06_75.flac",
+     "rate": 22049.97177106994,
+     "root": 75,
+     "tune_cents": 0,
+     "loop_start": 15872,
+     "loop_len": 52481,
+     "key_lo": 71,
+     "key_hi": 96,
+     "gain": 0.7943282347242815,
+     "sample_name": "French Horns D#6(L)"
+    }
+   ],
+   "env": {
+    "attack": 0.0,
+    "hold": 0.0,
+    "decay": 0.0,
+    "sustain_db": 0.0,
+    "release": 0.5402378651476061
+   }
+  },
+  "brass": {
+   "preset": "Brass Section",
+   "bank": 0,
+   "program": 61,
+   "drum_key": null,
+   "zones": [
+    {
+     "file": "brass/00_41.flac",
+     "rate": 22050.20289438719,
+     "root": 41,
+     "tune_cents": 0,
+     "loop_start": 77875,
+     "loop_len": 38377,
+     "key_lo": 0,
+     "key_hi": 41,
+     "gain": 0.7079457843841379,
+     "sample_name": "Brass Section F3"
+    },
+    {
+     "file": "brass/01_54.flac",
+     "rate": 22050.033641201295,
+     "root": 54,
+     "tune_cents": 0,
+     "loop_start": 43269,
+     "loop_len": 67593,
+     "key_lo": 49,
+     "key_hi": 54,
+     "gain": 0.7079457843841379,
+     "sample_name": "Brass Section F#4"
+    },
+    {
+     "file": "brass/02_60.flac",
+     "rate": 22050.01050640891,
+     "root": 60,
+     "tune_cents": 0,
+     "loop_start": 29196,
+     "loop_len": 52468,
+     "key_lo": 59,
+     "key_hi": 60,
+     "gain": 0.7079457843841379,
+     "sample_name": "Brass Section C5"
+    },
+    {
+     "file": "brass/03_69.flac",
+     "rate": 22050.12524541331,
+     "root": 69,
+     "tune_cents": 0,
+     "loop_start": 24358,
+     "loop_len": 50891,
+     "key_lo": 66,
+     "key_hi": 69,
+     "gain": 0.5623413251903491,
+     "sample_name": "Brass Section A5"
+    },
+    {
+     "file": "brass/04_77.flac",
+     "rate": 22049.915913860077,
+     "root": 77,
+     "tune_cents": 0,
+     "loop_start": 32276,
+     "loop_len": 46300,
+     "key_lo": 73,
+     "key_hi": 77,
+     "gain": 0.5623413251903491,
+     "sample_name": "Brass Section F6"
+    },
+    {
+     "file": "brass/05_84.flac",
+     "rate": 22050.053086607008,
+     "root": 84,
+     "tune_cents": 0,
+     "loop_start": 26628,
+     "loop_len": 54516,
+     "key_lo": 78,
+     "key_hi": 96,
+     "gain": 0.5623413251903491,
+     "sample_name": "Brass Section C7"
+    }
+   ],
+   "env": {
+    "attack": 0.0,
+    "hold": 0.0,
+    "decay": 0.0,
+    "sustain_db": 0.0,
+    "release": 0.5
+   }
+  },
+  "flute": {
+   "preset": "Flute",
+   "bank": 0,
+   "program": 73,
+   "drum_key": null,
+   "zones": [
+    {
+     "file": "flute/00_61.flac",
+     "rate": 22050.0,
+     "root": 61,
+     "tune_cents": 0,
+     "loop_start": 14542,
+     "loop_len": 5554,
+     "key_lo": 0,
+     "key_hi": 62,
+     "gain": 0.28183829312644537,
+     "sample_name": "Flute C#4(L)"
+    },
+    {
+     "file": "flute/01_67.flac",
+     "rate": 22050.0,
+     "root": 67,
+     "tune_cents": 0,
+     "loop_start": 14206,
+     "loop_len": 4995,
+     "key_lo": 66,
+     "key_hi": 68,
+     "gain": 0.28183829312644537,
+     "sample_name": "Flute G4(L)"
+    },
+    {
+     "file": "flute/02_74.flac",
+     "rate": 22050.0,
+     "root": 74,
+     "tune_cents": -10,
+     "loop_start": 22402,
+     "loop_len": 5247,
+     "key_lo": 72,
+     "key_hi": 75,
+     "gain": 0.28183829312644537,
+     "sample_name": "Flute D5(L)"
+    },
+    {
+     "file": "flute/03_80.flac",
+     "rate": 22047.947882736156,
+     "root": 80,
+     "tune_cents": -11,
+     "loop_start": 5635,
+     "loop_len": 5372,
+     "key_lo": 79,
+     "key_hi": 81,
+     "gain": 0.28183829312644537,
+     "sample_name": "Flute G#5(L)"
+    },
+    {
+     "file": "flute/04_90.flac",
+     "rate": 22048.028609745194,
+     "root": 90,
+     "tune_cents": -32,
+     "loop_start": 9383,
+     "loop_len": 5592,
+     "key_lo": 85,
+     "key_hi": 127,
+     "gain": 0.28183829312644537,
+     "sample_name": "Flute F#6(L)"
+    }
+   ],
+   "env": {
+    "attack": 0.0,
+    "hold": 0.0,
+    "decay": 2.0,
+    "sustain_db": 0.0,
+    "release": 0.45010494920905475
+   }
+  },
+  "sawlead": {
+   "preset": "Saw Wave",
+   "bank": 0,
+   "program": 81,
+   "drum_key": null,
+   "zones": [
+    {
+     "file": "sawlead/00_45.flac",
+     "rate": 21995.012468827932,
+     "root": 45,
+     "tune_cents": 0,
+     "loop_start": 100,
+     "loop_len": 200,
+     "key_lo": 0,
+     "key_hi": 56,
+     "gain": 0.31622776601683794,
+     "sample_name": "Sawtooth Wave A1"
+    },
+    {
+     "file": "sawlead/01_57.flac",
+     "rate": 22050.0,
+     "root": 57,
+     "tune_cents": 0,
+     "loop_start": 50,
+     "loop_len": 100,
+     "key_lo": 57,
+     "key_hi": 68,
+     "gain": 0.31622776601683794,
+     "sample_name": "Sawtooth Wave A2"
+    },
+    {
+     "file": "sawlead/02_69.flac",
+     "rate": 22050.0,
+     "root": 69,
+     "tune_cents": 0,
+     "loop_start": 26,
+     "loop_len": 50,
+     "key_lo": 69,
+     "key_hi": 80,
+     "gain": 0.31622776601683794,
+     "sample_name": "Sawtooth Wave A3"
+    },
+    {
+     "file": "sawlead/03_81.flac",
+     "rate": 22050.0,
+     "root": 81,
+     "tune_cents": 0,
+     "loop_start": 13,
+     "loop_len": 25,
+     "key_lo": 81,
+     "key_hi": 92,
+     "gain": 0.31622776601683794,
+     "sample_name": "Sawtooth Wave A4"
+    },
+    {
+     "file": "sawlead/04_93.flac",
+     "rate": 22050.0,
+     "root": 93,
+     "tune_cents": 0,
+     "loop_start": 6,
+     "loop_len": 25,
+     "key_lo": 93,
+     "key_hi": 127,
+     "gain": 0.31622776601683794,
+     "sample_name": "Sawtooth Wave A5"
+    }
+   ],
+   "env": {
+    "attack": 0.005999951967619575,
+    "hold": 0.0,
+    "decay": 0.0,
+    "sustain_db": 0.0,
+    "release": 0.30006216666631697
+   }
+  },
+  "warmpad": {
+   "preset": "Warm Pad",
+   "bank": 0,
+   "program": 89,
+   "drum_key": null,
+   "zones": [
+    {
+     "file": "warmpad/00_84.flac",
+     "rate": 22050.0,
+     "root": 84,
+     "tune_cents": 0,
+     "loop_start": 34482,
+     "loop_len": 12964,
+     "key_lo": 0,
+     "key_hi": 108,
+     "gain": 0.22387211385683395,
+     "sample_name": "Synth Strings 1(L)"
+    }
+   ],
+   "env": {
+    "attack": 0.5,
+    "hold": 0.23004691265621877,
+    "decay": 8.708957304997037,
+    "sustain_db": 2.3,
+    "release": 3.0684285713945076
+   }
+  },
+  "voxpad": {
+   "preset": "Space Voice",
+   "bank": 0,
+   "program": 91,
+   "drum_key": null,
+   "zones": [
+    {
+     "file": "voxpad/00_48.flac",
+     "rate": 22050.159418718144,
+     "root": 48,
+     "tune_cents": 0,
+     "loop_start": 12906,
+     "loop_len": 69158,
+     "key_lo": 0,
+     "key_hi": 48,
+     "gain": 0.26607250597988097,
+     "sample_name": "solo_vox_c2"
+    },
+    {
+     "file": "voxpad/01_60.flac",
+     "rate": 22050.318057899523,
+     "root": 60,
+     "tune_cents": 0,
+     "loop_start": 8790,
+     "loop_len": 34664,
+     "key_lo": 49,
+     "key_hi": 60,
+     "gain": 0.26607250597988097,
+     "sample_name": "solo_vox_c3"
+    },
+    {
+     "file": "voxpad/02_72.flac",
+     "rate": 22049.362366617508,
+     "root": 72,
+     "tune_cents": 0,
+     "loop_start": 11505,
+     "loop_len": 17290,
+     "key_lo": 61,
+     "key_hi": 72,
+     "gain": 0.26607250597988097,
+     "sample_name": "solo_vox_c4"
+    },
+    {
+     "file": "voxpad/03_84.flac",
+     "rate": 22050.0,
+     "root": 84,
+     "tune_cents": 0,
+     "loop_start": 8211,
+     "loop_len": 6212,
+     "key_lo": 73,
+     "key_hi": 84,
+     "gain": 0.26607250597988097,
+     "sample_name": "solo_vox_c5"
+    },
+    {
+     "file": "voxpad/04_96.flac",
+     "rate": 22050.0,
+     "root": 96,
+     "tune_cents": 0,
+     "loop_start": 11834,
+     "loop_len": 11156,
+     "key_lo": 85,
+     "key_hi": 127,
+     "gain": 0.26607250597988097,
+     "sample_name": "solo_vox_c6"
+    }
+   ],
+   "env": {
+    "attack": 0.0,
+    "hold": 0.0,
+    "decay": 0.0,
+    "sustain_db": 0.0,
+    "release": 4.999094040915632
+   }
+  },
+  "kick": {
+   "preset": "Standard",
+   "bank": 128,
+   "program": 0,
+   "drum_key": 36,
+   "zones": [
+    {
+     "file": "kick/00_36.flac",
+     "rate": 22050.0,
+     "root": 36,
+     "tune_cents": -3,
+     "loop_start": 0,
+     "loop_len": 0,
+     "key_lo": 36,
+     "key_hi": 36,
+     "gain": 0.31622776601683794,
+     "sample_name": "Std Kick(L)"
+    }
+   ],
+   "env": {
+    "attack": 0.003999864010518957,
+    "hold": 0.0,
+    "decay": 9.000467877510475,
+    "sustain_db": 100.0,
+    "release": 9.000467877510475
+   }
+  },
+  "snare": {
+   "preset": "Standard",
+   "bank": 128,
+   "program": 0,
+   "drum_key": 38,
+   "zones": [
+    {
+     "file": "snare/00_38.flac",
+     "rate": 22050.0,
+     "root": 38,
+     "tune_cents": 0,
+     "loop_start": 0,
+     "loop_len": 0,
+     "key_lo": 38,
+     "key_hi": 38,
+     "gain": 1.0,
+     "sample_name": "Std Snr 1(L)"
+    }
+   ],
+   "env": {
+    "attack": 0.003999864010518957,
+    "hold": 0.0,
+    "decay": 9.000467877510475,
+    "sustain_db": 100.0,
+    "release": 9.000467877510475
+   }
+  },
+  "hat": {
+   "preset": "Standard",
+   "bank": 128,
+   "program": 0,
+   "drum_key": 42,
+   "zones": [
+    {
+     "file": "hat/00_42.flac",
+     "rate": 22050.0,
+     "root": 42,
+     "tune_cents": 0,
+     "loop_start": 0,
+     "loop_len": 0,
+     "key_lo": 42,
+     "key_hi": 42,
+     "gain": 0.08912509381337455,
+     "sample_name": "Hi-Hat Closed(L)"
+    }
+   ],
+   "env": {
+    "attack": 0.0,
+    "hold": 4.999094040915632,
+    "decay": 0.0,
+    "sustain_db": 0.0,
+    "release": 29.007083309699535
+   }
+  },
+  "ohat": {
+   "preset": "Standard",
+   "bank": 128,
+   "program": 0,
+   "drum_key": 46,
+   "zones": [
+    {
+     "file": "ohat/00_46.flac",
+     "rate": 22050.0,
+     "root": 46,
+     "tune_cents": 0,
+     "loop_start": 0,
+     "loop_len": 0,
+     "key_lo": 46,
+     "key_hi": 46,
+     "gain": 0.28183829312644537,
+     "sample_name": "Hi-Hat Half-Open(L)"
+    }
+   ],
+   "env": {
+    "attack": 0.0,
+    "hold": 4.999094040915632,
+    "decay": 0.0,
+    "sustain_db": 0.0,
+    "release": 29.007083309699535
+   }
+  },
+  "crash": {
+   "preset": "Standard",
+   "bank": 128,
+   "program": 0,
+   "drum_key": 49,
+   "zones": [
+    {
+     "file": "crash/00_49.flac",
+     "rate": 22050.0,
+     "root": 49,
+     "tune_cents": 0,
+     "loop_start": 0,
+     "loop_len": 0,
+     "key_lo": 49,
+     "key_hi": 49,
+     "gain": 0.15848931924611134,
+     "sample_name": "Crsh 1(L)"
+    }
+   ],
+   "env": {
+    "attack": 0.0,
+    "hold": 7.8037451641421285,
+    "decay": 44.99418533191517,
+    "sustain_db": 0.0,
+    "release": 29.995343889919354
+   }
+  },
+  "tomlo": {
+   "preset": "Standard",
+   "bank": 128,
+   "program": 0,
+   "drum_key": 45,
+   "zones": [
+    {
+     "file": "tomlo/00_45.flac",
+     "rate": 22050.0,
+     "root": 45,
+     "tune_cents": -5,
+     "loop_start": 0,
+     "loop_len": 0,
+     "key_lo": 45,
+     "key_hi": 45,
+     "gain": 1.0,
+     "sample_name": "Low Studio(L)"
+    }
+   ],
+   "env": {
+    "attack": 0.0,
+    "hold": 9.92912555203464,
+    "decay": 0.0,
+    "sustain_db": 100.0,
+    "release": 29.007083309699535
+   }
+  },
+  "tommid": {
+   "preset": "Standard",
+   "bank": 128,
+   "program": 0,
+   "drum_key": 47,
+   "zones": [
+    {
+     "file": "tommid/00_47.flac",
+     "rate": 22050.0,
+     "root": 47,
+     "tune_cents": -5,
+     "loop_start": 0,
+     "loop_len": 0,
+     "key_lo": 47,
+     "key_hi": 47,
+     "gain": 1.0,
+     "sample_name": "Md Studio(L)"
+    }
+   ],
+   "env": {
+    "attack": 0.0,
+    "hold": 9.92912555203464,
+    "decay": 0.0,
+    "sustain_db": 100.0,
+    "release": 29.007083309699535
+   }
+  },
+  "tomhi": {
+   "preset": "Standard",
+   "bank": 128,
+   "program": 0,
+   "drum_key": 50,
+   "zones": [
+    {
+     "file": "tomhi/00_50.flac",
+     "rate": 22050.0,
+     "root": 50,
+     "tune_cents": -5,
+     "loop_start": 0,
+     "loop_len": 0,
+     "key_lo": 50,
+     "key_hi": 50,
+     "gain": 1.0,
+     "sample_name": "Hi Studio(L)"
+    }
+   ],
+   "env": {
+    "attack": 0.0,
+    "hold": 9.92912555203464,
+    "decay": 0.0,
+    "sustain_db": 100.0,
+    "release": 29.007083309699535
+   }
+  }
+ }
+}

@@ -1,0 +1,889 @@
+/* Gamepad and touch (input/): the same grey bevelled period look as ui/style.css. */
+
+/* ---- no page scrolling, pinch-zoom or pull-to-refresh over the game ---- */
+html,
+body {
+  touch-action: none;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+.m-body,
+.preset-list,
+.char-body,
+.m-table-wrap,
+.m-outfit-list,
+.dialog-body,
+#panel,
+.gm-list {
+  touch-action: pan-y;
+}
+#hotbar {
+  touch-action: pan-x;
+}
+#view,
+#menu-view,
+#touch-ui,
+#touch-ui * {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ---- gamepad: focus highlight in menus, the building cursor, the indicator ---- */
+.pad-focus {
+  outline: 2px dotted #000 !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 4px rgba(255, 255, 160, 0.85) !important;
+}
+button.pad-focus {
+  background: #e4e0d8;
+}
+.menu-item.pad-focus,
+.m-table tr.pad-focus td {
+  background: #0a246a;
+  color: #fff;
+}
+
+#pad-cursor {
+  display: none;
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  z-index: 9;
+  pointer-events: none;
+  background:
+    linear-gradient(#fff, #fff) center / 2px 26px no-repeat,
+    linear-gradient(#fff, #fff) center / 26px 2px no-repeat;
+  filter: drop-shadow(1px 0 0 #000) drop-shadow(-1px 0 0 #000) drop-shadow(0 1px 0 #000) drop-shadow(0 -1px 0 #000);
+}
+#pad-cursor::after {
+  content: '';
+  position: absolute;
+  left: 9px;
+  top: 9px;
+  width: 6px;
+  height: 6px;
+  border: 1px solid #000;
+  background: transparent;
+}
+
+#pad-indicator {
+  position: fixed;
+  right: 8px;
+  bottom: 26px;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  font-size: 11px;
+  background: var(--face, #c0c0c0);
+  border: 2px solid;
+  border-color: #fff #808080 #808080 #fff;
+  pointer-events: none;
+}
+body.title-screen #pad-indicator {
+  z-index: 35;
+  bottom: 44px;
+}
+
+#input-toast {
+  position: fixed;
+  left: 50%;
+  top: 34px;
+  transform: translateX(-50%);
+  z-index: 60;
+  padding: 3px 10px;
+  font-size: 13px;
+  font-weight: bold;
+  background: #ffffe1;
+  border: 1px solid #000;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+}
+
+.pad-glyph {
+  vertical-align: middle;
+}
+
+/* ---- game menu ---- */
+#game-menu {
+  min-width: 260px;
+  max-width: 320px;
+  top: 45%;
+  z-index: 45;
+}
+#game-menu .gm-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px 10px;
+}
+#game-menu .gm-btn {
+  font-size: 15px;
+  padding: 5px 10px;
+}
+
+/* ---- controls help ---- */
+.dialog.input-help {
+  max-width: min(720px, 96vw);
+  width: 720px;
+  top: 50%;
+  max-height: 94vh;
+  display: flex;
+  flex-direction: column;
+  z-index: 50;
+}
+body.title-screen .dialog.input-help {
+  z-index: 50;
+}
+.input-help .ih-tabs,
+.input-help .ih-sub {
+  display: flex;
+  gap: 3px;
+  padding: 4px 8px 0;
+}
+.input-help .ih-body {
+  overflow-y: auto;
+  min-height: 0;
+}
+.input-help .ih-note {
+  margin: 0 0 4px;
+  font-size: 12px;
+}
+.input-help .bind-table {
+  margin-top: 4px;
+  border-collapse: collapse;
+}
+.input-help .bind-table td {
+  padding: 1px 10px 1px 0;
+  vertical-align: middle;
+}
+.input-help td.glyphs {
+  white-space: nowrap;
+}
+.input-help .ih-phone {
+  width: min(360px, 100%);
+  display: block;
+  margin: 0 auto 6px;
+}
+
+/* ---- touch controls (shown after the first touch) ---- */
+#touch-ui {
+  display: none;
+}
+body.input-touch.in-game:not(.title-screen) #touch-ui {
+  display: block;
+}
+#touch-ui [data-mode='play'] {
+  display: none;
+}
+body.playing #touch-ui [data-mode='play'] {
+  display: inline-flex;
+}
+body.playing #touch-ui [data-mode='edit'] {
+  display: none;
+}
+body:not([data-held]).playing #touch-ui .tc-rotate {
+  display: none;
+}
+/* the building row: Turn back, Tip, Flip, Group (Shift), Fine (Alt), Cancel; only while a building
+   tool is in use (input/index.ts sync) */
+.tc-build {
+  position: fixed;
+  left: max(6px, env(safe-area-inset-left));
+  top: 104px;
+  z-index: 14;
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+}
+#touch-ui.tc-building .tc-build {
+  display: flex;
+}
+.tc-build .tc-btn {
+  min-width: 58px;
+  min-height: 36px;
+  font-size: 12px;
+}
+/* latched (Group, Fine): shown pressed in */
+/* short (landscape phone) screens: a row along the bottom, between the stick and the buttons */
+@media (max-height: 480px) {
+  .tc-build {
+    top: auto;
+    left: 50%;
+    bottom: 26px;
+    transform: translateX(-50%);
+    flex-direction: row;
+  }
+  .tc-build .tc-btn {
+    min-width: 50px;
+  }
+}
+.tc-btn.on {
+  border-color: var(--lo) var(--hi) var(--hi) var(--lo);
+  background: #9fb7d9;
+}
+
+.tc-top {
+  position: fixed;
+  top: 26px;
+  right: 6px;
+  z-index: 14;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+  max-width: 60vw;
+}
+.tc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 52px;
+  min-height: 40px;
+  font-size: 14px;
+  font-weight: bold;
+}
+.tc-btn.down {
+  border-color: var(--lo) var(--hi) var(--hi) var(--lo);
+  background: #a8a8a8;
+}
+
+.tc-stick {
+  position: fixed;
+  left: max(18px, env(safe-area-inset-left));
+  bottom: 44px;
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  z-index: 13;
+  background: radial-gradient(circle, rgba(192, 192, 192, 0.55) 0 60%, rgba(128, 128, 128, 0.55) 61% 100%);
+  border: 2px solid rgba(0, 0, 0, 0.7);
+  box-shadow: inset 2px 2px 0 rgba(255, 255, 255, 0.6);
+}
+.tc-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 58px;
+  height: 58px;
+  margin: -29px 0 0 -29px;
+  border-radius: 50%;
+  background: var(--face);
+  border: 2px solid;
+  border-color: var(--hi) var(--lo) var(--lo) var(--hi);
+  box-shadow: 1px 1px 0 #000;
+}
+.tc-stick.down .tc-knob {
+  background: #d4d0c8;
+}
+
+.tc-buttons {
+  position: fixed;
+  right: max(14px, env(safe-area-inset-right));
+  bottom: 40px;
+  z-index: 13;
+  width: 200px;
+  height: 170px;
+}
+.tc-buttons .tc-btn {
+  position: absolute;
+  border-radius: 50%;
+  width: 54px;
+  height: 54px;
+  min-width: 0;
+  padding: 0;
+  font-size: 12px;
+  opacity: 0.92;
+}
+.tc-buttons .tc-btn.big {
+  width: 76px;
+  height: 76px;
+  font-size: 14px;
+}
+.tc-jump {
+  right: 0;
+  bottom: 0;
+}
+.tc-attack {
+  right: 86px;
+  bottom: 24px;
+}
+.tc-alt {
+  right: 10px;
+  bottom: 88px;
+}
+.tc-duck {
+  right: 74px;
+  bottom: 112px;
+}
+.tc-stance {
+  right: 146px;
+  bottom: 104px;
+  width: 46px !important;
+  height: 46px !important;
+}
+.tc-up {
+  right: 0;
+  bottom: 86px;
+}
+.tc-down {
+  right: 0;
+  bottom: 0;
+}
+
+/* touch layout: hotbar above the thumbs, editor chrome out of the way */
+body.input-touch.in-game #hotbar {
+  bottom: auto;
+  top: 26px;
+  left: 6px;
+  transform: none;
+  max-width: calc(100vw - 330px);
+  overflow-x: auto;
+}
+body.input-touch.in-game #pad-indicator {
+  display: none !important;
+}
+
+/* ---- bigger hit targets on touch screens ---- */
+body.big-targets button {
+  min-height: 34px;
+  min-width: 34px;
+  font-size: 14px;
+}
+body.big-targets button.small {
+  width: 34px;
+}
+body.big-targets .menu-title {
+  padding: 6px 10px;
+}
+body.big-targets #menubar {
+  height: 30px;
+}
+body.big-targets .menu-drop {
+  top: 28px;
+}
+body.big-targets .menu-item {
+  padding: 8px 10px;
+  font-size: 15px;
+}
+body.big-targets #toolbar,
+body.big-targets #panel {
+  top: 40px;
+}
+body.big-targets #panel button.preset {
+  min-height: 34px;
+}
+body.big-targets .swatch {
+  height: 34px;
+}
+body.big-targets input[type='range'] {
+  height: 30px;
+}
+body.big-targets input[type='checkbox'] {
+  width: 22px;
+  height: 22px;
+}
+body.big-targets select,
+body.big-targets input[type='text'] {
+  min-height: 32px;
+  font-size: 15px;
+}
+body.big-targets .m-table td {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+body.big-targets #hotbar .slot {
+  min-width: 56px;
+}
+body.big-targets .tc-top {
+  top: 34px;
+}
+body.big-targets.input-touch.in-game #hotbar {
+  top: 34px;
+}
+
+/* the editor's side bars on a touch screen: tool bar along the top, brick panel on request */
+body.input-touch.in-game:not(.playing) #toolbar {
+  flex-direction: row;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  right: auto;
+  max-width: calc(100vw - 320px);
+  touch-action: pan-x;
+}
+body.input-touch.in-game:not(.playing) #toolbar .tool {
+  width: auto;
+  white-space: nowrap;
+}
+body.input-touch.in-game:not(.playing) #toolbar .weapon-set {
+  flex-direction: row;
+}
+body.input-touch.in-game:not(.playing) #panel {
+  display: none;
+  top: auto;
+  bottom: 24px;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+body.input-touch.in-game.panel-open:not(.playing) #panel {
+  display: block;
+}
+body.input-touch.in-game.panel-open .tc-panel {
+  border-color: var(--lo) var(--hi) var(--hi) var(--lo);
+  background: #d4d0c8;
+}
+
+/* ---- phones and small tablets ---- */
+@media (max-width: 760px) {
+  body.input-touch.in-game #hotbar,
+  body.big-targets.input-touch.in-game #hotbar {
+    max-width: calc(100vw - 12px);
+    top: auto;
+    bottom: 214px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  body.input-touch.in-game #hotbar .slot {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+  }
+  body.input-touch.in-game #hotbar .slot img {
+    width: 38px;
+    height: 38px;
+  }
+  body.input-touch.in-game #hotbar .set-label {
+    display: none;
+  }
+  .tc-top {
+    max-width: 96vw;
+  }
+  body.input-touch.in-game:not(.playing) #toolbar {
+    top: 84px;
+    left: 4px;
+    max-width: calc(100vw - 8px);
+  }
+  body.input-touch.in-game:not(.playing) #panel {
+    left: 4px;
+    right: 4px;
+    width: auto;
+    bottom: 190px;
+    max-height: 45vh;
+  }
+  .dialog {
+    min-width: 0 !important;
+    width: 94vw;
+    box-sizing: border-box;
+  }
+  #healthbar {
+    top: 120px;
+  }
+  .brand {
+    display: none;
+  }
+}
+@media (max-height: 480px) {
+  .tc-stick {
+    bottom: 22px;
+    width: 112px;
+    height: 112px;
+  }
+  .tc-buttons {
+    bottom: 18px;
+  }
+  /* landscape phone: the health bar moves left, clear of the buttons */
+  body.input-touch.in-game #healthbar {
+    right: auto;
+    left: 14px;
+    top: 96px;
+  }
+  body.input-touch.in-game #hotbar,
+  body.big-targets.input-touch.in-game #hotbar {
+    bottom: auto;
+    top: 34px;
+  }
+}
+
+/* menus (title screen) on small screens */
+@media (max-width: 600px) {
+  .title-menu {
+    top: 40%;
+  }
+  button.title-btn {
+    width: min(78vw, 300px);
+    padding: 10px;
+  }
+  .m-window {
+    top: 22%;
+    width: 98vw;
+  }
+  .m-cols {
+    flex-direction: column;
+  }
+  .m-window.m-char-side {
+    width: min(260px, 70vw);
+  }
+}
+@media (max-height: 500px) {
+  .m-window {
+    top: 4%;
+    bottom: 3%;
+  }
+  /* phones held sideways: two columns of buttons under the logo, never over it */
+  .title-menu {
+    top: 42%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    padding: 6px;
+  }
+  button.title-btn {
+    width: min(200px, 34vw);
+    padding: 4px 8px;
+    font-size: 15px;
+  }
+  .title-hint {
+    display: none;
+  }
+}
+
+/* ---- the game menu's player list (Esc > Players...) ---- */
+#players-dialog {
+  z-index: 46;
+  min-width: 420px;
+  max-width: 640px;
+  top: 42%;
+}
+#players-dialog .players-table {
+  border-collapse: collapse;
+  width: 100%;
+  margin-bottom: 6px;
+}
+#players-dialog .players-table th {
+  text-align: left;
+  font-weight: bold;
+  padding: 2px 10px 3px 2px;
+  border-bottom: 1px solid var(--lo);
+}
+#players-dialog .players-table td {
+  padding: 3px 10px 3px 2px;
+  white-space: nowrap;
+}
+#players-dialog .players-table tr:nth-child(even) td {
+  background: rgba(255, 255, 255, 0.25);
+}
+#players-dialog .note {
+  font-size: 12px;
+  margin: 4px 0 8px;
+  max-width: 560px;
+  white-space: normal;
+}
+#players-dialog button,
+#players-dialog select {
+  font-family: var(--font);
+  font-size: 12px;
+}
+#options-overlay {
+  z-index: 47;
+}
+
+/* ==== touch screens: one tidy row along the top, controls sized for the screen ==== */
+/* The desktop menu bar is not used on touch: everything it offers is in the Menu (game menu). */
+body.input-touch.in-game #menubar {
+  display: none;
+}
+body.input-touch.in-game .tc-top {
+  top: max(4px, env(safe-area-inset-top));
+  right: max(4px, env(safe-area-inset-right));
+  gap: 3px;
+  max-width: 58vw;
+}
+body.input-touch.in-game #touch-ui .tc-top .tc-btn {
+  min-width: calc(44px * var(--s, 1));
+  min-height: calc(36px * var(--s, 1));
+  padding: 0 6px;
+  font-size: calc(13px * var(--s, 1));
+}
+/* phones held sideways (the way to play): one row along the top for the tools or hotbar, the touch
+   buttons and the scoreboard; upright phones keep the stacked layout above */
+@media (orientation: landscape) {
+/* the editor's tools: icons only, in one row at the top left, clear of the buttons */
+body.input-touch.in-game:not(.playing) #toolbar {
+  top: max(4px, env(safe-area-inset-top));
+  left: max(4px, env(safe-area-inset-left));
+  max-width: calc(100vw - 60vw - 12px);
+  max-width: calc(42vw - 12px);
+  padding: 2px;
+  gap: 2px;
+}
+body.input-touch.in-game:not(.playing) #toolbar .tool {
+  width: auto;
+  min-width: 40px;
+  min-height: 36px;
+  padding: 2px 6px;
+  font-size: 0; /* the name goes; the icon stays (the status bar names the tool) */
+}
+body.input-touch.in-game:not(.playing) #toolbar .tool .k {
+  display: none;
+}
+body.input-touch.in-game:not(.playing) #toolbar .tool img {
+  width: 22px;
+  height: 22px;
+}
+/* play: the hotbar along the top left, smaller slots */
+body.input-touch.in-game #hotbar,
+body.big-targets.input-touch.in-game #hotbar {
+  top: max(4px, env(safe-area-inset-top)) !important;
+  bottom: auto !important;
+  left: max(4px, env(safe-area-inset-left)) !important;
+  transform: none !important;
+  max-width: calc(42vw - 12px) !important;
+}
+body.input-touch.in-game #hotbar .slot {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+}
+body.input-touch.in-game #hotbar .slot img {
+  width: 32px;
+  height: 32px;
+}
+body.input-touch.in-game #hotbar .set-label {
+  display: none;
+}
+/* the scoreboard under the buttons; the health bar small, on the left under the hotbar */
+body.input-touch.in-game #scoreboard {
+  top: 52px !important;
+  right: max(4px, env(safe-area-inset-right)) !important;
+}
+body.input-touch.in-game #healthbar {
+  right: auto;
+  left: max(8px, env(safe-area-inset-left));
+  top: 58px;
+}
+body.input-touch.in-game #healthbar .track {
+  height: 70px;
+  width: 10px;
+}
+body.input-touch.in-game #healthbar .label {
+  display: none;
+}
+}
+/* the editor's brick panel (Brick button) under the tool row */
+body.input-touch.in-game:not(.playing) #panel {
+  top: 52px !important;
+  bottom: 8px !important;
+  max-height: none !important;
+  overflow-y: auto;
+}
+/* Chat is a button in the top row on touch */
+body.input-touch #chat-btn {
+  display: none !important;
+}
+/* status line: one line, never two */
+body.input-touch.in-game #statusbar {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* short screens (phones held sideways): everything a size smaller */
+@media (max-height: 500px) {
+  #touch-ui {
+    --tc-auto: 0.8;
+  }
+  body.input-touch.in-game #scoreboard {
+    width: 230px;
+  }
+  .char-editor {
+    width: min(330px, 46vw);
+    top: 4px;
+    bottom: 4px;
+  }
+}
+
+/* ==== portrait phones: the game is played sideways ==== */
+#rotate-hint {
+  display: none;
+}
+@media (orientation: portrait) and (max-width: 600px) {
+  body.input-touch:not(.allow-portrait) #rotate-hint {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 20px;
+    background: rgba(40, 52, 90, 0.96);
+    color: #fff;
+    text-align: center;
+    font-size: 20px;
+  }
+}
+#rotate-hint .rh-phone {
+  width: 70px;
+  height: 120px;
+  border: 5px solid #fff;
+  border-radius: 12px;
+  animation: rh-turn 2.4s ease-in-out infinite;
+}
+@keyframes rh-turn {
+  0%, 30% { transform: rotate(0deg); }
+  60%, 100% { transform: rotate(-90deg); }
+}
+
+/* phones: the title's Music button only on the main screen (elsewhere a window holds the corner;
+   Options has the music controls); no touch controls while editing the character; no fly
+   buttons over the open brick panel */
+@media (max-height: 500px), (max-width: 600px) {
+  body[data-title-screen]:not([data-title-screen='main']) .title-corner {
+    display: none;
+  }
+}
+body.editing-character #touch-ui {
+  display: none !important;
+}
+body.input-touch.panel-open:not(.playing) #touch-ui .tc-up,
+body.input-touch.panel-open:not(.playing) #touch-ui .tc-down {
+  display: none !important;
+}
+
+/* ==== phones (body.mobile, input/orientation.ts): pages and sheets, not floating windows ==== */
+/* every window is a full-screen page: a header with a big close button, the rest scrolls */
+body.mobile .dialog:not(#tc-custom),
+body.mobile .m-window:not(.m-modal):not(.m-char-side),
+body.mobile #controls-screen {
+  position: fixed !important;
+  inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) !important;
+  top: env(safe-area-inset-top) !important;
+  width: auto !important;
+  height: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  transform: none !important;
+  translate: none !important;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  border-width: 0;
+  box-shadow: none;
+}
+body.mobile .dialog > .dialog-title,
+body.mobile .m-window > .dialog-title,
+body.mobile #controls-screen > .dialog-title {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  flex: none;
+  min-height: 40px;
+  font-size: 17px;
+  padding-left: 10px;
+}
+body.mobile .dialog > .dialog-title button,
+body.mobile .m-window > .dialog-title button,
+body.mobile #controls-screen > .dialog-title button {
+  min-width: 44px;
+  min-height: 34px;
+  font-size: 16px;
+}
+body.mobile .m-window:not(.m-modal):not(.m-char-side) > .m-body {
+  flex: 1;
+  overflow-y: auto;
+}
+/* the game menu: a column of big buttons in the middle of its page */
+body.mobile #game-menu .gm-list {
+  max-width: 420px;
+  margin: 6px auto;
+  width: 100%;
+}
+/* small questions (confirm, prompt) stay a box in the middle */
+body.mobile .m-window.m-modal {
+  width: min(420px, 92vw) !important;
+}
+
+/* side sheets: the world (or the figure) stays in view beside them */
+body.mobile .char-editor {
+  top: env(safe-area-inset-top) !important;
+  bottom: env(safe-area-inset-bottom) !important;
+  right: env(safe-area-inset-right) !important;
+  width: min(360px, 48vw) !important;
+  border-width: 0 0 0 2px;
+  box-shadow: none;
+}
+body.mobile .m-window.m-char-side {
+  top: env(safe-area-inset-top) !important;
+  bottom: env(safe-area-inset-bottom) !important;
+  left: env(safe-area-inset-left) !important;
+  width: min(240px, 30vw) !important;
+  max-height: none !important;
+  transform: none !important;
+  translate: none !important;
+}
+/* the editor's brick panel: a sheet on the right under the top row (its Brick button closes it) */
+body.mobile.input-touch.in-game:not(.playing) #panel {
+  top: 48px !important;
+  bottom: 0 !important;
+  right: 0 !important;
+  left: auto !important;
+  width: min(300px, 40vw) !important;
+  max-height: none !important;
+  translate: none !important;
+  overflow-y: auto;
+}
+
+/* held upright (Play anyway): sheets come up from the bottom instead */
+@media (orientation: portrait) {
+  body.mobile .char-editor {
+    top: 45% !important;
+    width: auto !important;
+    left: 0 !important;
+    border-width: 2px 0 0 0;
+  }
+  body.mobile .m-window.m-char-side {
+    bottom: 56% !important;
+    width: auto !important;
+    right: 0 !important;
+  }
+  body.mobile.input-touch.in-game:not(.playing) #panel {
+    top: 45% !important;
+    width: auto !important;
+    left: 0 !important;
+  }
+}
+
+/* phones: notices under the top row, wrapped */
+body.mobile #input-toast {
+  top: 52px;
+  max-width: 80vw;
+  white-space: normal;
+  text-align: center;
+}
+
+/* phones held sideways: the game menu in two columns, so it fits without scrolling */
+@media (orientation: landscape) {
+  body.mobile #game-menu .gm-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    max-width: 640px;
+  }
+}
+
+/* phones: the touch-layout panel stays a box over the controls it moves (folds to its buttons) */
+body.mobile #tc-custom {
+  width: min(420px, 92vw);
+  max-height: 80vh;
+}

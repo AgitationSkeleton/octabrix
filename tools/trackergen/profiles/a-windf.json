@@ -1,0 +1,451 @@
+{
+ "source": {
+  "file": "a-windf.it",
+  "format": "it",
+  "title": "Winds of Fjords",
+  "channels_declared": 30
+ },
+ "timing": {
+  "initial_speed": 6,
+  "initial_tempo": 110,
+  "rows_per_beat": 4,
+  "rows_per_measure": 16,
+  "effective_bpm": 110.0,
+  "row_seconds": 0.1364,
+  "duration_s_walked": 213.8,
+  "speed_values": {
+   "6": 1568
+  },
+  "tempo_values": {
+   "110": 1568
+  }
+ },
+ "structure": {
+  "orders": 25,
+  "unique_patterns_used": 20,
+  "pattern_rows_hist": {
+   "32": 1,
+   "64": 19
+  },
+  "pattern_repeat_hist": {
+   "1": 15,
+   "2": 5
+  },
+  "rows_walked": 1568,
+  "onsets_per_row_by_progress_decile": [
+   0.898,
+   1.904,
+   2.306,
+   2.248,
+   2.199,
+   3.229,
+   3.49,
+   0.783,
+   1.134,
+   1.032
+  ],
+  "active_channels_by_progress_decile": [
+   18,
+   22,
+   25,
+   25,
+   24,
+   29,
+   23,
+   20,
+   21,
+   15
+  ]
+ },
+ "samples": {
+  "count_used": 13,
+  "rate_hist_hz_le": {
+   "8363": 12,
+   "22050": 1
+  },
+  "bits_hist": {
+   "8": 13
+  },
+  "loop_fraction": 0.538,
+  "pingpong_fraction": 0.0,
+  "length_seconds": {
+   "p10": 0.9,
+   "p50": 1.42,
+   "p90": 2.33
+  },
+  "length_frames": {
+   "p10": 7756.6,
+   "p50": 11886.0,
+   "p90": 19471.6
+  },
+  "total_sample_kib": 166,
+  "default_volume": {
+   "p10": 64.0,
+   "p50": 64.0,
+   "p90": 64.0
+  },
+  "instruments_used": 13,
+  "instrument_nna_hist": {
+   "cut": 13
+  },
+  "instrument_vol_env_fraction": 0.154,
+  "instrument_fadeout": {
+   "p10": 8.0,
+   "p50": 8.0,
+   "p90": 8.0
+  },
+  "multisample_instruments": 0
+ },
+ "roles": {
+  "arp": {
+   "instruments": 1,
+   "channels": 15,
+   "notes": 991,
+   "onsets_per_beat": 2.528,
+   "register_it_note": {
+    "p10": 62.0,
+    "p50": 70.0,
+    "p90": 77.0
+   },
+   "range_semitones": 17,
+   "duration_rows_hist": {
+    "1": 1.0
+   },
+   "note_volume": {
+    "p10": 64.0,
+    "p50": 64.0,
+    "p90": 64.0
+   },
+   "interval_hist": {
+    "-8": 0.001,
+    "-5": 0.0155,
+    "-3": 0.0932,
+    "-2": 0.029,
+    "-1": 0.2629,
+    "0": 0.2277,
+    "1": 0.2329,
+    "2": 0.0269,
+    "3": 0.0466,
+    "4": 0.0466,
+    "5": 0.0166,
+    "7": 0.001
+   },
+   "repeat_ratio": 0.228,
+   "step_ratio": 0.552,
+   "leap_ratio_ge5": 0.034,
+   "ascending_ratio": 0.371
+  },
+  "pad": {
+   "instruments": 7,
+   "channels": 13,
+   "notes": 404,
+   "onsets_per_beat": 1.031,
+   "register_it_note": {
+    "p10": 55.6,
+    "p50": 62.0,
+    "p90": 74.0
+   },
+   "range_semitones": 46,
+   "duration_rows_hist": {
+    "12": 0.485,
+    "16": 0.191,
+    "24": 0.017,
+    "32": 0.101,
+    "4": 0.052,
+    "6": 0.002,
+    "8": 0.067,
+    ">32": 0.084
+   },
+   "note_volume": {
+    "p10": 20.0,
+    "p50": 30.0,
+    "p90": 64.0
+   },
+   "interval_hist": {
+    "-9": 0.0202,
+    "-7": 0.0231,
+    "-5": 0.0145,
+    "-4": 0.0809,
+    "-3": 0.0318,
+    "-2": 0.1214,
+    "-1": 0.0665,
+    "0": 0.3353,
+    "1": 0.0491,
+    "2": 0.1676,
+    "3": 0.0116,
+    "4": 0.0173,
+    "6": 0.0087,
+    "7": 0.0434,
+    "12": 0.0029,
+    ">=13": 0.0058
+   },
+   "repeat_ratio": 0.335,
+   "step_ratio": 0.405,
+   "leap_ratio_ge5": 0.118,
+   "ascending_ratio": 0.306
+  },
+  "drums": {
+   "instruments": 5,
+   "channels": 12,
+   "notes": 1620,
+   "onsets_per_beat": 4.133,
+   "register_it_note": {
+    "p10": 60.0,
+    "p50": 72.0,
+    "p90": 72.0
+   },
+   "range_semitones": 24,
+   "duration_rows_hist": {
+    "1": 0.518,
+    "12": 0.077,
+    "2": 0.094,
+    "24": 0.012,
+    "3": 0.079,
+    "4": 0.186,
+    "6": 0.023,
+    "8": 0.001,
+    ">32": 0.01
+   },
+   "note_volume": {
+    "p10": 22.0,
+    "p50": 64.0,
+    "p90": 64.0
+   }
+  }
+ },
+ "role_instrument_counts": {
+  "pad": 7,
+  "arp": 1,
+  "drums": 5
+ },
+ "pitched_instruments_with_detected_tuning_offset": 2,
+ "percussion_classes": {
+  "snare": 1,
+  "tom": 2,
+  "hat": 2
+ },
+ "groove": {
+  "snare": {
+   "bars_active_fraction": 0.571,
+   "position_probability": [
+    0.714,
+    0.357,
+    0.357,
+    0.357,
+    1.0,
+    0.286,
+    0.0,
+    0.286,
+    1.0,
+    0.0,
+    0.339,
+    0.286,
+    0.732,
+    0.375,
+    0.696,
+    0.446
+   ]
+  },
+  "hat": {
+   "bars_active_fraction": 0.194,
+   "position_probability": [
+    1.0,
+    0.842,
+    0.842,
+    0.842,
+    0.842,
+    0.842,
+    0.842,
+    0.842,
+    0.842,
+    0.842,
+    0.842,
+    0.842,
+    0.842,
+    0.842,
+    0.842,
+    0.842
+   ]
+  },
+  "tom": {
+   "bars_active_fraction": 0.582,
+   "position_probability": [
+    1.0,
+    0.0,
+    0.175,
+    0.0,
+    0.0,
+    0.0,
+    0.281,
+    0.0,
+    0.018,
+    0.281,
+    0.702,
+    0.0,
+    0.684,
+    0.035,
+    0.368,
+    0.035
+   ]
+  }
+ },
+ "tonality": {
+  "key": "D",
+  "mode": "minor",
+  "correlation": 0.901,
+  "pitch_class_weight_rel_tonic": [
+   0.2813,
+   0.0,
+   0.1121,
+   0.1013,
+   0.0,
+   0.0889,
+   0.0,
+   0.1579,
+   0.1442,
+   0.0,
+   0.0905,
+   0.0238
+  ]
+ },
+ "harmony": {
+  "window_beats": 2,
+  "chord_hist": {
+   "I:5": 0.191,
+   "I:min": 0.02,
+   "II:dim": 0.013,
+   "IV:5": 0.072,
+   "IV:dim": 0.02,
+   "IV:min": 0.125,
+   "IV:sus4": 0.026,
+   "V:5": 0.118,
+   "V:sus4": 0.118,
+   "bIII:5": 0.039,
+   "bIII:maj": 0.039,
+   "bIII:sus4": 0.02,
+   "bVI:5": 0.013,
+   "bVI:maj": 0.138,
+   "bVII:5": 0.013,
+   "bVII:maj": 0.026,
+   "bVII:sus4": 0.007
+  },
+  "quality_hist": {
+   "5": 0.447,
+   "dim": 0.033,
+   "maj": 0.204,
+   "min": 0.145,
+   "sus4": 0.171
+  },
+  "harmonic_rhythm_beats": {
+   "p10": 2.0,
+   "p50": 2.0,
+   "p90": 4.0
+  },
+  "transition_counts": {
+   "V:5>bVI:maj": 12,
+   "IV:min>IV:5": 9,
+   "V:sus4>V:5": 8,
+   "I:5>V:sus4": 8,
+   "I:5>IV:min": 7,
+   "I:5>V:5": 6,
+   "bVI:maj>I:5": 5,
+   "bIII:5>I:5": 5,
+   "IV:5>V:sus4": 4,
+   "V:sus4>IV:min": 4,
+   "IV:min>V:sus4": 4,
+   "IV:5>I:5": 4,
+   "V:sus4>bVI:maj": 4,
+   "bVI:maj>bIII:5": 4,
+   "I:5>bVI:maj": 4,
+   "bIII:maj>V:5": 4,
+   "bVI:maj>IV:dim": 3,
+   "IV:dim>I:5": 3,
+   "bVI:maj>bIII:sus4": 3,
+   "I:5>IV:sus4": 2,
+   "IV:sus4>I:5": 2,
+   "I:5>bIII:maj": 2,
+   "bIII:maj>I:5": 2,
+   "bVI:maj>IV:min": 2,
+   "IV:min>I:min": 2,
+   "I:min>IV:min": 2,
+   "IV:min>bVII:5": 2,
+   "bVII:5>IV:5": 2,
+   "IV:5>IV:min": 2,
+   "V:5>II:dim": 2,
+   "II:dim>bVII:maj": 2,
+   "bVII:maj>V:sus4": 2,
+   "V:sus4>I:5": 2,
+   "V:5>I:5": 2,
+   "bVI:maj>bIII:maj": 2,
+   "V:5>bVII:maj": 2,
+   "bVII:maj>IV:sus4": 2,
+   "IV:sus4>IV:min": 2,
+   "bIII:sus4>I:5": 2,
+   "bVI:maj>bVI:5": 1,
+   "bVI:5>I:5": 1,
+   "IV:5>I:min": 1,
+   "I:min>bVI:5": 1,
+   "bVI:5>bIII:5": 1,
+   "bIII:5>bIII:maj": 1,
+   "IV:min>bIII:maj": 1,
+   "IV:min>bVI:maj": 1,
+   "bVI:maj>bVII:sus4": 1,
+   "bVII:sus4>bIII:5": 1
+  }
+ },
+ "phrases": {
+  "lead_phrase_beats": null,
+  "lead_phrase_bars_hist": {}
+ },
+ "echo": {
+  "echoed_onset_fraction": 0.0,
+  "delay_rows_hist": {}
+ },
+ "effects": {
+  "per_1000_rows": {
+   "chanvol": 1088.01,
+   "vibrato": 339.29,
+   "vibvol": 320.15,
+   "setpan": 306.76,
+   "toneporta": 253.19,
+   "notedelay": 102.04,
+   "globalvol": 47.19,
+   "finegvslide": 47.19,
+   "midi": 44.64,
+   "offset": 24.23,
+   "portaup": 5.1,
+   "portadown": 5.1,
+   "tempo": 5.1
+  },
+  "volume_column_fx_per_1000_rows": {},
+  "arpeggio_offset_hist": {},
+  "vibrato_speed": {
+   "p10": 9.0,
+   "p50": 9.0,
+   "p90": 9.0
+  },
+  "vibrato_depth": {
+   "p10": 3.0,
+   "p50": 3.0,
+   "p90": 4.0
+  },
+  "volslide_signed_rate": null
+ },
+ "mix": {
+  "channels_used": 29,
+  "channel_pan_hist_0_64": {
+   "40": 29
+  },
+  "pan_command_hist_0_64": {
+   "8": 149,
+   "24": 13,
+   "40": 176,
+   "56": 9,
+   "64": 134
+  },
+  "global_volume": 128,
+  "mix_volume": 37,
+  "max_simultaneous_voices": 20,
+  "mean_onsets_per_row": 1.923
+ }
+}
