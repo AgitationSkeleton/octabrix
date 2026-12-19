@@ -186,6 +186,13 @@ export class GameRules {
     nameplates.update(this.d.camera);
   }
 
+  /** Level scripts: the hour now (NaN: back to the level's own). */
+  scriptHour(h: number) {
+    if (Number.isNaN(h)) return this.startTime();
+    this.hour = ((h % 24) + 24) % 24;
+    this.relight();
+  }
+
   /** Start the day at the settings' hour and light the scene for it. */
   private startTime() {
     const s = this.settings;

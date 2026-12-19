@@ -171,7 +171,8 @@ export class CamView {
       grounded: play.grounded,
     });
     // a crosshair wherever weapons aim at the middle of the view: first person, the shoulder view, a pad
-    const centre = play.centreAim && !play.seated && !document.body.classList.contains('editing-character');
+    // (a ship's pilot too: the ship flies at the crosshair)
+    const centre = play.centreAim && (!play.seated || play.shipPilot) && !document.body.classList.contains('editing-character');
     this.crosshair.style.display = centre ? '' : 'none';
     document.body.classList.toggle('first-person', fp);
     document.body.classList.toggle('centre-aim', centre);

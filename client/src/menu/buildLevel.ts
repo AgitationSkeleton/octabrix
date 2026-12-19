@@ -5,7 +5,8 @@
 import { World } from '../world/world';
 import { DEFAULT_PALETTE } from '../world/palette';
 import { fromBase64, fromJSON, loadBinary } from '../world/levelFormat';
-import { BASEPLATE_COLORS, BASEPLATE_SIZES, TEMPLATES, LevelTemplate, paletteName } from './templates';
+import { BASEPLATE_COLORS, BASEPLATE_MAX, BASEPLATE_MIN, BASEPLATE_SIZES, TEMPLATES, LevelTemplate, paletteName } from './templates';
+import { publishWindow } from './publish';
 import { LEVEL_NAME_MAX, deleteSlot, formatDate, listSlots, renameSlot, slotData, startNewSlot, useSlot } from './autosaves';
 import { cleanName, cleanTyping } from './names';
 import { MenuContext, button, confirmBox, el, message, panel, promptBox, row, select, textInput } from './ui';
@@ -64,10 +65,30 @@ export function buildLevelScreen(ctx: MenuContext) {
       opts.append(el('p', 'm-note', 'Variation 1 is the standard layout; other numbers shuffle the details.'));
     }
     if (chosen.fields.includes('size')) {
-      opts.append(row('Size', select(BASEPLATE_SIZES.map((s) => [s, `${s} x ${s} studs`] as [number, string]), size, (v) => {
-        size = v;
+      // the usual sizes, or any size typed in (BASEPLATE_MIN..BASEPLATE_MAX studs each way)
+      const custom = textInput(String(size), 3, (s) => s.replace(/[^0-9]/g, '').slice(0, 3), `${BASEPLATE_MIN}-${BASEPLATE_MAX}`);
+      custom.dataset.field = 'size-custom';
+      custom.style.width = '5em';
+      const isCustom = () => !BASEPLATE_SIZES.includes(size);
+      custom.style.display = isCustom() ? '' : 'none';
+      custom.addEventListener('input', () => {
+        const n = Number(custom.value);
+        if (n >= BASEPLATE_MIN && n <= BASEPLATE_MAX) size = Math.round(n);
         nameBox.placeholder = defaultName();
-      })));
+      });
+      const pick = select<number>([...BASEPLATE_SIZES.map((s) => [s, `${s} x ${s} studs`] as [number, string]), [0, 'Custom...']], isCustom() ? 0 : size, (v) => {
+        if (v === 0) {
+          custom.style.display = '';
+          custom.focus();
+        } else {
+          size = v;
+          custom.style.display = 'none';
+          custom.value = String(v);
+        }
+        nameBox.placeholder = defaultName();
+      });
+      pick.dataset.field = 'size';
+      opts.append(row('Size', pick, custom));
     }
     if (chosen.fields.includes('color')) {
       const sw = el('div', 'm-swatches');
@@ -135,6 +156,7 @@ export function buildLevelScreen(ctx: MenuContext) {
       const btns = el('div', 'm-slot-btns');
       btns.append(
         button('Open', () => void open(s.id, s.name)),
+        button('Publish', () => void publishWindow({ name: s.name, data: () => { const d = slotData(s.id); return d ? fromBase64(d) : null; }, thumb: s.thumb ?? null, author: () => ctx.playerName() })),
         button('Rename', async () => {
           const n = await promptBox('Rename level', 'Name', s.name, LEVEL_NAME_MAX, (v) => cleanTyping(v, LEVEL_NAME_MAX));
           if (n !== null && cleanName(n, LEVEL_NAME_MAX)) {

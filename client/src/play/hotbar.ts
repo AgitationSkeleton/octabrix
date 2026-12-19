@@ -8,7 +8,7 @@ import { accessoryIcon } from '../character/iconRenderer';
 import { ACCESSORIES } from '../character/registry';
 
 /** A building tool id, or `w:<weapon accessory id>`, or nothing in hand. */
-export type Slot = 'none' | ToolId | `w:${string}`;
+export type Slot = 'none' | ToolId | `w:${string}` | `s:${string}`;
 export type HotbarSet = 'build' | 'weapons';
 
 export interface HotbarItem {
@@ -99,7 +99,17 @@ export function reorder(set: HotbarSet, slot: Slot, before: Slot | null) {
   localStorage.setItem(ORDER_KEY, JSON.stringify(order));
 }
 
+/** Tools level scripts gave the player (Backpack): first in the weapons set while there are any. */
+let scriptItems: HotbarItem[] = [];
+export function setScriptItems(items: HotbarItem[]) {
+  scriptItems = items;
+}
+export function hasScriptItems(): boolean {
+  return scriptItems.length > 0;
+}
+
 export function itemsFor(set: HotbarSet): HotbarItem[] {
+  if (set === 'weapons' && scriptItems.length) return [...scriptItems, ...ordered(weaponItems(), set).filter((it) => allowFn(itemId(it.slot)) || granted.has(itemId(it.slot)))];
   return ordered(set === 'build' ? buildItems() : weaponItems(), set)
     .filter((it) => allowFn(itemId(it.slot)) || granted.has(itemId(it.slot)))
     .filter((it) => !(guest && HOST_ONLY_TOOLS.has(it.slot as string)));

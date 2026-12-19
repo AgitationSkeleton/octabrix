@@ -109,12 +109,18 @@ export interface SharedLevel {
   bricks: number;
   /** Image URL (server thumbnail), or null. */
   thumb: string | null;
+  /** Has scripts (a Scripted level); false: Brick-Built. */
+  scripted?: boolean;
 }
+
+/** Which levels to list: every one, Brick-Built only (no scripts) or Scripted only. */
+export type LevelKind = 'all' | 'brick' | 'scripted';
 
 export interface LevelQuery {
   search: string;
   sort: LevelSort;
   page: number;
+  kind?: LevelKind;
 }
 
 export interface LevelPage {
@@ -358,6 +364,8 @@ export function createMockAdapter(): OnlineAdapter {
       let list: SharedLevel[] = [...mockUploads().map(({ data: _d, ...m }) => m), ...BASE_LEVELS];
       const s = q.search.trim().toLowerCase();
       if (s) list = list.filter((l) => l.name.toLowerCase().includes(s) || l.author.toLowerCase().includes(s));
+      if (q.kind === 'scripted') list = list.filter((l) => l.scripted);
+      else if (q.kind === 'brick') list = list.filter((l) => !l.scripted);
       const by: Record<LevelSort, (a: SharedLevel, b: SharedLevel) => number> = {
         new: (a, b) => b.uploaded - a.uploaded,
         plays: (a, b) => b.plays - a.plays,

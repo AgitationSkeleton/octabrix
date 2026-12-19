@@ -9,7 +9,8 @@
  *    50  close what the game menu opened over the game (Options, the player list), else the menu
  *        itself (input/index.ts)
  *    10  open the game menu, the Esc pause menu (input/index.ts), when nothing else wants the key:
- *        no other dialog or window up, nothing dragged or selected in the editor
+ *        no other dialog or window up, nothing dragged or selected in the editor (a selection of
+ *        bricks: the first Esc drops it, main.ts edit.cancel)
  *
  * So in first person the first Esc frees the mouse and the next one opens the menu.
 

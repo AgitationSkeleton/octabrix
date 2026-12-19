@@ -7,7 +7,9 @@
  *   skiptitle=1  (no title screen; cam= and fresh=1 skip it too)  join=CODE (title > Play Online)
  *   tool=place|move|...  type=brick|plate|slope|wheel|ball
  */
-import { loadOptions, onOptions } from './menu/options';
+import './input/pointerLockShim'; // first: automated test browsers never take the real mouse
+import { loadOptions, onOptions, setGraphics } from './menu/options';
+import { FrameCheck, tierGraphics } from './render/machineTier';
 import { announcePresence, feedLines } from './ui/feed';
 import { confirmBox } from './menu/ui';
 import { installWindowDrag } from './ui/windowDrag';
@@ -27,12 +29,23 @@ import { ChunkRenderer } from './render/chunkRenderer';
 import { JOINT_STRIDE, STUD_STRIDE } from './render/chunkMesher';
 import { FlyCam, isTyping } from './edit/flyCam';
 import { pickGrid } from './edit/picking';
+import { ScriptHost } from './script/host';
+import { ScriptStudio } from './script/studio';
+import { AgentLink } from './script/agentLink';
+import { EXAMPLES, buildExample } from './script/examples';
+import scriptReference from './script/reference.md?raw';
+import type { Brick } from './world/brick';
 import { EditSession } from './edit/session';
 import { BuildState } from './edit/buildState';
-import { TOOL_ORDER, ToolId, ToolManager } from './edit/tools';
+import { BOX_SELECT_TOOLS, TOOL_ORDER, ToolId, ToolManager } from './edit/tools';
 import { buildTestWorld } from './world/testWorld';
 import { TEMPLATES, lastBuildStats } from './world/templates';
-import { World } from './world/world';
+import { World, brickBox } from './world/world';
+import { buildLevelScreen } from './menu/buildLevel';
+import { publishWindow } from './menu/publish';
+import { LEVEL_NAME_MAX, startNewSlot, thumbnailOf } from './menu/autosaves';
+import { cleanName, cleanTyping } from './menu/names';
+import { promptBox } from './menu/ui';
 import { BrickType, PLATE_HEIGHT, defaultSurfaces, footprint } from './world/brick';
 import { Col } from './world/palette';
 import { fromBase64, fromJSON, loadBinary, saveBinary, toBase64, toJSON } from './world/levelFormat';
@@ -291,11 +304,15 @@ function setTool(id: ToolId) {
 const fogModes = [FogMode.Linear, FogMode.Exp, FogMode.Exp2, FogMode.None];
 const menus: Record<string, MenuItem[]> = {
   File: [
-    { label: 'New (empty baseplate)', action: 'new-empty', icon: 'page_white' },
-    { label: 'New (test world)', action: 'new-test', icon: 'page_white_world' },
+    { label: 'New...', action: 'new', icon: 'page_white' },
+    { label: 'Open File...', action: 'open', key: 'Ctrl+O', icon: 'folder' },
     { sep: true, label: '' },
-    { label: 'Open...', action: 'open', key: 'Ctrl+O', icon: 'folder' },
-    { label: 'Save...', action: 'save', key: 'Ctrl+S', icon: 'disk' },
+    // My Levels: this browser's saved levels (Build a Level lists them; autosave keeps them current)
+    { label: 'Save to My Levels', action: 'save-slot', key: 'Ctrl+S', icon: 'disk' },
+    { label: 'Save As...', action: 'save-as', icon: 'page_copy' },
+    { label: 'Publish...', action: 'publish', icon: 'world_link' },
+    { sep: true, label: '' },
+    { label: 'Download Level File...', action: 'save', icon: 'page_white_world' },
     { label: 'Export JSON...', action: 'export-json', icon: 'page_white_code' },
     { sep: true, label: '' },
     { label: 'Back to Title Screen', action: 'title', icon: 'door_out' },
@@ -360,6 +377,18 @@ const menus: Record<string, MenuItem[]> = {
     { label: 'Use My Settings (host)', action: 'host-source', check: () => gameRules.host.source === 'host' },
     { label: 'Choose Team...', action: 'team', icon: 'group' },
   ],
+  Script: [
+    { label: 'Explorer...', action: 'script:explorer', icon: 'application_side_tree', key: 'Ctrl+Shift+X' },
+    { label: 'Output...', action: 'script:output', icon: 'application_xp_terminal', key: 'Ctrl+Shift+O' },
+    { sep: true, label: '' },
+    { label: 'New Script', action: 'script:new', icon: 'script_add' },
+    { label: 'New LocalScript', action: 'script:new-local', icon: 'script_gear' },
+    { sep: true, label: '' },
+    { label: 'Examples', icon: 'page_white_code', children: EXAMPLES.map((e) => ({ label: e.name, action: `script:example:${e.id}` as MenuAction })) },
+    { sep: true, label: '' },
+    { label: 'Agent Connection...', action: 'script:agent', icon: 'connect' },
+    { label: 'Scripting Reference', action: 'script:docs', icon: 'information' },
+  ],
   Help: [
     { label: 'Controls', action: 'help', icon: 'keyboard' },
     { label: 'Controller and Touch...', action: 'input-help', icon: 'controller' },
@@ -379,12 +408,36 @@ async function onMenu(a: MenuAction) {
       session.loadFrom(buildTestWorld());
       ui.status('Loaded the test world.');
       break;
+    case 'new':
+      if (net) return void ui.dialog('New level', 'The room plays the level it was started with: leave the room to start a new one.');
+      openBuildOverlay();
+      break;
     case 'open':
+      if (net) return void ui.dialog('Open', 'The room plays the level it was started with: leave the room to open another.');
       ui.fileInput.value = '';
       ui.fileInput.click();
       break;
+    case 'save-slot':
+      await saveToMyLevels();
+      break;
+    case 'save-as': {
+      const n = await promptBox('Save As', 'Name', `${menuEntry.levelName()} copy`, LEVEL_NAME_MAX, (v) => cleanTyping(v, LEVEL_NAME_MAX));
+      const name = n === null ? '' : cleanName(n, LEVEL_NAME_MAX);
+      if (!name) break;
+      startNewSlot(name);
+      await saveToMyLevels();
+      break;
+    }
+    case 'publish':
+      void publishWindow({
+        name: menuEntry.levelName(),
+        data: () => levelBytes(),
+        thumb: levelThumb(),
+        author: () => gameRules.playerName(),
+      });
+      break;
     case 'save':
-      download(new Blob([(await saveBinary(world)) as BlobPart], { type: 'application/octet-stream' }), 'level.octb');
+      download(new Blob([(await levelBytes()) as BlobPart], { type: 'application/octet-stream' }), 'level.octb');
       ui.status(`Saved ${world.bricks.size} bricks.`);
       break;
     case 'export-json':
@@ -499,6 +552,7 @@ async function onMenu(a: MenuAction) {
         if (play.active) ui.status('Go back to the editor first.');
         else ui.status(ctf.applyToLevel(session));
       } else if (a.startsWith('npc:')) npcs.onMenu(a);
+      else if (a.startsWith('script:')) scriptMenu(a.slice(7));
       else if (a.startsWith('view:')) {
         const v = a.slice(5);
         if (v.startsWith('look')) setLook(Number(v.slice(4)));
@@ -566,6 +620,23 @@ document.addEventListener('mousemove', (e) => {
 canvas.addEventListener('wheel', (e) => {
   if (orbit) orbit.dist = THREE.MathUtils.clamp(orbit.dist * (e.deltaY > 0 ? 1.12 : 0.89), 4, 30);
 });
+// the editor's mouse wheel: zoom toward what is under the cursor (Shift + wheel: flying speed)
+const zoomRay = new THREE.Raycaster();
+const editorWheel = (e: WheelEvent) => {
+  if (play.active || orbit || !e.deltaY) return;
+  const r = canvas.getBoundingClientRect();
+  zoomRay.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
+  zoomStep(zoomRay, e.deltaY < 0 ? 1 : -1, Math.min(3, Math.max(1, Math.abs(e.deltaY) / 100)));
+};
+/** Move the editor camera along a ray, a share of the way to what it hits (never through it). */
+function zoomStep(ray: THREE.Raycaster, dir: 1 | -1, k = 1) {
+  const hit = pickGrid(world, ray.ray, 600);
+  const dist = hit ? hit.point.distanceTo(ray.ray.origin) : 40;
+  let step = THREE.MathUtils.clamp(dist * 0.18 * k, 0.4, 60);
+  if (dir > 0 && hit) step = Math.min(step, Math.max(0, dist - 2));
+  camera.position.addScaledVector(ray.ray.direction, step * dir);
+  camera.updateMatrixWorld();
+}
 const charEditor = new CharacterEditor(
   () => player.spec,
   (spec) => {
@@ -607,7 +678,9 @@ ui.fileInput.addEventListener('change', async () => {
   if (!f) return;
   try {
     const w = f.name.toLowerCase().endsWith('.json') ? fromJSON(await f.text()) : await loadBinary(new Uint8Array(await f.arrayBuffer()));
+    startNewSlot(cleanName(f.name.replace(/\.[^.]+$/, ''), LEVEL_NAME_MAX) || 'Opened level');
     session.loadFrom(w);
+    savedRevision = -1;
     ui.status(`Opened ${f.name}: ${w.bricks.size} bricks.`);
   } catch (err) {
     // (escaped: a parser's message can quote the file's own bytes, which must never become markup)
@@ -625,6 +698,7 @@ function download(blob: Blob, name: string) {
 
 // ---- camera & pointer ----------------------------------------------------------
 const fly = new FlyCam(camera, canvas);
+fly.zoom = editorWheel;
 fly.sensitivity = menuEntry.mouseSensitivity();
 const camParam = params.get('cam')?.split(',').map(Number);
 if (camParam && camParam.length >= 5) {
@@ -667,6 +741,9 @@ function reloadFraction(toolId: string | null | undefined): number {
 }
 function fireWeapon(toolId: string | null) {
   if (!toolId) return;
+  // a level script's tool: its script decides what happens (swing sounds still play)
+  const scripted = play.slot.startsWith('s:');
+  if (scripted && !toolId.includes('saber') && toolId !== 'tool-sword' && toolId !== 'tool-cutlass') return;
   if (toolId.includes('saber')) return sound('weapon/saber_swing', { at: player.root.position });
   if (toolId === 'tool-sword' || toolId === 'tool-cutlass') return sound('weapon/sword_swing', { at: player.root.position });
   const kind = toolId === 'tool-megaphone-blaster' ? 'bolt' : toolId === 'tool-rocket-launcher' ? 'rocket' : null;
@@ -744,6 +821,9 @@ const play = new PlayMode({
     if (net) {
       // online the level is shared: no snapshot to go back to, and only the host simulates bricks
       if (net.isHost) void physics.setActive(on);
+      // level scripts: the host runs the server scripts, everyone their own LocalScripts
+      if (on) scripts.start();
+      else scripts.stop();
       if (!on) {
         projectiles.clearAll();
         combatFx.marks.clearAll();
@@ -751,11 +831,14 @@ const play = new PlayMode({
         net.simStopped();
       }
     } else if (on) {
+      studio.saveAll();
       session.beginPlay();
       void physics.setActive(true); // after the snapshot: physics lifts loose bricks out of the grid
+      scripts.start();
     } else {
       // back to the editor: moving bodies put back, no shots, debris or burn marks; blasted bricks always come back
       void physics.setActive(false);
+      scripts.stop(); // (after physics: every brick is back in the grid, then the scripts' changes are undone)
       projectiles.restoreAll();
       projectiles.clearAll();
       combatFx.marks.clearAll();
@@ -770,6 +853,7 @@ const play = new PlayMode({
           ui.status(keep ? 'Kept the changes made while playing.' : 'Discarded the changes made while playing.');
         });
     }
+    if (!on) editorToolsBack();
     ui.status(on ? 'Play mode.' : 'Edit mode.');
   },
 });
@@ -916,15 +1000,19 @@ let editSet: 'build' | 'weapons' = 'build';
 /** The editor pointer works in edit mode on the build set, or in play mode with a building tool in hand. */
 const editorPointer = () => (orbit ? false : play.active ? play.buildTool !== null : editSet === 'build');
 function swapSet() {
+  // (the editor has only building tools: weapons are for play mode)
+  if (!play.active) return;
   editSet = editSet === 'build' ? 'weapons' : 'build';
   play.setSet(editSet);
-  if (!play.active) {
-    tools.cancelDrag();
-    tools.hidePreviews();
-    ui.setToolbarSet(editSet, player.heldTool ?? null);
-    if (editSet === 'build') tools.refresh();
-    ui.status(editSet === 'build' ? 'Building tools.' : 'Weapons.');
-  }
+}
+/** Back in the editor: the building tools again, nothing in hand. */
+function editorToolsBack() {
+  if (editSet === 'build') return;
+  editSet = 'build';
+  play.setSet('build');
+  player.setHeldTool(null);
+  ui.setToolbarSet('build', null);
+  tools.refresh();
 }
 function equipWeaponInEdit(id: string | null) {
   const cur = player.heldTool ?? null;
@@ -934,6 +1022,349 @@ function equipWeaponInEdit(id: string | null) {
 
 const raycaster = new THREE.Raycaster();
 const mouse = new THREE.Vector2(0, 0);
+
+// ---- level scripts (script/host.ts): run while playing a level that has scripts ----------------
+const scriptRay = new THREE.Raycaster();
+function scriptPick(ray: THREE.Ray): { id: number; point: THREE.Vector3; t: number } | null {
+  const g = pickGrid(world, ray, 400);
+  const b = tools.bodyPick?.pick(ray, g ? g.t : 400);
+  if (b?.hit.brick) return { id: b.hit.brick.id, point: ray.at(b.hit.t, new THREE.Vector3()), t: b.hit.t };
+  if (g?.brick) return { id: g.brick.id, point: g.point.clone(), t: g.t };
+  return null;
+}
+let scriptGravity: number | null = null;
+const scripts = new ScriptHost({
+  // online: the room's script channel (netplay/netGame.ts)
+  net: () =>
+    net
+      ? {
+          isHost: net.isHost,
+          myId: net.myId,
+          players: () => net!.scriptPlayers(),
+          send: (to, p) => net!.scriptSend(to, p),
+          hurt: (id, n) => net!.scriptHurt(id, n),
+          setHealth: (id, v) => net!.scriptSetHealth(id, v),
+          kick: (id) => net!.scriptKick(id),
+          listen: (fn) => {
+            net!.onScript = fn;
+          },
+        }
+      : null,
+  world,
+  session,
+  physics,
+  play,
+  player,
+  npcs,
+  projectiles,
+  camera,
+  canvas,
+  pickAt: (cx, cy) => {
+    const r = canvas.getBoundingClientRect();
+    scriptRay.setFromCamera(new THREE.Vector2(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1), camera);
+    const h = scriptPick(scriptRay.ray);
+    return h ? { id: h.id, point: h.point } : null;
+  },
+  aim: () => {
+    scriptRay.setFromCamera(aimNDC, camera);
+    const h = scriptPick(scriptRay.ray);
+    return { point: h ? h.point : scriptRay.ray.at(300, new THREE.Vector3()), id: h?.id ?? 0, origin: scriptRay.ray.origin.clone() };
+  },
+  playerName: () => gameRules.playerName(),
+  setGravity: (g) => {
+    if (Number.isNaN(g)) {
+      if (scriptGravity !== null) applyRules();
+      scriptGravity = null;
+      return;
+    }
+    scriptGravity = g;
+    play.gravityScale = g / 196.2;
+  },
+  setClock: (h) => gameRules.scriptHour(h),
+  kicked: (msg) => {
+    if (play.active) togglePlay();
+    void message('Removed', msg);
+  },
+});
+// the editor's script windows (script/studio.ts): Explorer, Properties, script editor, Output
+let lastPicked: Brick | null = null;
+const studio = new ScriptStudio({
+  world,
+  host: scripts,
+  touched: () => session.touch(),
+  status: (m) => ui.status(m),
+  playing: () => play.active,
+  picked: () => lastPicked,
+  selectedBricks: () => tools.selectedBricks(),
+});
+tools.onSelection = (ids) => studio.bricksSelected(ids);
+{
+  const prev = tools.onConfigure;
+  tools.onConfigure = (b) => {
+    prev?.(b);
+    lastPicked = b;
+    studio.brickPicked(b);
+  };
+}
+function scriptMenu(a: string) {
+  if (a === 'explorer') studio.openExplorer();
+  else if (a === 'output') studio.openOutput();
+  else if (a === 'new' || a === 'new-local') {
+    const n = studio.insert(a === 'new' ? 'Script' : 'LocalScript', a === 'new' ? 'ServerScriptService' : 'StarterPlayerScripts');
+    studio.openEditor(n.id);
+  } else if (a.startsWith('example:')) {
+    const ex = EXAMPLES.find((e) => e.id === a.slice(8));
+    if (!ex) return;
+    void confirmBox(ex.name, `${ex.about} Open it as the level (the level now is replaced; save it first if you want to keep it), or add it beside what is there?`, 'Open', 'Add').then((open) => {
+      if (play.active) togglePlay();
+      buildExample(ex, session, !open);
+      studio.refresh();
+      ui.status(`${ex.name}: press Play to try it. Script > Explorer shows its scripts.`);
+    });
+  } else if (a === 'agent') openAgentDialog();
+  else if (a === 'docs') openScriptDocs();
+}
+// the agent connection (script/agentLink.ts, tools/mcp): off until the player allows it
+const agent = new AgentLink({
+  world,
+  session,
+  host: scripts,
+  studio,
+  playing: () => play.active,
+  setPlaying: (on) => {
+    if (on !== play.active) togglePlay();
+  },
+  teleport: (x, y, z) => play.teleport(x, y, z),
+  playerPos: () => play.pos.clone(),
+  health: () => play.health,
+  screenshot: async (w, h, cam) => {
+    const saved = cam ? { p: camera.position.clone(), q: camera.quaternion.clone() } : null;
+    if (cam && Array.isArray(cam.pos) && Array.isArray(cam.look)) {
+      camera.position.set(cam.pos[0], cam.pos[1], cam.pos[2]);
+      camera.lookAt(cam.look[0], cam.look[1], cam.look[2]);
+      camera.updateMatrixWorld();
+    }
+    renderer.render(scene, camera);
+    const shot = document.createElement('canvas');
+    shot.width = w;
+    shot.height = h;
+    shot.getContext('2d')!.drawImage(canvas, 0, 0, w, h);
+    if (saved) {
+      camera.position.copy(saved.p);
+      camera.quaternion.copy(saved.q);
+    }
+    return shot.toDataURL('image/png').replace(/^data:image\/png;base64,/, '');
+  },
+  templates: () => EXAMPLES.map((e) => ({ id: e.id, name: e.name, about: e.about })),
+  loadTemplate: async (id, insert) => {
+    const ex = EXAMPLES.find((e) => e.id === id || e.name.toLowerCase() === id.toLowerCase());
+    if (!ex) throw new Error('No example ' + id + ': ' + EXAMPLES.map((e) => e.id).join(', '));
+    if (play.active) togglePlay();
+    buildExample(ex, session, insert);
+    studio.refresh();
+    return `${ex.name} ${insert ? 'added to' : 'opened as'} the level: ${world.bricks.size} bricks, ${world.tree.length} objects.`;
+  },
+  save: async () => {
+    await autosave();
+    return { bytes: (await saveBinary(world)).length };
+  },
+  levelName: () => menuEntry.levelName(),
+  equip: (name) => {
+    if (name === null) {
+      if (play.slot.startsWith('s:')) play.selectSlot('none');
+      return true;
+    }
+    const id = scripts.toolByName(name);
+    if (!id) return false;
+    if (play.slot !== `s:${id}`) play.selectSlot(`s:${id}`);
+    return true;
+  },
+  activate: (down) => scripts.activateHeld(down),
+});
+function openAgentDialog() {
+  document.querySelector('.agent-dialog')?.remove();
+  const d = document.createElement('div');
+  d.className = 'dialog agent-dialog';
+  d.dataset.drag = '1';
+  const title = document.createElement('div');
+  title.className = 'dialog-title';
+  const tt = document.createElement('span');
+  tt.textContent = 'Agent Connection';
+  const x = document.createElement('button');
+  x.className = 'small';
+  x.textContent = 'x';
+  x.addEventListener('click', () => d.remove());
+  title.append(tt, x);
+  const body = document.createElement('div');
+  body.className = 'dialog-body';
+  const s = agent.settings;
+  const p = (html: string) => {
+    const e = document.createElement('p');
+    e.innerHTML = html;
+    return e;
+  };
+  const on = document.createElement('input');
+  on.type = 'checkbox';
+  on.checked = s.enabled;
+  const onL = document.createElement('label');
+  onL.append(on, document.createTextNode(' Allow an AI agent on this computer to build and script this game'));
+  const port = document.createElement('input');
+  port.type = 'number';
+  port.value = String(s.port);
+  port.style.width = '80px';
+  const token = document.createElement('input');
+  token.readOnly = true;
+  token.value = s.token;
+  token.style.width = '270px';
+  token.type = 'password';
+  const show = document.createElement('button');
+  show.className = 'small';
+  show.textContent = 'Show';
+  show.addEventListener('click', () => {
+    token.type = token.type === 'password' ? 'text' : 'password';
+    show.textContent = token.type === 'password' ? 'Show' : 'Hide';
+  });
+  const copy = document.createElement('button');
+  copy.className = 'small';
+  copy.textContent = 'Copy';
+  copy.addEventListener('click', () => void navigator.clipboard?.writeText(agent.settings.token).then(() => ui.status('Token copied.')));
+  const regen = document.createElement('button');
+  regen.className = 'small';
+  regen.textContent = 'New token';
+  regen.addEventListener('click', () => {
+    agent.regenerate();
+    token.value = agent.settings.token;
+    cmd.textContent = cmdText();
+  });
+  const status = document.createElement('p');
+  const st = () => (status.textContent = 'Status: ' + agent.status);
+  agent.onStatus = st;
+  st();
+  const cmdText = () => `claude mcp add octabrix -e OCTABRIX_AGENT_TOKEN=${agent.settings.token}${agent.settings.port !== 8791 ? ` -e OCTABRIX_AGENT_PORT=${agent.settings.port}` : ''} -- node <octabrix folder>/tools/mcp/server.mjs`;
+  const cmd = document.createElement('pre');
+  cmd.className = 'agent-cmd';
+  cmd.textContent = cmdText();
+  on.addEventListener('change', () => agent.setEnabled(on.checked));
+  port.addEventListener('change', () => {
+    agent.setPort(Number(port.value));
+    port.value = String(agent.settings.port);
+    cmd.textContent = cmdText();
+  });
+  const row = (label: string, ...els: HTMLElement[]) => {
+    const r = document.createElement('div');
+    r.className = 'agent-row';
+    const l = document.createElement('span');
+    l.textContent = label;
+    r.append(l, ...els);
+    return r;
+  };
+  body.append(
+    onL,
+    row('Port', port),
+    row('Token', token, show, copy, regen),
+    status,
+    p('An agent (Claude Code, Codex or any MCP client) uses the Octabrix MCP server, <code>tools/mcp/server.mjs</code> from the Octabrix source, with this token. For Claude Code:'),
+    cmd,
+    p('For Codex, in <code>~/.codex/config.toml</code>: <code>[mcp_servers.octabrix]</code> with <code>command = "node"</code>, <code>args = ["&lt;octabrix folder&gt;/tools/mcp/server.mjs"]</code> and <code>env = { OCTABRIX_AGENT_TOKEN = "&lt;token&gt;" }</code>.'),
+    p('The agent can then read and change this level, its scripts and bricks, play it and read the Output. Only programs on this computer that know the token can connect, and this setting is off again after the game reloads.'),
+    p('<b>Careful with levels from other people:</b> an agent reads the level\'s scripts and names, and someone could hide instructions for agents in them. Connect an agent to your own levels.'),
+  );
+  d.append(title, body);
+  for (const t of ['keydown', 'keyup'] as const) d.addEventListener(t, (e) => e.stopPropagation());
+  document.body.append(d);
+}
+function openScriptDocs() {
+  document.querySelector('.docs-dialog')?.remove();
+  const d = document.createElement('div');
+  d.className = 'dialog studio-win docs-dialog';
+  d.dataset.drag = '1';
+  const title = document.createElement('div');
+  title.className = 'dialog-title';
+  const tt = document.createElement('span');
+  tt.textContent = 'Scripting Reference';
+  const x = document.createElement('button');
+  x.className = 'small';
+  x.textContent = 'x';
+  x.addEventListener('click', () => d.remove());
+  title.append(tt, x);
+  const body = document.createElement('div');
+  body.className = 'dialog-body docs-body';
+  body.append(renderMarkdown(scriptReference));
+  d.append(title, body);
+  for (const t of ['keydown', 'keyup'] as const) d.addEventListener(t, (e) => e.stopPropagation());
+  d.addEventListener('wheel', (e) => e.stopPropagation(), { passive: true });
+  document.body.append(d);
+}
+/** A small markdown view (headings, paragraphs, lists, tables, code) as DOM, no HTML from the text. */
+function renderMarkdown(md: string): HTMLElement {
+  const root = document.createElement('div');
+  const lines = md.split('\n');
+  const inline = (text: string, into: HTMLElement) => {
+    for (const part of text.split(/(`[^`]+`|\*\*[^*]+\*\*)/)) {
+      if (!part) continue;
+      if (part.startsWith('`') && part.endsWith('`')) {
+        const c = document.createElement('code');
+        c.textContent = part.slice(1, -1);
+        into.append(c);
+      } else if (part.startsWith('**') && part.endsWith('**')) {
+        const b = document.createElement('b');
+        b.textContent = part.slice(2, -2);
+        into.append(b);
+      } else into.append(document.createTextNode(part));
+    }
+  };
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i];
+    if (l.startsWith('```')) {
+      const pre = document.createElement('pre');
+      const buf: string[] = [];
+      for (i++; i < lines.length && !lines[i].startsWith('```'); i++) buf.push(lines[i]);
+      pre.textContent = buf.join('\n');
+      root.append(pre);
+    } else if (/^#{1,3} /.test(l)) {
+      const h = document.createElement(l.startsWith('### ') ? 'h4' : l.startsWith('## ') ? 'h3' : 'h2');
+      inline(l.replace(/^#+ /, ''), h);
+      root.append(h);
+    } else if (l.startsWith('|')) {
+      const t = document.createElement('table');
+      for (; i < lines.length && lines[i].startsWith('|'); i++) {
+        if (/^\|[-| ]+\|$/.test(lines[i])) continue;
+        const tr = t.insertRow();
+        for (const cell of lines[i].slice(1, -1).split('|')) inline(cell.trim(), tr.insertCell());
+      }
+      i--;
+      root.append(t);
+    } else if (/^- /.test(l)) {
+      const ul = document.createElement('ul');
+      for (; i < lines.length && /^- /.test(lines[i]); i++) {
+        const li = document.createElement('li');
+        let text = lines[i].slice(2);
+        while (i + 1 < lines.length && /^  \S/.test(lines[i + 1])) text += ' ' + lines[++i].trim();
+        inline(text, li);
+        ul.append(li);
+      }
+      i--;
+      root.append(ul);
+    } else if (l.trim()) {
+      const p = document.createElement('p');
+      let text = l;
+      while (i + 1 < lines.length && lines[i + 1].trim() && !/^(#|\||- |```)/.test(lines[i + 1])) text += ' ' + lines[++i];
+      inline(text, p);
+      root.append(p);
+    }
+  }
+  return root;
+}
+window.addEventListener('keydown', (e) => {
+  if (!(e.ctrlKey || e.metaKey) || !e.shiftKey) return;
+  if (e.code === 'KeyX') {
+    e.preventDefault();
+    studio.openExplorer();
+  } else if (e.code === 'KeyO') {
+    e.preventDefault();
+    studio.openOutput();
+  }
+});
 let mouseSeen = false; // no ghost until the mouse has been over the view
 function updateRay() {
   if (!mouseSeen) return;
@@ -968,12 +1399,65 @@ canvas.addEventListener('mousedown', (e) => {
   if (play.centreAim) centrePointer();
   else setMouse(e.clientX, e.clientY);
   updateRay();
-  tools.pointerDown(e.shiftKey);
+  tools.pointerDown(e.shiftKey, e.ctrlKey || e.metaKey);
+  // editor: a drag that starts on empty space draws a selection box
+  // (a locked brick under the cursor, such as the baseplate, counts as empty space, except for Lock)
+  const under = tools.hoverBrick();
+  if (!play.active && !tools.dragging && BOX_SELECT_TOOLS.has(tools.current) && (!under || (under.locked && tools.current !== 'lock'))) boxStart(e);
 });
 window.addEventListener('mouseup', (e) => {
   const m = `Mouse${e.button}`;
+  if (boxSel) boxEnd(e);
   if ((usesCode('edit.use', m) || usesCode('play.attack', m)) && tools.dragging) tools.pointerUp();
 });
+
+// ---- box selection (editor): drag over empty space; every brick whose middle is inside is selected
+let boxSel: { x: number; y: number; add: boolean; el: HTMLDivElement } | null = null;
+function boxStart(e: MouseEvent) {
+  const el = document.createElement('div');
+  el.className = 'box-select';
+  document.body.append(el);
+  boxSel = { x: e.clientX, y: e.clientY, add: e.ctrlKey || e.metaKey || e.shiftKey, el };
+  boxDraw(e.clientX, e.clientY);
+}
+function boxDraw(x: number, y: number) {
+  if (!boxSel) return;
+  const s = boxSel.el.style;
+  s.left = `${Math.min(x, boxSel.x)}px`;
+  s.top = `${Math.min(y, boxSel.y)}px`;
+  s.width = `${Math.abs(x - boxSel.x)}px`;
+  s.height = `${Math.abs(y - boxSel.y)}px`;
+}
+window.addEventListener('mousemove', (e) => boxDraw(e.clientX, e.clientY));
+function boxEnd(e: MouseEvent) {
+  const b = boxSel!;
+  boxSel = null;
+  b.el.remove();
+  const x0 = Math.min(b.x, e.clientX), x1 = Math.max(b.x, e.clientX);
+  const y0 = Math.min(b.y, e.clientY), y1 = Math.max(b.y, e.clientY);
+  if (x1 - x0 < 5 || y1 - y0 < 5) return; // a click, not a box
+  tools.selectIds(bricksInScreenBox(x0, y0, x1, y1), b.add);
+}
+/** Unlocked bricks (in the grid) whose middles are inside a screen rectangle, in front of the camera. */
+function bricksInScreenBox(x0: number, y0: number, x1: number, y1: number): number[] {
+  const r = canvas.getBoundingClientRect();
+  const v = new THREE.Vector3();
+  const out: number[] = [];
+  camera.updateMatrixWorld();
+  for (const b of world.bricks.values()) {
+    // (locked bricks such as the baseplate are background: a box never picks them up)
+    if (b.locked) continue;
+    const [fx, fy, fz] = footprint(b);
+    v.set(b.x + fx / 2, (b.y + fy / 2) * PLATE_HEIGHT, b.z + fz / 2);
+    v.applyMatrix4(camera.matrixWorldInverse);
+    if (v.z >= 0) continue; // behind the camera
+    v.applyMatrix4(camera.projectionMatrix);
+    const sx = r.left + ((v.x + 1) / 2) * r.width;
+    const sy = r.top + ((1 - v.y) / 2) * r.height;
+    if (sx >= x0 && sx <= x1 && sy >= y0 && sy <= y1) out.push(b.id);
+  }
+  return out;
+}
 
 // every key goes through the bindings (input/actions.ts; Options > Controls)
 const EDIT_TOOL_KEYS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => `edit.tool${n}`);
@@ -1006,6 +1490,12 @@ window.addEventListener('keydown', (e) => {
   }
   if (matchesKey(play.active ? 'play.menu' : 'edit.menu', e)) {
     e.preventDefault();
+    // the editor: a first Esc drops a selection of bricks (the next one opens the menu)
+    if (!play.active && tools.selection.size && !tools.dragging) {
+      tools.clearSelection();
+      tools.refresh();
+      return;
+    }
     input.openGameMenu();
     return;
   }
@@ -1049,7 +1539,13 @@ window.addEventListener('keydown', (e) => {
   } else if (a === 'edit.flip') {
     tools.flip();
   } else if (a === 'edit.cancel') {
+    // Esc: a drag first, then the selection
+    if (!tools.dragging && tools.selection.size) tools.clearSelection();
     tools.cancelDrag();
+    tools.refresh();
+  } else if ((e.code === 'Delete' || e.code === 'Backspace') && tools.selection.size && !ctrl) {
+    e.preventDefault();
+    tools.deleteSelection();
     tools.refresh();
   } else if (a && EDIT_TOOL_KEYS.includes(a)) {
     const n = EDIT_TOOL_KEYS.indexOf(a) + 1;
@@ -1062,7 +1558,7 @@ window.addEventListener('keydown', (e) => {
     if (t) setTool(t.id);
   } else if (ctrl && e.code === 'KeyS') {
     e.preventDefault();
-    void onMenu('save');
+    void onMenu('save-slot');
   } else if (ctrl && e.code === 'KeyO') {
     e.preventDefault();
     void onMenu('open');
@@ -1164,17 +1660,74 @@ window.addEventListener('resize', resize);
 
 // ---- autosave --------------------------------------------------------------
 let savedRevision = -1;
+/**
+ * The level as built, as a file: the grid, plus the bricks that are out of it for now (moving
+ * bodies, blasted bricks) put back where they came from. An online room never stops playing, so
+ * its world is saved this way (host and guests alike: each keeps a copy in My Levels).
+ */
+async function levelBytes(): Promise<Uint8Array> {
+  const out = [...physics.liftedBricks(), ...projectiles.blastedBricks(), ...(net && !net.isHost ? [...net.bodies.lifted.values()] : [])];
+  if (!out.length) return saveBinary(world);
+  const copy = await loadBinary(await saveBinary(world));
+  for (const b of out) if (copy.fits(brickBox(b))) copy.add(b);
+  return saveBinary(copy);
+}
 async function autosave() {
-  if (scripted || session.revision === savedRevision || projectiles.busy || physics.busy) return;
+  // (not while level scripts run: their changes are undone when play stops, never saved; offline
+  // play waits for the bricks to be back in the grid; online the snapshot puts them back)
+  if (scripted || session.revision === savedRevision || scripts.active) return;
+  if (!net && (projectiles.busy || physics.busy)) return;
   const rev = session.revision;
   try {
-    menuEntry.autosaveLevel(toBase64(await saveBinary(world)), world.bricks.size, canvas, () => renderer.render(scene, camera));
+    menuEntry.autosaveLevel(toBase64(await levelBytes()), world.bricks.size, canvas, () => renderer.render(scene, camera));
     savedRevision = rev;
   } catch {
     ui.status('Autosave failed (browser storage is full?). Use File > Save.');
   }
 }
 setInterval(autosave, 15000);
+/** File > Save to My Levels (Ctrl+S): write the level into its slot now, whatever is going on. */
+async function saveToMyLevels() {
+  if (scripts.active) return void ui.status('Stop playing first: changes level scripts make are not kept.');
+  try {
+    menuEntry.autosaveLevel(toBase64(await levelBytes()), world.bricks.size, canvas, () => renderer.render(scene, camera));
+    savedRevision = session.revision;
+    ui.status(`Saved to My Levels: ${menuEntry.levelName()}.`);
+  } catch {
+    ui.status('Could not save (browser storage is full?). Use File > Download Level File.');
+  }
+}
+/** A thumbnail of the view now (for publishing). */
+function levelThumb(): string | null {
+  try {
+    renderer.render(scene, camera);
+    return thumbnailOf(canvas);
+  } catch {
+    return null;
+  }
+}
+/** File > New: Build a Level's window over the editor (every template and option). */
+function openBuildOverlay() {
+  if (document.getElementById('build-overlay')) return;
+  const host = document.createElement('div');
+  host.className = 'm-shade';
+  host.id = 'build-overlay';
+  document.body.append(host);
+  const close = () => host.remove();
+  buildLevelScreen({
+    host,
+    back: close,
+    open: () => {},
+    finish: (r) => {
+      close();
+      if (play.active) togglePlay();
+      session.loadFrom(r.world);
+      savedRevision = -1;
+      if (r.note) ui.status(r.note);
+    },
+    playerName: async () => gameRules.playerName(),
+  });
+}
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') void autosave();
 });
@@ -1196,6 +1749,14 @@ const timer = new THREE.Timer();
 const viewDir = new THREE.Vector3();
 let fpsAcc = 0;
 let fpsFrames = 0;
+/** A fresh profile's first session: step graphics down once if the game runs slowly here. */
+const frameCheck = new FrameCheck((to) => {
+  if (scripted) return;
+  setGraphics(tierGraphics(to));
+  menuEntry.applyStoredGraphics(menuEntry.storedGraphics(false), view, shared, params);
+  applyView();
+  ui.status('Graphics turned down to suit this computer. Options > Graphics can change them.');
+});
 const hooks = {
   frames: 0,
   idle: false,
@@ -1205,10 +1766,10 @@ const hooks = {
   build,
   setTool,
   /** Simulate the left button at canvas pixel (x, y) for headless tests. */
-  click(x: number, y: number, shift = false) {
+  click(x: number, y: number, shift = false, ctrl = false) {
     setMouse(x, y);
     updateRay();
-    tools.pointerDown(shift);
+    tools.pointerDown(shift, ctrl);
     if (tools.dragging) tools.pointerUp();
   },
   drag(x0: number, y0: number, x1: number, y1: number) {
@@ -1354,6 +1915,12 @@ const hooks = {
     fly.setPose(new THREE.Vector3(x, y, z), THREE.MathUtils.degToRad(yawDeg), THREE.MathUtils.degToRad(pitchDeg));
     camera.updateMatrixWorld();
   },
+  /** The camera's world position and facing (tests): [x, y, z, yaw, pitch] in radians. */
+  camPose() {
+    const p = camera.getWorldPosition(new THREE.Vector3());
+    const d = camera.getWorldDirection(new THREE.Vector3());
+    return [p.x, p.y, p.z, Math.atan2(-d.x, -d.z), Math.asin(THREE.MathUtils.clamp(d.y, -1, 1))];
+  },
   /** Hinge / motor stubs drawn in the chunk meshes (edit mode): face centre, outward normal, kind. */
   jointStubs() {
     const out: { pos: number[]; n: number[]; kind: string }[] = [];
@@ -1361,6 +1928,25 @@ const hooks = {
       for (let i = 0; i < l.length; i += JOINT_STRIDE) out.push({ pos: [l[i], l[i + 1], l[i + 2]], n: [l[i + 3], l[i + 4], l[i + 5]], kind: l[i + 6] === 1 ? 'motor' : 'hinge' });
     return out;
   },
+  /** Level scripts (script/host.ts): the host, its Output and the level's instance tree. */
+  scripts,
+  /** The agent connection (tests: allow it in this session). */
+  agent: { setEnabled: (on: boolean) => agent.setEnabled(on), status: () => agent.status },
+  /** Screen point (client px) of a brick's middle (tests). */
+  brickScreen(id: number) {
+    const b = world.bricks.get(id);
+    if (!b) return null;
+    const [fx, fy, fz] = footprint(b);
+    const v = new THREE.Vector3(b.x + fx / 2, (b.y + fy / 2) * PLATE_HEIGHT, b.z + fz / 2).project(camera);
+    const r = canvas.getBoundingClientRect();
+    return [r.left + ((v.x + 1) / 2) * r.width, r.top + ((1 - v.y) / 2) * r.height];
+  },
+  /** The editor's selection (tests). */
+  selection: () => [...tools.selection],
+  /** How many level-script NPCs there are now (tests). */
+  scriptNpcCount: () => [...npcs.npcs.keys()].filter((id) => id <= -1_000_000).length,
+  /** The example levels (script/examples.ts): ids, and open one. */
+  examples: { list: () => EXAMPLES.map((e) => e.id), open: (id: string) => buildExample(EXAMPLES.find((e) => e.id === id)!, session, false) },
   /** The level file functions (tests: format v1 -> v2 conversion, exact round trips). */
   levelFormat: { saveBinary, loadBinary, toJSON, fromJSON },
   /** Every exposed stud in the chunk meshes: x, y, z (base centre) and the face it stands on (tests). */
@@ -1418,14 +2004,18 @@ const lastFocusNear = new THREE.Vector3(1e9, 0, 0);
 const lastFocusFar = new THREE.Vector3(1e9, 0, 0);
 // ---- status bar: a short tip for what is in hand, else what you are doing ---------------------
 /** The tips name the current bindings (Options > Controls). "Click" while attack is the left button. */
-const clickWord = () => (keysOf('play.attack')[0] === 'Mouse0' ? 'Click' : `Press ${key1('play.attack')}`);
+/** On touch screens tips name the on-screen buttons, not keys. */
+const onTouch = () => document.body.classList.contains('input-touch');
+const TOUCH_BUTTON: Record<string, string> = { 'play.stance': 'Style', 'play.jump': 'Jump', 'play.alt': 'Alt', 'play.duck': 'Spin', 'play.attack': 'Attack' };
+const tipKey = (action: string) => (onTouch() && TOUCH_BUTTON[action] ? TOUCH_BUTTON[action] : key1(action));
+const clickWord = () => (onTouch() ? 'Tap Attack' : keysOf('play.attack')[0] === 'Mouse0' ? 'Click' : `Press ${key1('play.attack')}`);
 function weaponTip(id: string): string | undefined {
   const c = clickWord();
   const tips: Record<string, string> = {
     'tool-sword': `${c} to swing.`,
     'tool-cutlass': `${c} to swing.`,
-    'tool-beam-saber': `${c} to swing. ${key1('play.stance')} changes stance.`,
-    'tool-double-beam-saber': `${c} to swing. ${key1('play.stance')} toggles the second blade.`,
+    'tool-beam-saber': `${c} to swing. ${tipKey('play.stance')} changes stance.`,
+    'tool-double-beam-saber': `${c} to swing. ${tipKey('play.stance')} toggles the second blade.`,
     'tool-megaphone-blaster': `${c} to fire.`,
     'tool-rocket-launcher': `${c} to fire a rocket.`,
   };
@@ -1466,8 +2056,8 @@ function currentHint(): string {
     if (weapon) {
       let tip = weaponTip(weapon) ?? `${clickWord()} to use.`;
       // force jumps and staff kicks only when the level / host allows saber acrobatics
-      if (play.acrobatics && weapon === 'tool-beam-saber') tip += ` Hold ${key1('play.jump')} to force-jump.`;
-      if (play.acrobatics && weapon === 'tool-double-beam-saber') tip += ` ${key1('play.alt')} kicks. Hold ${key1('play.jump')} to force-jump.`;
+      if (play.acrobatics && weapon === 'tool-beam-saber') tip += ` Hold ${tipKey('play.jump')} to force-jump.`;
+      if (play.acrobatics && weapon === 'tool-double-beam-saber') tip += ` ${tipKey('play.alt')} kicks. Hold ${tipKey('play.jump')} to force-jump.`;
       return `${accessoryById(weapon)?.name ?? 'Weapon'}: ${tip}`;
     }
     const seated = physics.seatedMode();
@@ -1514,10 +2104,11 @@ function frame(t?: number) {
   if (play.active) {
     play.update(dt);
     if (!play.frozen) physics.update(dt);
+    if (!play.frozen) scripts.frame(dt);
     // slow passive regeneration, period style: the level setting healthRegen (default 1 health per second)
     // (online members get their health from the host)
-    if (!play.frozen && (!net || net.isHost) && play.health > 0 && play.health < 100) play.health = Math.min(100, play.health + activeSettings().healthRegen * dt);
-    healthBar.set(play.health);
+    if (!play.frozen && (!net || net.isHost) && play.health > 0 && play.health < play.maxHealth) play.health = Math.min(play.maxHealth, play.health + activeSettings().healthRegen * dt);
+    healthBar.set(play.health, play.maxHealth);
     damageFlash.setDead(play.dead > 0);
     if (!play.buildTool) tools.hidePreviews();
   } else if (orbit) applyOrbit();
@@ -1580,6 +2171,7 @@ function frame(t?: number) {
 
   hooks.frames++;
   hooks.idle = !chunks.busy;
+  frameCheck.tick(dt, document.visibilityState === 'visible' && !chunks.busy);
   fpsAcc += dt;
   fpsFrames++;
   if (fpsAcc >= 0.5) {

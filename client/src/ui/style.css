@@ -582,15 +582,19 @@ body.playing[data-held='move'] #panel .move-group {
   left: 0;
   right: 0;
   bottom: 0;
-  height: 100%;
+  height: var(--hp, 100%);
   background: #2ec43a;
 }
 
-#healthbar .label {
+#healthbar .label,
+#healthbar .num {
   color: #1e3cd6;
   font-size: 15px;
   font-weight: bold;
   text-shadow: 1px 1px 0 #fff;
+}
+#healthbar .num {
+  margin-top: -4px;
 }
 
 #hotbar .slot.dragging {
@@ -1064,3 +1068,74 @@ body.centre-aim #view {
     flex-wrap: wrap;
   }
 }
+/* ---- level scripts' screen (script/gui.ts) ---- */
+/* (all below the game's own windows, .dialog at 20: a level's screens can never cover its menus) */
+#script-gui, #script-gui-world { position: fixed; inset: 0; pointer-events: none; z-index: 15; overflow: hidden; }
+#script-gui-world { z-index: 14; }
+.sg { margin: 0; font: 14px Arial, sans-serif; color: #1b2a35; }
+.sg-TextButton, .sg-ImageButton { cursor: pointer; padding: 0; }
+.sg-TextBox { font: inherit; padding: 0 4px; }
+.sg-text { pointer-events: none; overflow: hidden; text-overflow: ellipsis; }
+.script-message { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 17; max-width: 70vw; padding: 18px 28px;
+  background: rgba(130, 130, 130, 0.55); color: #fff; font: bold 22px Arial, sans-serif; text-align: center; text-shadow: 0 1px 2px #000; pointer-events: none; white-space: pre-wrap; }
+.script-hint { position: fixed; left: 0; right: 0; top: 0; z-index: 17; padding: 4px 8px; background: rgba(0, 0, 0, 0.65); color: #fff;
+  font: bold 14px Arial, sans-serif; text-align: center; pointer-events: none; white-space: pre-wrap; }
+body:not(.title-screen) .script-hint { top: 26px; }
+.script-leaderboard { position: fixed; right: 8px; top: 34px; z-index: 16; background: rgba(20, 24, 32, 0.7); color: #fff; font: 12px Arial, sans-serif;
+  border-radius: 4px; padding: 4px 6px; pointer-events: none; max-height: 50vh; overflow: hidden; }
+.script-leaderboard table { border-collapse: collapse; }
+.script-leaderboard th { text-align: left; font-weight: bold; padding: 1px 8px 3px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.3); }
+.script-leaderboard td { padding: 1px 8px 1px 0; white-space: nowrap; }
+.script-leaderboard td + td, .script-leaderboard th + th { text-align: right; }
+.script-prompt { position: fixed; z-index: 16; transform: translate(-50%, -140%); display: flex; align-items: center; gap: 6px; background: rgba(20, 24, 32, 0.8);
+  color: #fff; font: bold 13px Arial, sans-serif; padding: 5px 9px 5px 5px; border-radius: 4px; cursor: pointer; white-space: nowrap; }
+.script-prompt .key { display: inline-block; min-width: 20px; height: 20px; line-height: 20px; text-align: center; background: #fff; color: #222; border-radius: 3px; }
+
+/* ---- script windows (script/studio.ts) ---- */
+.studio-win { position: fixed; z-index: 60; display: flex; flex-direction: column; }
+.studio-win .dialog-body { display: flex; flex-direction: column; min-height: 0; flex: 1; padding: 4px; gap: 4px; }
+.studio-explorer { right: 12px; top: 60px; width: 300px; height: min(640px, calc(100vh - 110px)); }
+.studio-editor { left: 180px; top: 70px; width: min(760px, calc(100vw - 220px)); height: min(560px, calc(100vh - 120px)); }
+.studio-output { left: 180px; bottom: 40px; width: min(760px, calc(100vw - 220px)); height: 220px; }
+.studio-bar { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+.studio-bar button img, .studio-row img { vertical-align: -3px; margin-right: 3px; }
+.studio-bar select { max-width: 110px; }
+.studio-tree { flex: 1.4; min-height: 80px; overflow: auto; background: #fff; border: 2px inset #ddd; font: 12px Tahoma, Arial, sans-serif; user-select: none; }
+.studio-row { white-space: nowrap; padding: 1px 4px; cursor: default; line-height: 18px; }
+.studio-row.sel { background: #316ac5; color: #fff; }
+.studio-row .tw { display: inline-block; width: 12px; text-align: center; color: #666; cursor: pointer; }
+.studio-row.sel .tw { color: #fff; }
+.studio-row .cls { margin-left: 6px; color: #888; font-size: 11px; }
+.studio-row.sel .cls { color: #cde; }
+.studio-row.note, .studio-win .note { color: #777; font-style: italic; font-size: 11px; }
+.studio-sub { font: bold 11px Tahoma, Arial, sans-serif; color: #444; border-bottom: 1px solid #aaa; }
+.studio-props { flex: 1; min-height: 60px; overflow: auto; font: 12px Tahoma, Arial, sans-serif; }
+.studio-grid { display: grid; grid-template-columns: 42% 58%; gap: 2px 4px; align-items: center; }
+.studio-grid label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.studio-grid input:not([type=checkbox]):not([type=color]), .studio-grid select { width: 100%; box-sizing: border-box; font: 12px Tahoma, Arial, sans-serif; }
+.studio-grid .multi { display: flex; gap: 2px; }
+.studio-grid .multi input { min-width: 0; }
+.studio-grid .ro { color: #555; }
+.code-wrap { position: relative; flex: 1; min-height: 0; display: flex; background: #fff; border: 2px inset #ddd; overflow: hidden; }
+.code-gutter { width: 40px; flex: none; padding: 4px 4px 4px 0; text-align: right; color: #999; background: #f2f2f2; border-right: 1px solid #ddd;
+  font: 13px/17px Consolas, "Courier New", monospace; white-space: pre; overflow: hidden; user-select: none; }
+.code-hl, .code-ta { position: absolute; left: 41px; right: 0; top: 0; bottom: 0; margin: 0; padding: 4px 6px; border: 0;
+  font: 13px/17px Consolas, "Courier New", monospace; white-space: pre; overflow: auto; tab-size: 2; box-sizing: border-box; }
+.code-hl { color: #000; pointer-events: none; overflow: hidden; }
+.code-ta { background: transparent; color: transparent; caret-color: #000; resize: none; outline: none; }
+.code-ta::selection { background: rgba(49, 106, 197, 0.35); color: transparent; }
+.code-hl .k { color: #00008b; font-weight: bold; }
+.code-hl .s { color: #a31515; }
+.code-hl .c { color: #008000; font-style: italic; }
+.code-hl .n { color: #098658; }
+.code-hl .b { color: #7a3e9d; }
+.out-list { flex: 1; overflow: auto; background: #fff; border: 2px inset #ddd; font: 12px/16px Consolas, "Courier New", monospace; padding: 2px 4px; }
+.out-line { white-space: pre-wrap; word-break: break-word; }
+.out-warn { color: #c87800; }
+.out-error { color: #d00000; }
+.out-info { color: #0050a0; }
+.out-cmd { flex: 1; font: 12px Consolas, "Courier New", monospace; }
+body.mobile .studio-win { left: 0 !important; right: 0 !important; top: 0 !important; bottom: 0 !important; width: auto !important; height: auto !important; }
+
+/* box selection in the editor (main.ts) */
+.box-select { position: fixed; z-index: 19; border: 1px dashed #40ff80; background: rgba(64, 255, 128, 0.12); pointer-events: none; }

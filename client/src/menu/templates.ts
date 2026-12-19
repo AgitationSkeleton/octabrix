@@ -5,6 +5,8 @@
 export {
   BASEPLATE_COLORS,
   BASEPLATE_SIZES,
+  BASEPLATE_MIN,
+  BASEPLATE_MAX,
   TEMPLATES,
   baseplate,
   paletteName,

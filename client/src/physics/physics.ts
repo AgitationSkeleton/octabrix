@@ -38,7 +38,7 @@
 import { loadOptions } from '../menu/options';
 import type * as RAPIER from '@dimforge/rapier3d-deterministic-compat';
 import * as THREE from 'three';
-import { Brick, DEFAULT_MOTOR_SPEED, PLATE_HEIGHT, footprint, localToWorld, orientDir } from '../world/brick';
+import { Brick, DEFAULT_MOTOR_SPEED, PLATE_HEIGHT, footprint, localToWorld, orientDir, orientMat } from '../world/brick';
 import { World, brickBox, fineBox } from '../world/world';
 import { facingOfDir, isDestructible, prop } from '../world/specials';
 import { presetById } from '../world/presets';
@@ -176,6 +176,11 @@ interface Asm {
   tmp: World | null;
   /** 3D studs riding with the body (Options: 3D studs). */
   studs: BodyStuds | null;
+  /** The pose last reported to level scripts (scriptPoses). */
+  scriptP?: THREE.Vector3;
+  scriptQ?: THREE.Quaternion;
+  /** A held body a script moves (its pose is read back each step like a moving body's). */
+  scriptMoved?: boolean;
 }
 
 export interface PhysicsDeps {
@@ -191,6 +196,9 @@ export interface PhysicsDeps {
 
 const _v1 = new THREE.Vector3();
 const _q1 = new THREE.Quaternion();
+const _m4 = new THREE.Matrix4();
+const _farV = new THREE.Vector3(1e9, 1e9, 1e9);
+const _idQ = new THREE.Quaternion(2, 0, 0, 0);
 const v3 = (v: { x: number; y: number; z: number }, out = new THREE.Vector3()) => out.set(v.x, v.y, v.z);
 const q4 = (q: { x: number; y: number; z: number; w: number }, out = new THREE.Quaternion()) => out.set(q.x, q.y, q.z, q.w);
 /**
@@ -1322,7 +1330,7 @@ export class BrickPhysics {
     for (const a of this.asms.values()) {
       a.prevP.copy(a.curP);
       a.prevQ.copy(a.curQ);
-      if (a.frozen || a.body.isSleeping()) continue;
+      if ((a.frozen && !a.scriptMoved) || a.body.isSleeping()) continue;
       v3(a.body.translation(), a.curP);
       q4(a.body.rotation(), a.curQ);
       const vy = a.body.linvel().y;
@@ -1395,12 +1403,16 @@ export class BrickPhysics {
     // unless Options turns that round), or A / D and E / Q (nose up / down)
     const ox = analog ? THREE.MathUtils.clamp(mx, -1, 1) : (i.right ? 1 : 0) - (i.left ? 1 : 0);
     const oy = analog ? THREE.MathUtils.clamp(invert ? -my : my, -1, 1) : (i.alt ? 1 : 0) - (i.duck ? 1 : 0);
-    const base = this.pointerAim?.() ?? { x: 0, y: 0 };
-    const nx = THREE.MathUtils.clamp(base.x + ox * 0.6, -0.95, 0.95);
-    const ny = THREE.MathUtils.clamp(base.y + oy * 0.5 + this.extra.pitch * 0.5, -0.95, 0.95);
+    // The ship flies at the crosshair: the camera's ray through the middle of the view (the pilot
+    // turns the view: right mouse button in third person, the mouse in first person and shoulder
+    // view, the right stick on a pad); the stick / keys can nudge the aim off the middle.
+    const nx = THREE.MathUtils.clamp(ox * 0.6, -0.95, 0.95);
+    const ny = THREE.MathUtils.clamp(oy * 0.5 + this.extra.pitch * 0.5, -0.95, 0.95);
     const dir = this.aimOverride ?? this.screenAim?.(nx, ny) ?? null;
     const throttle = (i.forward ? 1 : 0) - (i.back ? 1 : 0);
-    return { throttle, steer: ox, pitch: oy, aim: dir ? { x: dir.x, y: dir.y, z: dir.z } : null };
+    // go: Attack (mouse 1) or W held
+    const go = !!i.attack || !!i.forward;
+    return { throttle, steer: ox, pitch: oy, aim: dir ? { x: dir.x, y: dir.y, z: dir.z } : null, go };
   }
   /**
    * Hold a body still where it is: kinematic, so it no longer moves but still blocks figures and
@@ -1783,8 +1795,18 @@ export class BrickPhysics {
       return;
       }
     }
-    // the seat just left takes you again only after you have stood somewhere else (not mid-jump)
-    if (!touchingBlocked && pm.grounded) this.seatBlocked = null;
+    // the seat just left takes you again only after you have stood somewhere else (not mid-jump),
+    // a few studs away: landing back on the vehicle's own deck beside it (a hovering ship you
+    // jumped out of) is not "somewhere else"
+    if (!touchingBlocked && pm.grounded && this.seatBlocked !== null) {
+      const a = this.brickAsm.get(this.seatBlocked);
+      const seat = a?.bricks.find((b) => b.id === this.seatBlocked);
+      if (!a || !seat) this.seatBlocked = null;
+      else {
+        const top = this.seatTopLocal(a, seat).applyQuaternion(a.curQ).add(a.curP);
+        if (Math.hypot(pm.pos.x - top.x, pm.pos.z - top.z) > 3) this.seatBlocked = null;
+      }
+    }
   }
 
   /** Seated: the figure rides the seat; jump gets up. True = the controller skips walking. */
@@ -1887,7 +1909,9 @@ export class BrickPhysics {
       j.rightHip.quaternion.copy(E(-1.5, 0, 0.05));
       // camera: swing round behind the vehicle unless the player is looking around
       const fly = this.d.fly;
-      if (!fly.isLooking && !pm.frozen) {
+      // (a ship you pilot follows the camera, not the other way round)
+      const piloting = a.vehicle?.mode === 'plane' && this.driverOf(a)?.who === LOCAL;
+      if (!piloting && !fly.isLooking && !pm.frozen) {
         const want = Math.atan2(-fr.f.x, -fr.f.z);
         let diff = want - fly.yaw;
         diff -= 2 * Math.PI * Math.round(diff / (2 * Math.PI));
@@ -2000,6 +2024,139 @@ export class BrickPhysics {
     return { pos: fr.top.clone().addScaledVector(fr.up, -SIT_DROP), quat };
   }
 
+
+  // ---------------------------------------------------------------- level scripts (script/host.ts)
+
+  /** A brick's own turn (rot / tilt) as a quaternion. */
+  private brickQuat(b: Brick, out = new THREE.Quaternion()): THREE.Quaternion {
+    const m = orientMat(b);
+    _m4.set(m[0], m[1], m[2], 0, m[3], m[4], m[5], 0, m[6], m[7], m[8], 0, 0, 0, 0, 1);
+    return out.setFromRotationMatrix(_m4);
+  }
+
+  /**
+   * Bricks of bodies that moved since the last call: [id, x, y, z, qx, qy, qz, qw, vx, vy, vz] per
+   * brick (centre, rotation including the brick's own turn, velocity) appended to `out`. `all`: every
+   * body brick (the scripts' first look).
+   */
+  scriptPoses(out: number[], all = false) {
+    const c = new THREE.Vector3();
+    const q = new THREE.Quaternion();
+    for (const a of this.asms.values()) {
+      const moved = all || !a.curP.equals(a.scriptP ?? _farV) || !a.curQ.equals(a.scriptQ ?? _idQ);
+      if (!moved) continue;
+      (a.scriptP ??= new THREE.Vector3()).copy(a.curP);
+      (a.scriptQ ??= new THREE.Quaternion()).copy(a.curQ);
+      const v = a.body.linvel();
+      for (const b of a.bricks) {
+        this.brickWorldCentre(a, b, c);
+        q.copy(a.curQ).multiply(this.brickQuat(b));
+        out.push(b.id, c.x, c.y, c.z, q.x, q.y, q.z, q.w, v.x, v.y, v.z);
+      }
+    }
+  }
+
+  /** The body holding a brick, lifting it out of the grid first (alone, as `kinematic` or dynamic). */
+  private scriptBody(id: number, kinematic: boolean): Asm | null {
+    if (!this.rw) return null;
+    const a = this.brickAsm.get(id);
+    if (a) return a;
+    const g = this.d.world.bricks.get(id);
+    if (!g || !isPhysical(g)) return null;
+    const relink = this.liftBrick(g);
+    const [made] = this.create([{ bricks: [g], rigid: new Map(), hinges: [] }], relink);
+    if (!made) return null;
+    if (kinematic) this.freeze(made);
+    return made;
+  }
+
+  /**
+   * A script put a brick at a place and turn (centre, rotation including the brick's own turn).
+   * Anchored grid bricks become a held (kinematic) body of their own, so they glide and turn freely;
+   * bricks in a body move their body (held bodies glide there, moving ones are put there).
+   */
+  scriptMove(id: number, p: THREE.Vector3, q: THREE.Quaternion): boolean {
+    const g = this.d.world.bricks.get(id);
+    const a = this.scriptBody(id, !g || !isLoose(g));
+    if (!a) return false;
+    const b = a.bricks.find((x) => x.id === id)!;
+    const qb = q.clone().multiply(this.brickQuat(b).invert());
+    const c = brickCentre(b);
+    const off = new THREE.Vector3(c[0] - a.ref.x, c[1] - a.ref.y, c[2] - a.ref.z).applyQuaternion(qb);
+    const pb = p.clone().sub(off);
+    if (a.frozen) {
+      a.scriptMoved = true;
+      a.body.setNextKinematicTranslation({ x: pb.x, y: pb.y, z: pb.z });
+      a.body.setNextKinematicRotation({ x: qb.x, y: qb.y, z: qb.z, w: qb.w });
+    } else {
+      a.body.setTranslation({ x: pb.x, y: pb.y, z: pb.z }, true);
+      a.body.setRotation({ x: qb.x, y: qb.y, z: qb.z, w: qb.w }, true);
+      a.prevP.copy(pb);
+      a.prevQ.copy(qb);
+      a.curP.copy(pb);
+      a.curQ.copy(qb);
+    }
+    return true;
+  }
+
+  /** A script anchored (held still where it is) or freed a brick in a body. */
+  scriptAnchor(id: number, on: boolean) {
+    const a = this.brickAsm.get(id);
+    if (!a || !this.R) return;
+    if (on) this.freeze(a);
+    else if (a.frozen) {
+      a.frozen = false;
+      a.body.setBodyType(this.R.RigidBodyType.Dynamic, true);
+    }
+  }
+
+  /** Velocity / spin of a brick's body (a loose brick in the grid comes out as a body first). */
+  scriptVelocity(id: number, v: THREE.Vector3 | null, w: THREE.Vector3 | null) {
+    const g = this.d.world.bricks.get(id);
+    if (g && !isLoose(g)) return;
+    const a = this.scriptBody(id, false);
+    if (!a || a.frozen) return;
+    if (v) a.body.setLinvel({ x: v.x, y: v.y, z: v.z }, true);
+    if (w) a.body.setAngvel({ x: w.x, y: w.y, z: w.z }, true);
+  }
+
+  /** An impulse (or angular impulse) on a brick's body. */
+  scriptImpulse(id: number, j: THREE.Vector3, angular = false) {
+    const g = this.d.world.bricks.get(id);
+    if (g && !isLoose(g)) return;
+    const a = this.scriptBody(id, false);
+    if (!a || a.frozen) return;
+    if (angular) a.body.applyTorqueImpulse({ x: j.x, y: j.y, z: j.z }, true);
+    else a.body.applyImpulse({ x: j.x, y: j.y, z: j.z }, true);
+  }
+
+  /** Bricks of moving bodies whose boxes reach into [min, max] (world), for touch events. */
+  scriptBodyBricksIn(min: THREE.Vector3, max: THREE.Vector3, fn: (id: number) => void) {
+    const c = new THREE.Vector3();
+    this.overlapping(min, max, (a) => {
+      for (const b of a.bricks) {
+        this.brickWorldCentre(a, b, c);
+        const [hx, hy, hz] = brickHalf(b);
+        const r = Math.hypot(hx, hy, hz);
+        if (c.x + r > min.x && c.x - r < max.x && c.y + r > min.y && c.y - r < max.y && c.z + r > min.z && c.z - r < max.z) fn(b.id);
+      }
+    });
+  }
+
+  /** A brick's world box now (grid or body; a body brick's box bounds its turned shape). */
+  scriptBrickBox(id: number, min: THREE.Vector3, max: THREE.Vector3): boolean {
+    const a = this.brickAsm.get(id);
+    if (a) {
+      const b = a.bricks.find((x) => x.id === id)!;
+      const c = this.brickWorldCentre(a, b, new THREE.Vector3());
+      const [hx, hy, hz] = brickHalf(b);
+      const r = Math.hypot(hx, hy, hz);
+      min.set(c.x - r, c.y - r, c.z - r);
+      max.set(c.x + r, c.y + r, c.z + r);
+      return true;
+    }
+    return false;
+  }
 
   // ---------------------------------------------------------------- test hooks
 

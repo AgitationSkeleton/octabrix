@@ -8,6 +8,7 @@ import { PadType, padTypeSetting, setPadTypeSetting } from '../input/gamepad';
 import { openControls } from '../input/controlsScreen';
 import { customizeTouchControls } from '../input';
 import { STUD_DISTANCES, STUD_DISTANCE_ORDER, StudDistance } from '../render/studs3d';
+import { detectTier, tierGraphics } from '../render/machineTier';
 
 export function optionsScreen(ctx: MenuContext) {
   const { root, body, foot } = panel('Options', () => ctx.back(), 'm-options');
@@ -50,6 +51,22 @@ export function optionsScreen(ctx: MenuContext) {
   dist.dataset.option = 'studDistance';
   dist.title = 'How far from the camera studs are drawn as 3D studs. Unlimited draws every stud in full detail and can be slow on big levels.';
   gfx.append(row('3D stud distance', dist));
+  // back to the settings the game picks for this machine (render/machineTier.ts)
+  const suit = button('Suit this computer', () => {
+    const { look: li, env, vertexFog, dither, lowres } = loadOptions().graphics;
+    const L = LOOKS[li ?? 0];
+    const ng: GraphicsOptions = { look: li, env, vertexFog, dither, lowres, shadows: L.shadows, studs3d: L.studs3d, bevels: L.bevels, perPixel: false, studDistance: 'normal', ...tierGraphics(detectTier()) };
+    saveOptions({ graphics: ng });
+    // show the new values here (the in-game overlay cannot reopen the screen)
+    for (const [k] of toggles) {
+      const box = root.querySelector<HTMLInputElement>(`[data-option="${k}"] input, input[data-option="${k}"]`);
+      if (box) box.checked = !!ng[k];
+    }
+    dist.value = ng.studDistance ?? 'normal';
+  });
+  suit.dataset.option = 'suitMachine';
+  suit.title = 'Pick graphics settings to match this computer. Anti-aliasing changes after a reload.';
+  gfx.append(row('', suit));
 
   // ---- camera: fields of view and the first-person arm (play/camView.ts reads them)
   const camOpts = cameraOptions(o);

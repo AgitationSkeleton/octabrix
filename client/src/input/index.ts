@@ -185,7 +185,7 @@ export class InputManager {
     onEscape(() => {
       const g = this.game;
       if (!g || !document.body.classList.contains('in-game')) return false;
-      if (g.tools.dragging || g.tools.selected !== null) return false;
+      if (g.tools.dragging || g.tools.selected !== null || g.tools.selection.size > 0) return false;
       if (document.querySelector('.dialog:not(#game-menu), .m-window, .m-shade, .team-picker, #controls-screen') || document.body.classList.contains('editing-character')) return false;
       this.openGameMenu();
       return true;
@@ -259,7 +259,10 @@ export class InputManager {
     g.canvas.addEventListener('mousedown', (e) => {
       if (e.button === 0) this.mouseAttack = true;
     });
-    this.ensureTouch(); // hidden until the first touch; binds the canvas gestures now
+    // hidden until the first touch; binds the canvas gestures now (also when the controls were made
+    // by a touch on the title screen, before there was a game to bind)
+    this.ensureTouch();
+    this.touch!.bindCanvas(g.canvas);
     this.menu.onClose = () => {
       if (this.frozenBefore !== null && this.game) this.game.play.frozen = this.frozenBefore;
       this.frozenBefore = null;
@@ -571,7 +574,7 @@ export class InputManager {
     if (this.touch && this.touch.attackPulse > 0) this.touch.attackPulse -= dt;
 
     // touch: the building row shows while a building tool is in use (editor build set, or in hand in play)
-    this.touch?.sync(!!g && (g.play.active ? !!g.play.buildTool : g.editSet() === 'build'));
+    this.touch?.sync(!!g && (g.play.active ? !!g.play.buildTool : g.editSet() === 'build'), !!g && g.play.active && g.play.saberInHand);
     // the first time in the editor with touch: how the gestures work (once per device)
     if (g && this.kind === 'touch' && !g.play.active && !this.gestureTipShown) {
       this.gestureTipShown = true;

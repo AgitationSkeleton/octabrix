@@ -101,6 +101,8 @@ export interface LevelCard {
   plays: number;
   created: number;
   updated: number;
+  /** The level has scripts (Scripted); false or missing: Brick-Built. */
+  scripted?: boolean;
   /** Only on the player's own levels. */
   status?: LevelStatus;
   mine?: boolean;

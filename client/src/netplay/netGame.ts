@@ -451,6 +451,9 @@ export class NetGame {
   private memberJson(rf: RemoteFigure, m: Json) {
     const d = this.d;
     switch (m.t) {
+      case 'scr':
+        this.onScript?.(rf.id, m.p);
+        break;
       case 'hello': {
         const spec = parseOutfit(JSON.stringify(m.spec ?? ''));
         if (spec) this.setSpec(rf.id, spec);
@@ -655,6 +658,49 @@ export class NetGame {
     }
   }
 
+  // ======================================================================== level scripts (script/host.ts)
+
+  /** Script traffic: from a member (its id) on the host, from the host (null) on a member. */
+  onScript: ((from: string | null, payload: unknown) => void) | null = null;
+
+  /** Send script traffic: a member to the host ('host'); the host to one member (its id) or 'all'. */
+  scriptSend(to: string, payload: unknown) {
+    const m = { t: 'scr', p: payload } as Json;
+    if (!this.host) {
+      if (to === 'host') this.toHost(m);
+      return;
+    }
+    if (to === 'all') this.broadcast(m);
+    else {
+      const rf = this.remotes.get(to);
+      if (rf) this.toPeer(rf.peer, m);
+    }
+  }
+
+  /** Host: the other players as the scripts see them. */
+  scriptPlayers(): { id: string; name: string; pos: THREE.Vector3; facing: number; health: number; alive: boolean; spec: CharacterSpec }[] {
+    return [...this.remotes.values()].map((rf) => ({ id: rf.id, name: rf.name || 'Player', pos: rf.pos, facing: rf.facing, health: Math.max(0, rf.hp), alive: rf.hostAlive && rf.shownAlive, spec: rf.spec }));
+  }
+
+  /** Host: a script hurt a network player. */
+  scriptHurt(id: string, n: number) {
+    const rf = this.remotes.get(id);
+    if (rf) this.hostHurt(rf, n, { kind: 'world' }, null, 0, 'world' as DeathCause);
+  }
+
+  /** Host: a script set a network player's health (0 kills). */
+  scriptSetHealth(id: string, v: number) {
+    const rf = this.remotes.get(id);
+    if (!rf || !rf.hostAlive) return;
+    if (v <= 0) this.hostHurt(rf, rf.hp + 1, { kind: 'world' }, null, 0, 'world' as DeathCause);
+    else rf.hp = Math.min(1000, v);
+  }
+
+  /** Host: a script removed a player from the game. */
+  scriptKick(id: string) {
+    if (this.host && id !== this.myId) this.conn.kick(id, 0);
+  }
+
   /** Host: damage a network player (its health is kept here); tells it, and everyone when it dies. */
   private hostHurt(rf: RemoteFigure, dmg: number, from: Combatant, at: THREE.Vector3 | null, push: number, cause: DeathCause): number {
     const s = rf.buf.latest;
@@ -854,6 +900,9 @@ export class NetGame {
   private hostJson(m: Json) {
     const d = this.d;
     switch (m.t) {
+      case 'scr':
+        this.onScript?.(null, m.p);
+        break;
       case 'game': {
         const outfits = (m.outfits ?? {}) as Record<string, unknown>;
         for (const [id, spec] of Object.entries(outfits)) {

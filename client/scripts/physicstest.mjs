@@ -333,35 +333,34 @@ await ev(() => {
   o.phys.simulate(0.2);
 });
 
-// 9: the plane takes off
+// 9: the plane: a ship while piloted (physics/vehicles.ts): no gravity, it flies at the aim while
+// Attack / W is held, hovers when let go
 const planeSat = await sit(ids.planeSeat);
 check('sitting on the plane seat', planeSat === ids.planeSeat, `seated=${planeSat}`);
 const plane = await ev((ids) => {
   const o = window.__octabrix;
-  const p0 = o.phys.body(ids.planeSeat);
-  // point-to-fly (physics/vehicles.ts): the throttle opens to cruise by itself; aim ahead for a run,
-  // then ahead and up: the plane noses up toward the aim and climbs away
-  o.phys.planeAim([0, 0, 1]);
-  o.phys.simulate(2.5);
+  const b = () => o.phys.body(ids.planeSeat);
+  const p0 = b();
+  // nothing held: it hovers where it is (no gravity while piloted)
   o.phys.planeAim([0, 0.35, 1]);
-  let top = o.phys.body(ids.planeSeat);
-  for (let k = 0; k < 8; k++) {
-    o.phys.simulate(0.25);
-    const b = o.phys.body(ids.planeSeat);
-    if (b.pos[1] > top.pos[1]) top = b;
-  }
-  return { p0, p1: top };
+  o.phys.simulate(1.0);
+  const idle = b();
+  // W held, aimed ahead and up: it goes there
+  o.setInput({ forward: true });
+  o.phys.simulate(2.0);
+  const p1 = b();
+  o.setInput({ forward: false });
+  return { p0, idle, p1 };
 }, ids);
-check('the plane takes off (aimed ahead, then up)', plane.p1.pos[1] - plane.p0.pos[1] > 6 && plane.p1.pos[2] - plane.p0.pos[2] > 30, `rise ${(plane.p1.pos[1] - plane.p0.pos[1]).toFixed(1)} run ${(plane.p1.pos[2] - plane.p0.pos[2]).toFixed(1)}`);
+check('piloted and idle, the ship does not fall', plane.idle.pos[1] >= plane.p0.pos[1] - 0.5, `${plane.p0.pos[1].toFixed(1)} -> ${plane.idle.pos[1].toFixed(1)}`);
+check('W held: it flies at the aim (ahead and up)', plane.p1.pos[1] - plane.p0.pos[1] > 15 && plane.p1.pos[2] - plane.p0.pos[2] > 40, `rise ${(plane.p1.pos[1] - plane.p0.pos[1]).toFixed(1)} run ${(plane.p1.pos[2] - plane.p0.pos[2]).toFixed(1)}`);
 const flight = await ev((ids) => {
   const o = window.__octabrix;
   const b = () => o.phys.body(ids.planeSeat);
   const speed = () => Math.hypot(...b().vel);
-  // level off, then turn right: the plane faces +z, so its right is -x
-  o.phys.planeAim([0, 0.05, 1]);
-  o.phys.simulate(2.0);
-  const before = b();
-  o.phys.planeAim([-1, 0.05, 0.25]);
+  // Attack held (mouse 1), aimed to the right: the plane faces +z, so its right is -x
+  o.setInput({ attack: true });
+  o.phys.planeAim([-1, 0, 0.25]);
   let minUpX = 1;
   for (let k = 0; k < 6; k++) {
     o.phys.simulate(0.2);
@@ -370,44 +369,64 @@ const flight = await ev((ids) => {
     const right = [f[1] * u[2] - f[2] * u[1], f[2] * u[0] - f[0] * u[2], f[0] * u[1] - f[1] * u[0]];
     minUpX = Math.min(minUpX, right[1]);
   }
+  o.phys.simulate(0.8);
   const turned = b();
-  // W holds the speed up, S down (the throttle stays where it is left)
-  o.phys.planeAim([-1, 0.02, 0]);
-  o.phys.simulate(1.0);
-  o.setInput({ forward: true });
-  o.phys.simulate(1.5);
-  o.setInput({ forward: false });
-  o.phys.simulate(0.8);
   const fast = speed();
-  o.setInput({ back: true });
-  o.phys.simulate(1.5);
-  o.setInput({ back: false });
-  o.phys.simulate(0.8);
+  // let go: it slows to a hover, holding its height
+  o.setInput({ attack: false });
+  const y0 = b().pos[1];
+  o.phys.simulate(3.0);
   const slow = speed();
-  // climbing: aim up and the nose comes up
+  const y1 = b().pos[1];
+  // aimed up: the nose comes up even standing still
   const n0 = b().fwd[1];
-  o.phys.planeAim([-1, 0.6, 0]);
-  o.phys.simulate(0.6);
+  o.phys.planeAim([-1, 0.8, 0]);
+  o.phys.simulate(0.8);
   const n1 = b().fwd[1];
   o.phys.planeAim(null);
-  return { headingBefore: before.fwd, headingAfter: turned.fwd, rightWingY: minUpX, fast, slow, n0, n1 };
+  return { headingAfter: turned.fwd, velAfter: turned.vel, rightWingY: minUpX, fast, slow, y0, y1, n0, n1 };
 }, ids);
-check('aimed to the right, the plane turns right', flight.headingAfter[0] < -0.5, JSON.stringify(flight.headingAfter.map((v) => +v.toFixed(2))));
+check('aimed to the right with Attack held, it turns and flies right', flight.headingAfter[0] < -0.5 && flight.velAfter[0] < -20, JSON.stringify(flight.headingAfter.map((v) => +v.toFixed(2))));
 check('and banks into the turn (right wing down)', flight.rightWingY < -0.15, `right wing y ${flight.rightWingY.toFixed(2)}`);
-check('W speeds it up and S slows it down, and the speed stays', flight.fast > flight.slow + 8, `fast ${flight.fast.toFixed(1)}, slow ${flight.slow.toFixed(1)}`);
-check('aimed up, the nose comes up', flight.n1 > flight.n0 + 0.1, `${flight.n0.toFixed(2)} -> ${flight.n1.toFixed(2)}`);await ev((ids) => {
+check('let go: it slows to a hover without falling', flight.fast > 40 && flight.slow < 5 && flight.y1 > flight.y0 - 1, `fast ${flight.fast.toFixed(1)}, slow ${flight.slow.toFixed(1)}, height ${flight.y0.toFixed(1)} -> ${flight.y1.toFixed(1)}`);
+check('aimed up, the nose comes up', flight.n1 > flight.n0 + 0.3, `${flight.n0.toFixed(2)} -> ${flight.n1.toFixed(2)}`);
+// the real aim (no test override): it flies at the crosshair, the camera's middle ray
+const crosshair = await ev((ids) => {
+  const o = window.__octabrix;
+  const b = () => o.phys.body(ids.planeSeat);
+  const { pos } = b();
+  o.phys.planeAim(null);
+  // a view looking along +x and a little up
+  o.setCam(pos[0] - 12, pos[1] + 3, pos[2], -90, 15);
+  o.setInput({ attack: true });
+  o.phys.simulate(1.5);
+  o.setInput({ attack: false });
+  const v = b().vel;
+  const n = Math.hypot(...v) || 1;
+  return v.map((x) => x / n);
+}, ids);
+check('with the real aim it flies at the crosshair (along the view)', crosshair[0] > 0.8 && crosshair[1] > 0.1, JSON.stringify(crosshair.map((v) => +v.toFixed(2))));await ev((ids) => {
   const o = window.__octabrix;
   const p = o.phys.body(ids.planeSeat).pos;
   o.setCam(p[0] + 22, p[1] + 4, p[2] - 18, 130, -6);
 }, ids);
 await shot('plane');
+// jump out of the pilot's seat
+const jumped = await ev(() => {
+  const o = window.__octabrix;
+  const ev0 = o.phys.events().length;
+  o.setInput({ jump: true });
+  o.phys.simulate(0.05);
+  const mid = o.phys.seated();
+  o.setInput({ jump: false });
+  o.phys.simulate(1.5);
+  return { mid, end: o.phys.seated(), log: o.phys.events().slice(ev0 - 60 > 0 ? -12 : -12) };
+});
+check('jump leaves the ship, and it does not take you back as you land', jumped.mid === null && jumped.end === null, JSON.stringify(jumped));
 
 // performance: an unsupported 400-brick loose wall comes down without stalling
 const perf = await ev(() => {
   const o = window.__octabrix;
-  o.setInput({ jump: true });
-  o.phys.simulate(0.05);
-  o.setInput({ jump: false });
   const t0 = performance.now();
   for (let i = 0; i < 20; i++) for (let j = 0; j < 20; j++) o.session.place([{ type: 'brick', x: 80 + i * 2, y: 1 + j * 3, z: 60, sx: 2, sy: 3, sz: 1, rot: 0, color: (i + j) % 8, opacity: 1, surfaces: [0, 0, 0, 0, 0, 0], locked: false, anchored: false }]);
   const tPlace = performance.now() - t0;
@@ -479,6 +498,7 @@ const pDrive = await ev((pp) => {
   const seat = pp.car.find((id) => o.session.record(id)?.kind === 'seat');
   const t = o.phys.seatTop(seat);
   if (!t) return { sat: false, moved: 0, seat, rec: o.session.record(seat), pos: o.phys.brickPos(seat) };
+  const before = o.phys.seated();
   o.teleport(t[0], t[1] + 0.05, t[2]);
   o.phys.simulate(0.3);
   const sat = o.phys.seated();
@@ -490,7 +510,7 @@ const pDrive = await ev((pp) => {
   o.phys.simulate(0.1);
   o.setInput({ jump: false });
   o.phys.simulate(0.3);
-  return { sat: sat === seat, moved: Math.hypot(b1[0] - b0[0], b1[2] - b0[2]) };
+  return { sat: sat === seat, moved: Math.hypot(b1[0] - b0[0], b1[2] - b0[2]), before, after: sat, seat };
 }, playPlaced);
 check('a car placed during play drives', pDrive.sat && pDrive.moved > 10, JSON.stringify(pDrive));
 

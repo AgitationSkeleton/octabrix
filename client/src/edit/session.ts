@@ -151,6 +151,19 @@ export class EditSession {
     this.changed();
   }
 
+  /**
+   * Operations from level scripts (script/host.ts): applied like another player's (kept off undo and
+   * redo), but reported (onOps), so online they reach the other players as the host's edits.
+   */
+  applyScripted(ops: Op[]) {
+    if (!ops.length) return;
+    this.edit(() => {
+      for (const op of ops) this.applyOp(op);
+    });
+    this.changed();
+    this.onOps?.(ops);
+  }
+
   /** Take back operations made here that the host refused (online): applied in reverse, dropped from undo. */
   revert(ops: Op[]) {
     const inv: Op[] = [];
@@ -256,8 +269,11 @@ export class EditSession {
     let next = cloneBrickData(cur);
     fn(next);
     next = cloneBrickData(next); // keep positions and sizes on the fine grid (canonical values)
-    if (this.enforceLocks && cur.locked && next.locked && !onlyFlagsChanged(cur, next)) return false;
-    if (!this.fits(next, id)) return false;
+    const flagsOnly = onlyFlagsChanged(cur, next);
+    if (this.enforceLocks && cur.locked && next.locked && !flagsOnly) return false;
+    // (locking or unlocking moves nothing: a brick that already overlaps another, such as a
+    // template's baseplate under sunk scenery, can still be unlocked)
+    if (!flagsOnly && !this.fits(next, id)) return false;
     const before = copy(cur);
     const after: Brick = { ...next, id };
     const body = this.inBody(id) ? ({ body: true } as const) : {};
@@ -413,6 +429,8 @@ export class EditSession {
     this.world.palette = src.palette;
     this.world.settings = structuredClone(src.settings); // includes the item rules
     this.world.npcSettings = { ...src.npcSettings };
+    // (the tree's ref nodes point at brick ids, which insert() keeps)
+    this.world.tree = src.tree.map((n) => JSON.parse(JSON.stringify(n)));
     for (const b of src.bricks.values()) this.world.insert(copy(b));
     this.undoStack.length = 0;
     this.redoStack.length = 0;

@@ -184,6 +184,11 @@ export class Projectiles {
     return this.blasted.length > 0;
   }
 
+  /** Bricks blasted off and not back yet (saving a snapshot puts them back). */
+  blastedBricks(): Brick[] {
+    return this.blasted.map((x) => x.b);
+  }
+
   fire(kind: 'bolt' | 'rocket', from: THREE.Vector3, dir: THREE.Vector3, color: RGB, owner?: unknown) {
     const d = dir.clone().normalize();
     this.onFire?.(kind, from, d, color, owner);

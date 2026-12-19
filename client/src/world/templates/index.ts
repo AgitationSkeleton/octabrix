@@ -8,7 +8,7 @@ import { Col, DEFAULT_PALETTE } from '../palette';
 import { CtfSettings, GameSettings, GameType, validateSettings } from '../../net/settings';
 import { applyGameType } from '../../play/gameTypes';
 import { buildTestWorld } from '../testWorld';
-import { baseplate } from './baseplate';
+import { baseplate, voidWorld, BASEPLATE_MIN, BASEPLATE_MAX } from './baseplate';
 import { house } from './house';
 import { castle } from './castle';
 import { swordPlatforms } from './platforms';
@@ -49,7 +49,8 @@ export interface LevelTemplate {
   meta?: TemplateMeta;
 }
 
-export const BASEPLATE_SIZES = [32, 64, 128, 192, 256];
+export const BASEPLATE_SIZES = [32, 64, 128, 256, 512];
+export { BASEPLATE_MIN, BASEPLATE_MAX };
 export const BASEPLATE_COLORS: number[] = [Col.Grass, Col.Green, Col.DarkGray, Col.LightGray, Col.White, Col.Tan, Col.Sky, Col.Blue, Col.Red, Col.Yellow, Col.Black, Col.Brown];
 export const paletteName = (i: number) => DEFAULT_PALETTE[i]?.name ?? '?';
 export const seedOf = (o: Partial<TemplateOptions>) => Math.max(1, Math.floor(Number(o.seed) || 1));
@@ -83,11 +84,20 @@ export const TEMPLATES: LevelTemplate[] = [
   {
     id: 'baseplate',
     name: 'Baseplate',
-    blurb: 'An empty baseplate. Pick its size and colour.',
+    blurb: 'One big empty baseplate. Pick its size (or type your own) and colour.',
     available: true,
     fields: ['size', 'color'],
     build: baseplate,
-    meta: { spawns: 0, bricks: 16 },
+    meta: { spawns: 0, bricks: 1 },
+  },
+  {
+    id: 'void',
+    name: 'Void',
+    blurb: 'Nothing at all: build from scratch in empty space. (In play there is nothing to stand on until you build it.)',
+    available: true,
+    fields: [],
+    build: () => voidWorld(),
+    meta: { spawns: 0, bricks: 0 },
   },
   {
     id: 'test-world',

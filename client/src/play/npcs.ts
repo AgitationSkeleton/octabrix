@@ -462,6 +462,9 @@ function rayBox(o: THREE.Vector3, d: THREE.Vector3, min: THREE.Vector3, max: THR
   return t0;
 }
 
+/** Level scripts' NPCs have ids from here down (room-filling bots use -1, -2...). */
+export const SCRIPT_NPC_IDS = -1_000_000;
+
 export class NpcSystem {
   readonly npcs = new Map<number, Npc>();
   readonly pool: FigureMaterialPool;
@@ -505,6 +508,42 @@ export class NpcSystem {
    * fighting (urgent: a flag carrier heading home, a bot returning its flag). Null = its own AI.
    */
   objective: ((n: Npc) => { pos: THREE.Vector3; urgent: boolean; fight?: number } | null) | null = null;
+  /** Level scripts' Humanoid:MoveTo goals by NPC id (cleared when reached: scriptReached). */
+  readonly scriptGoals = new Map<number, THREE.Vector3>();
+  /** Told when an NPC reaches its script goal. */
+  scriptReached: ((id: number) => void) | null = null;
+
+  /**
+   * A level script's NPC (ids from SCRIPT_NPC_IDS down). Its config starts as a wandering NPC and
+   * `cfg` changes it; `spec` is its look.
+   */
+  spawnScripted(id: number, label: string, at: THREE.Vector3, spec: CharacterSpec, cfg: Partial<NpcCfg>): Npc {
+    const old = this.npcs.get(id);
+    if (old) {
+      this.disposeNpc(old);
+      this.npcs.delete(id);
+    }
+    const n = this.makeNpc(id, spec);
+    n.cfg = { type: 'npc', outfit: '', weapon: '', health: 100, align: 'neutral', team: -1, target: 'none', range: 40, patrol: 'wander', radius: 12, route: 0, dir: 0, speed: 12, damage: 10, respawn: false, respawnDelay: 5, line: '', faction: 'auto', regen: 'off', regenRate: 1, fx: allSpecials(), ...cfg };
+    n.label = label;
+    n.key = 'script';
+    n.home.copy(at);
+    n.pos.copy(at);
+    this.npcs.set(id, n);
+    if (this.active) this.spawn(n, false);
+    n.pos.copy(at);
+    n.ch.root.position.copy(at);
+    return n;
+  }
+
+  /** Remove a level script's NPC. */
+  removeScripted(id: number) {
+    const n = this.npcs.get(id);
+    if (!n) return;
+    this.disposeNpc(n);
+    this.npcs.delete(id);
+    this.scriptGoals.delete(id);
+  }
 
 
   constructor(private d: NpcDeps) {
@@ -990,7 +1029,7 @@ export class NpcSystem {
   /** Room-filling bots now. */
   fillerCount(): number {
     let k = 0;
-    for (const id of this.npcs.keys()) if (id < 0) k++;
+    for (const id of this.npcs.keys()) if (id < 0 && id > SCRIPT_NPC_IDS) k++;
     return k;
   }
 
@@ -1001,7 +1040,7 @@ export class NpcSystem {
   fillTo(want: number): Npc[] {
     const s = activeSettings();
     const added: Npc[] = [];
-    const ids = [...this.npcs.keys()].filter((id) => id < 0).sort((a, b) => b - a); // -1, -2, ...
+    const ids = [...this.npcs.keys()].filter((id) => id < 0 && id > SCRIPT_NPC_IDS).sort((a, b) => b - a); // -1, -2, ...
     for (let k = ids.length - 1; k >= want; k--) {
       const n = this.npcs.get(ids[k])!;
       this.disposeNpc(n);
@@ -1044,7 +1083,7 @@ export class NpcSystem {
 
   private removeFillerBots() {
     for (const [id, n] of this.npcs)
-      if (id < 0) {
+      if (id < 0 && id > SCRIPT_NPC_IDS) {
         this.disposeNpc(n);
         this.npcs.delete(id);
       }
@@ -1332,7 +1371,8 @@ export class NpcSystem {
     const ranged = tool ? RANGED[tool] : undefined;
     // a game objective (CTF) wins over a fight farther than its fight range (default 24), and over
     // any fight when urgent
-    const obj = this.objective?.(n) ?? null;
+    const goal = this.scriptGoals.get(n.brickId);
+    const obj = goal ? { pos: goal, urgent: true } : (this.objective?.(n) ?? null);
     const fight = !!(n.target && tp) && !(obj && (obj.urgent || Math.hypot(tp!.x - n.pos.x, tp!.z - n.pos.z) > (obj.fight ?? 24)));
     if (obj && !fight) {
       n.state = 'patrol';
@@ -1341,6 +1381,9 @@ export class NpcSystem {
       if (Math.hypot(dx, dz) > 0.9 || Math.abs(obj.pos.y - n.pos.y) > 3) {
         this.steer(n, obj.pos, wish, true);
         speedK = 1;
+      } else if (goal) {
+        this.scriptGoals.delete(n.brickId);
+        this.scriptReached?.(n.brickId);
       }
     } else if (n.target && tp) {
       const dx = tp.x - n.pos.x;
@@ -2028,7 +2071,8 @@ export class NpcSystem {
     const pm = this.d.play;
     const pl = this.d.player;
     const tool = pl.heldTool;
-    const def = tool ? BLADES[tool] : undefined;
+    // (a level script's tool only looks like a blade: its script deals the damage)
+    const def = tool && !pm.slot.startsWith('s:') ? BLADES[tool] : undefined;
     const action = pm.animator.actionName;
     const attacking = !!def && !!action && action !== 'stagger' && action !== 'use' && action !== 'recoil' && pm.dead <= 0;
     if (!attacking) {

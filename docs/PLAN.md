@@ -21,8 +21,9 @@ The signature is the **octagon**:
   figure with peg-and-socket joints.
 
 Hard rules:
-- **No** logins, economy or scripting. Scripting is left out on purpose, for simplicity and to prevent
-  exploits. Instead, behaviour comes from **special brick presets** and **tool/weapon presets**.
+- **No** logins or economy. Behaviour comes from **special brick presets** and **tool/weapon
+  presets**, and (since 1.1) from optional **level scripts** in Lua, run sandboxed: no web, no files,
+  limits on time, memory, parts and messages (client/src/script/).
 - **No borrowed code or assets.** Items are our own designs, loosely in the spirit
   of classic toy-figure accessories, and must not resemble any existing game's.
 - The JK2 and Q3 sources are GPLv2. We reimplement their *behaviour and constants* and never copy their code.

@@ -161,7 +161,7 @@ export function openInputHelp(page: 'pad' | 'touch' | 'keys' = 'pad', padName = 
           <tr><td><b>Duck</b></td><td>hold to duck (stick forward + Attack while ducking: spin attack)</td></tr>
           <tr><td><b>Style</b></td><td>saber stance, or the double saber's second blade</td></tr>
           <tr><td><b>Up, Down</b></td><td>fly up and down (editor)</td></tr>
-          <tr><td><b>Menu, Play, Set, Turn</b></td><td>game menu, play / edit, building tools / weapons, turn the brick (or change the tool's option)</td></tr>
+          <tr><td><b>Menu, Play, Set, Turn</b></td><td>game menu, play / edit, building tools / weapons (in play), turn the brick (or change the tool's option)</td></tr>
           <tr><td><b>View, Aim, Scores</b></td><td>first / third person, the over-the-shoulder view (aim with the crosshair), show or hide the scoreboard (play)</td></tr>
           <tr><td><b>Turn &lt;, Tip, Flip</b></td><td>with a building tool: turn the brick the other way, tip it onto its side, flip it upside down</td></tr>
           <tr><td><b>Group</b></td><td>the next use acts on the connected group (Copier) or picks up a colour (Painter), like holding Shift</td></tr>

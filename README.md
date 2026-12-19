@@ -25,12 +25,18 @@ iPad, open the website in Safari and use Share > Add to Home Screen.
 - **Fighting:** swords, a cutlass, beam sabers with stances and acrobatics, a blaster and a rocket
   launcher. Loose bricks get knocked about and blasted apart.
 - **Game modes:** free play, combat, team deathmatch and Capture the Flag for two to four teams.
+- **Scripts:** levels can carry Lua scripts (the familiar game-scripting model: parts, players,
+  humanoids, tools, leaderstats, remote events, GUIs) for tycoons, factories, morphs, custom
+  weapons, vehicles and NPCs. The level browser keeps Brick-Built and Scripted levels apart.
+  Scripts run sandboxed in a worker: no web, no files.
+- **AI agents:** an MCP server (`tools/mcp/server.mjs`) lets Claude Code, Codex or any MCP client
+  build and script levels in the running game, once the player allows it in the game.
 - **Online:** host a room and share its code; up to 16 players, bots for empty slots. Safe Chat
   (phrases only), no accounts.
 - **Controls:** keyboard and mouse, gamepads and touch, all rebindable. First person and an
   over-the-shoulder view.
 
-No logins, no shop, no scripting.
+No logins, no shop.
 
 ## Building it yourself
 

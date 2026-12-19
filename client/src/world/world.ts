@@ -1,4 +1,5 @@
 import { Brick, BrickData, PLATE_HEIGHT, cloneBrickData, fineSize, footprint, isOpaque } from './brick';
+import type { ScriptNode } from './scriptTree';
 import { PaletteEntry, DEFAULT_PALETTE } from './palette';
 import { GameSettings, validateSettings } from '../net/settings';
 
@@ -97,6 +98,8 @@ export class World {
   set rules(r: ItemRules) {
     this.settings.allowedItems = r.allowed ? [...r.allowed] : null;
   }
+  /** The level's scripts and other instances (world/scriptTree.ts); [] for a level without. */
+  tree: ScriptNode[] = [];
   /** Level-wide NPC settings (Edit menu): noTarget = no NPC targets players. */
   npcSettings: NpcLevelSettings = { noTarget: false };
   palette: PaletteEntry[] = DEFAULT_PALETTE.map((p) => ({ name: p.name, rgb: [...p.rgb] as [number, number, number] }));

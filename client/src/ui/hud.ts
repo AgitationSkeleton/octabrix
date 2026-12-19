@@ -458,10 +458,14 @@ export class HealthBar {
     track.className = 'track';
     this.fill.className = 'fill';
     track.append(this.fill);
-    this.el.append(track, label);
+    this.num.className = 'num';
+    this.num.textContent = '100';
+    this.el.append(track, label, this.num);
     this.el.style.display = 'none';
     document.body.append(this.el);
   }
+
+  private num = document.createElement('div');
 
   show(on: boolean) {
     this.el.style.display = on ? '' : 'none';
@@ -469,8 +473,10 @@ export class HealthBar {
 
   set(health: number, max = 100) {
     const k = Math.max(0, Math.min(1, health / max));
-    this.fill.style.height = `${k * 100}%`;
+    // (CSS draws the share as a height on desktop, a width on touch screens)
+    this.el.style.setProperty('--hp', `${k * 100}%`);
     this.fill.style.background = k > 0.5 ? '#2ec43a' : k > 0.25 ? '#e3c22a' : '#d8342a';
+    this.num.textContent = String(Math.max(0, Math.ceil(health)));
   }
 }
 

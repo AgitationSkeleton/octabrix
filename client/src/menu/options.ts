@@ -4,6 +4,8 @@
  * fresh profile (and every headless test) renders exactly as before.
  */
 
+import { adoptTier, machineTier, tierGraphics } from '../render/machineTier';
+
 export interface GraphicsOptions {
   look?: number;
   env?: number;
@@ -72,7 +74,7 @@ export function lowSpec(): boolean {
 }
 
 export function defaultOptions(): Options {
-  const graphics: GraphicsOptions = lowSpec() ? { shadows: false, studs3d: false, bevels: false, perPixel: false, antialias: false, studDistance: 'near' } : {};
+  const graphics: GraphicsOptions = lowSpec() ? tierGraphics('low') : {};
   return { musicVolume: 0.6, musicMuted: false, soundVolume: 1, mouseSensitivity: 1, graphics };
 }
 
@@ -91,7 +93,22 @@ export function loadOptions(): Options {
   } catch {
     /* defaults */
   }
-  cache ??= d;
+  if (!cache) {
+    cache = d;
+    // a fresh profile: start from graphics that suit this machine (render/machineTier.ts), kept
+    // as the player's own settings so the guess never changes under them later
+    const tier = lowSpec() ? null : machineTier();
+    if (tier && localStorage.getItem(AA_KEY) === null) {
+      cache.graphics = { ...tierGraphics(tier) };
+      adoptTier(tier);
+      try {
+        localStorage.setItem(KEY, JSON.stringify(cache));
+        localStorage.setItem(AA_KEY, cache.graphics.antialias ? '1' : '0');
+      } catch {
+        /* storage off: defaults for this session only */
+      }
+    }
+  }
   const aa = localStorage.getItem(AA_KEY);
   if (aa !== null) cache.graphics.antialias = aa === '1';
   return cache;

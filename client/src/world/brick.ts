@@ -19,7 +19,8 @@ import { cloneProps, type SpecialKind, type SpecialProps } from './specials';
 
 export const PLATE_HEIGHT = 0.4;
 export const BRICK_PLATES = 3;
-export const MAX_FOOTPRINT = 64;
+/** Studs each way at most (a baseplate can be one plate up to this size). */
+export const MAX_FOOTPRINT = 512;
 export const MAX_PLATES = 96;
 
 export type BrickType = 'brick' | 'plate' | 'slope' | 'wheel' | 'ball';

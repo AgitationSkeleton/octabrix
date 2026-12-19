@@ -2,7 +2,7 @@
 # The game loads only its own files and talks only to its own server; Rapier's physics is
 # WebAssembly ('wasm-unsafe-eval'); the mesher runs in a worker; styles are set from script.
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://octabrixserver.viosarcade.xyz wss://octabrixserver.viosarcade.xyz; img-src 'self' data: blob: https://octabrixserver.viosarcade.xyz; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://octabrixserver.viosarcade.xyz wss://octabrixserver.viosarcade.xyz ws://127.0.0.1:* ws://localhost:*; img-src 'self' data: blob: https://octabrixserver.viosarcade.xyz; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin

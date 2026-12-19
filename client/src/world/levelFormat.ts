@@ -27,16 +27,19 @@
  *     "MOTR" = UTF-8 JSON array of [brickIndex, [6 speeds]]: motor speed per face in rad/s (face
  *              order as the surfaces), for bricks whose motor faces were given a speed. Bricks
  *              without an entry (and files without the tag) use the default speed.
+ *     "INST" = UTF-8 JSON of the level's instance tree: scripts, folders, models, values...
+ *              (world/scriptTree.ts). Older readers skip it: the level loads as bricks only.
  * JSON mirror: { format: "octabrix-level", version: 2, palette, rules, settings, npc?, bricks } for debugging and
  * tools; special bricks carry `kind` and `props`, walk-through bricks `solid: false`, motor speeds `motor`.
  * Version 2 bricks give x, y, z, sx, sy, sz in fifths of a stud (as the binary) and `tilt` when tipped;
  * version 1 JSON (studs and plates) still loads.
  */
-import { BRICK_TYPES, BrickData, Surfaces, cleanMotor, cloneBrickData, isBox } from './brick';
+import { BRICK_TYPES, Brick, BrickData, Surfaces, cleanMotor, cloneBrickData, isBox } from './brick';
 import { cloneProps, isSpecialKind } from './specials';
 import { PaletteEntry } from './palette';
 import { World } from './world';
 import { validateSettings } from '../net/settings';
+import { decodeTree, encodeTree } from './scriptTree';
 
 const MAGIC = [0x4f, 0x43, 0x54, 0x42]; // OCTB
 const VERSION = 2;
@@ -48,7 +51,7 @@ async function pipe(data: Uint8Array, stream: CompressionStream | DecompressionS
   return new Uint8Array(await new Response(s).arrayBuffer());
 }
 
-function encodeExtensions(world: World, bricks: BrickData[]): Uint8Array {
+function encodeExtensions(world: World, bricks: Brick[]): Uint8Array {
   const enc = new TextEncoder();
   const entries: [string, Uint8Array][] = [['RULE', enc.encode(JSON.stringify({ allowed: world.rules.allowed }))]];
   const spec: [number, string, unknown][] = [];
@@ -63,6 +66,8 @@ function encodeExtensions(world: World, bricks: BrickData[]): Uint8Array {
   if (motr.length) entries.push(['MOTR', enc.encode(JSON.stringify(motr))]);
   entries.push(['GSET', enc.encode(JSON.stringify(world.settings))]);
   if (world.npcSettings.noTarget) entries.push(['NPCS', enc.encode(JSON.stringify(world.npcSettings))]);
+  const tree = encodeTree(world.tree, new Map(bricks.map((b, i) => [b.id, i])));
+  if (tree) entries.push(['INST', enc.encode(tree)]);
   const size = 6 + entries.reduce((a, [, body]) => a + 8 + body.length, 0);
   const out = new Uint8Array(size);
   const dv = new DataView(out.buffer);
@@ -78,8 +83,10 @@ function encodeExtensions(world: World, bricks: BrickData[]): Uint8Array {
   return out;
 }
 
-function decodeExtensions(buf: Uint8Array, o: number, w: World, bricks: BrickData[]) {
-  if (buf.length - o < 6 || String.fromCharCode(...buf.subarray(o, o + 4)) !== 'EXT1') return;
+/** Returns the INST block's text (resolved after the bricks have their ids), or null. */
+function decodeExtensions(buf: Uint8Array, o: number, w: World, bricks: BrickData[]): string | null {
+  let inst: string | null = null;
+  if (buf.length - o < 6 || String.fromCharCode(...buf.subarray(o, o + 4)) !== 'EXT1') return null;
   const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
   const count = dv.getUint16(o + 4, true);
   let p = o + 6;
@@ -88,7 +95,9 @@ function decodeExtensions(buf: Uint8Array, o: number, w: World, bricks: BrickDat
     const len = dv.getUint32(p + 4, true);
     const body = buf.subarray(p + 8, p + 8 + len);
     p += 8 + len;
-    if (tag === 'RULE') {
+    if (tag === 'INST') {
+      inst = new TextDecoder().decode(body);
+    } else if (tag === 'RULE') {
       try {
         const j = JSON.parse(new TextDecoder().decode(body));
         w.rules = { allowed: Array.isArray(j.allowed) ? j.allowed.map(String) : null };
@@ -137,6 +146,7 @@ function decodeExtensions(buf: Uint8Array, o: number, w: World, bricks: BrickDat
       }
     }
   }
+  return inst;
 }
 
 /** `version` 1 writes the old 17-byte records (studs and plates; tests of the v1 -> v2 conversion only). */
@@ -259,8 +269,9 @@ function decodePayload(buf: Uint8Array, version = VERSION): World {
     o += bytes;
     datas.push(d);
   }
-  decodeExtensions(buf, o, w, datas);
-  for (const d of datas) w.add(d);
+  const inst = decodeExtensions(buf, o, w, datas);
+  const ids = datas.map((d) => w.add(d).id);
+  if (inst) w.tree = decodeTree(inst, ids);
   return w;
 }
 
@@ -293,6 +304,10 @@ export function toJSON(world: World): string {
       rules: world.rules,
       settings: world.settings,
       ...(world.npcSettings.noTarget ? { npc: world.npcSettings } : {}),
+      ...(() => {
+        const t = encodeTree(world.tree, new Map([...world.bricks.keys()].map((id, i) => [id, i])));
+        return t ? { tree: JSON.parse(t) } : {};
+      })(),
       // positions and sizes in fifths of a stud (y: plates x 2), as the binary
       bricks: [...world.bricks.values()].map(({ id: _id, ...d }) => ({
         ...d,
@@ -318,6 +333,7 @@ export function fromJSON(text: string): World {
   if (j.settings && typeof j.settings === 'object') w.settings = validateSettings(j.settings);
   if (j.npc && typeof j.npc === 'object') w.npcSettings = { noTarget: j.npc.noTarget === true };
   const fifths = typeof j.version === 'number' && j.version >= 2;
+  const ids: number[] = [];
   for (const raw of j.bricks as BrickData[]) {
     // version 2 gives fifths of a stud; version 1 studs and plates (the same as in memory)
     const d: BrickData = fifths ? { ...raw, x: raw.x / 5, y: raw.y / 2, z: raw.z / 5, sx: raw.sx / 5, sy: raw.sy / 2, sz: raw.sz / 5 } : raw;
@@ -331,8 +347,9 @@ export function fromJSON(text: string): World {
       delete c.kind;
       delete c.props;
     }
-    w.add(c);
+    ids.push(w.add(c).id);
   }
+  if (j.tree && typeof j.tree === 'object') w.tree = decodeTree(JSON.stringify(j.tree), ids);
   return w;
 }
 

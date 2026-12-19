@@ -163,6 +163,16 @@ export class PlayMode {
   readonly animator: Animator;
   slot: Slot = 'none';
   health = 100;
+  /** Full health (level scripts may change it: Humanoid.MaxHealth). */
+  maxHealth = 100;
+  /** Level scripts' walk speed and jump multipliers (Humanoid.WalkSpeed / 16, JumpPower / 50). */
+  scriptSpeed = 1;
+  scriptJump = 1;
+  /** A level script's tool in hand (slot `s:<id>`): told when it changes and when the attack input goes down / up. */
+  onScriptTool: ((id: string | null) => void) | null = null;
+  onScriptActivate: ((id: string, down: boolean) => void) | null = null;
+  /** The held look of each script tool (Tool.Look), by tool id. */
+  readonly scriptLooks = new Map<string, string | null>();
   /** Seconds left lying in pieces (0 = alive). */
   dead = 0;
   /** Seconds of spawn protection left. */
@@ -244,14 +254,19 @@ export class PlayMode {
     return !!this.vehicleMode?.();
   }
 
+  /** Piloting a ship (a plane you drive): it flies at the crosshair, so every view works there. */
+  get shipPilot(): boolean {
+    return this.active && this.vehicleMode?.() === 'plane';
+  }
+
   /** The camera is at the eyes right now: first person chosen, alive and on foot. */
   get viewFirstPerson(): boolean {
-    return this.active && this.firstPerson && !this.ragdoll && !this.seated;
+    return this.active && this.firstPerson && !this.ragdoll && (!this.seated || this.shipPilot);
   }
 
   /** The camera is over the figure's shoulder right now (its hand's side): chosen, alive, on foot. */
   get viewShoulder(): boolean {
-    return this.active && this.shoulder && !this.firstPerson && !this.ragdoll && !this.seated;
+    return this.active && this.shoulder && !this.firstPerson && !this.ragdoll && (!this.seated || this.shipPilot);
   }
 
   /**
@@ -259,12 +274,12 @@ export class PlayMode {
    * cursor: first person, the shoulder view, and whenever a gamepad is the input in use.
    */
   get centreAim(): boolean {
-    return this.viewFirstPerson || this.viewShoulder || (this.active && this.padAim && !this.ragdoll);
+    return this.viewFirstPerson || this.viewShoulder || this.shipPilot || (this.active && this.padAim && !this.ragdoll);
   }
 
   /** The shoulder view on or off (on: first person ends). */
   toggleShoulder() {
-    if (this.seated) return;
+    if (this.seated && !this.shipPilot) return;
     this.shoulder = !this.shoulder;
     if (this.shoulder && this.firstPerson) this.setFirstPerson(false);
   }
@@ -276,7 +291,7 @@ export class PlayMode {
    */
   zoomBy(f: number) {
     if (!Number.isFinite(f) || f <= 0) return;
-    if (this.seated) {
+    if (this.seated && !this.shipPilot) {
       this.camDist = THREE.MathUtils.clamp(this.camDist * f, ZOOM_NEAR, ZOOM_FAR);
       return;
     }
@@ -307,16 +322,25 @@ export class PlayMode {
 
   /** The view key: first person, or back to third person. */
   toggleView() {
-    if (this.seated) return;
+    if (this.seated && !this.shipPilot) return;
     if (this.firstPerson) {
       this.setFirstPerson(false);
       this.camDist = Math.max(this.camDist, 8);
     } else this.setFirstPerson(true);
   }
 
+  /** Put the figure at (x, y, z) feet, facing `facing`, and stop it. */
+  teleport(x: number, y: number, z: number, facing = this.facing) {
+    this.pos.set(x, y, z);
+    this.vel.set(0, 0, 0);
+    this.facing = facing;
+    this.d.player.root.position.copy(this.pos);
+    this.d.player.root.rotation.y = facing;
+  }
+
   /** The building tool in hand, if the hotbar is on one. */
   get buildTool(): ToolId | null {
-    return this.slot !== 'none' && !this.slot.startsWith('w:') ? (this.slot as ToolId) : null;
+    return this.slot !== 'none' && !this.slot.startsWith('w:') && !this.slot.startsWith('s:') ? (this.slot as ToolId) : null;
   }
 
   get profile(): MoveProfile {
@@ -348,7 +372,7 @@ export class PlayMode {
       this.prev = noInput();
       this.grounded = false;
       this.slot = 'none';
-      this.health = 100;
+      this.health = this.maxHealth;
       this.selectSlot('none');
       this.animator.setLoco('idle', 1, 0);
       this.setSet(this.set);
@@ -375,8 +399,9 @@ export class PlayMode {
     if (s !== 'none' && s === this.slot) s = 'none';
     this.slot = s;
     const p = this.d.player;
-    p.setHeldTool(s === 'none' ? null : s.startsWith('w:') ? s.slice(2) : `build-${s}`);
-    if (s !== 'none' && !s.startsWith('w:')) this.d.setBuildTool(s as ToolId);
+    p.setHeldTool(s === 'none' ? null : s.startsWith('w:') ? s.slice(2) : s.startsWith('s:') ? (this.scriptLooks.get(s.slice(2)) ?? null) : `build-${s}`);
+    if (s !== 'none' && !s.startsWith('w:') && !s.startsWith('s:')) this.d.setBuildTool(s as ToolId);
+    this.onScriptTool?.(s.startsWith('s:') ? s.slice(2) : null);
     this.d.onHeldBuildTool?.(this.buildTool);
     this.blades = 2;
     this.bladeTogglePending = false;
@@ -490,7 +515,7 @@ export class PlayMode {
 
   private respawn() {
     this.endDeath();
-    this.health = 100;
+    this.health = this.maxHealth;
     this.pos.copy(this.d.specials?.spawnPoint?.()?.pos ?? this.spawn);
     this.vel.set(0, 0, 0);
     this.grounded = false;
@@ -502,7 +527,7 @@ export class PlayMode {
   respawnNow() {
     if (!this.active) return;
     if (this.dead > 0) this.endDeath();
-    this.health = 100;
+    this.health = this.maxHealth;
     this.placeAtSpawn();
   }
 
@@ -727,6 +752,7 @@ export class PlayMode {
     const i = this.input;
     const ctx = this.animator.ctx;
     const attackPressed = i.attack && !this.prev.attack;
+    if (this.slot.startsWith('s:') && i.attack !== this.prev.attack && this.stun <= 0) this.onScriptActivate?.(this.slot.slice(2), i.attack);
     if (this.stun > 0) {
       /* staggered: no attacks */
     } else if (this.staff && !seated && !this.buildTool && !this.special) this.staffAttack(attackPressed);
@@ -755,7 +781,8 @@ export class PlayMode {
     if (this.d.physics?.drive(this, dt)) {
       // seated in a vehicle: no walking, but weapons still swing and fire (building tools work by click)
       this.animator.setLoco('idle', 1, 0.15);
-      this.attacks(true);
+      // (piloting a ship, Attack flies it: no swings or shots)
+      if (!this.shipPilot) this.attacks(true);
       this.animator.update(dt);
       this.prev = { ...i };
       return;
@@ -783,7 +810,7 @@ export class PlayMode {
     }
     const moving = wish.lengthSq() > 0;
     const mod = this.d.specials?.modifiers?.(this) ?? null;
-    let speed = (i.walk ? prof.walkSpeed : prof.runSpeed) * (mod?.speed ?? 1);
+    let speed = (i.walk ? prof.walkSpeed : prof.runSpeed) * (mod?.speed ?? 1) * this.scriptSpeed;
     const act = this.animator.actionName;
     if ((ctx.tool === 'saber' || oneBlade(ctx)) && act?.startsWith('saber-')) {
       const m = SWING_SPEED[ctx.stance];
@@ -843,7 +870,7 @@ export class PlayMode {
     // holding jump keeps jumping: every time the figure is on something it can jump from
     const jumpPressed = i.jump && this.grounded && !sp;
     if (jumpPressed) {
-      this.vel.y = prof.jumpVelocity;
+      this.vel.y = prof.jumpVelocity * this.scriptJump;
       this.grounded = false;
       this.jumping = true;
       this.jumpY0 = this.pos.y;
@@ -1054,7 +1081,8 @@ export class PlayMode {
     const { camera, fly } = this.d;
     const fp = this.viewFirstPerson;
     // the shoulder view aims, so it may look up nearly as far as first person
-    fly.pitch = fp ? THREE.MathUtils.clamp(fly.pitch, -1.5, 1.5) : THREE.MathUtils.clamp(fly.pitch, -1.3, this.viewShoulder ? 1.2 : 0.6);
+    // (a ship's pilot steers by the view, so it may look nearly straight up or down too)
+    fly.pitch = fp ? THREE.MathUtils.clamp(fly.pitch, -1.5, 1.5) : THREE.MathUtils.clamp(fly.pitch, -1.3, this.viewShoulder || this.shipPilot ? 1.3 : 0.6);
     const yaw = fly.yaw;
     const pitch = fly.pitch;
     if (fp) {
@@ -1129,13 +1157,7 @@ export class PlayMode {
         if (dist) this.camDist = dist;
       },
       /** Teleport the player (play mode) and stop. */
-      teleport: (x: number, y: number, z: number, facing = 0) => {
-        this.pos.set(x, y, z);
-        this.vel.set(0, 0, 0);
-        this.facing = facing;
-        this.d.player.root.position.copy(this.pos);
-        this.d.player.root.rotation.y = facing;
-      },
+      teleport: (x: number, y: number, z: number, facing = 0) => this.teleport(x, y, z, facing),
       /**
        * Pose the player figure for a still: locomotion clip (or action clip over idle) at time t.
        * opts.tool: tool id to hold (null = empty), opts.stance, opts.loco / opts.locoT when an

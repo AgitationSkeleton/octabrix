@@ -13,7 +13,8 @@
   "dependencies": {
     "@dimforge/rapier3d-deterministic-compat": "0.21.0",
     "@fontsource/comic-neue": "^5.3.1",
-    "three": "^0.187.0"
+    "three": "^0.187.0",
+    "wasmoon": "1.16.0"
   },
   "devDependencies": {
     "@types/three": "^0.187.0",

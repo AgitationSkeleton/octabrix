@@ -111,6 +111,18 @@ const results = await page.evaluate(async () => {
   o.click(...C);
   check('unlock + delete', !o.world.bricks.has(b2.id) && o.world.bricks.size === n0 + 1);
   check('deleting makes an explosion puff (no blast)', o.projectiles.group.children.length > 0 && o.world.bricks.size === n0 + 1, `fx=${o.projectiles.group.children.length}`);
+  // a baseplate that something already overlaps (sunk scenery in a template or an old level) still
+  // unlocks, and then deletes; undo puts it back locked
+  {
+    const sunk = o.world.add({ type: 'brick', x: base.x + 2, y: 0, z: base.z + 2, sx: 2, sy: 3, sz: 2, rot: 0, color: 6, opacity: 1, surfaces: [0, 0, 1, 2, 0, 0], locked: false });
+    const unlocked = o.session.update(base.id, (d) => { d.locked = false; });
+    check('a baseplate overlapped by sunk scenery unlocks', unlocked && o.world.bricks.get(base.id).locked === false);
+    check('the unlocked baseplate deletes', o.session.remove([base.id]) === true && !o.world.bricks.has(base.id));
+    o.session.undo();
+    o.session.undo();
+    o.world.remove(sunk.id);
+    check('undo brings the baseplate back, locked', o.world.bricks.get(base.id)?.locked === true);
+  }
 
   // Mover: drag b1 to another spot, then undo
   o.setTool('move');

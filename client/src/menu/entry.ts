@@ -37,7 +37,8 @@ export function titleEntry(params: URLSearchParams): Promise<MenuResult> | null 
  * Use the real server when it answers its health check; until then (or if it never does, e.g.
  * before it is deployed, or offline) the menus keep the sample data and say so. ?mock=1 forces samples.
  */
-async function connectServer() {
+/** Use the live server when it answers (else the offline samples stay). */
+export async function connectServer() {
   try {
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), 4000);

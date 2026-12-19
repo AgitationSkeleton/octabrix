@@ -3,7 +3,7 @@
  * and rods between two points. Everything is faceted, like the rest of the figure.
  */
 import * as THREE from 'three';
-import { HEAD_CHAMFER, HEAD_D, HEAD_W } from '../body';
+import { HEAD_CHAMFER, HEAD_D, HEAD_W } from '../headDims';
 import { convex, frustum } from '../geometry';
 
 export type P3 = [number, number, number];

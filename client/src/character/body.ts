@@ -27,10 +27,8 @@ const DOWN = (_x: number, ny: number) => ny < -0.95;
 const top = (surface: number, cx: number, cz: number): SurfaceRule => ({ test: UP, surface, u: (x) => x + cx, v: (_x, _y, z) => z + cz });
 const bottom = (surface: number, cx: number, cz: number): SurfaceRule => ({ test: DOWN, surface, u: (x) => x + cx, v: (_x, _y, z) => z + cz });
 
-export const HEAD_W = 1.3;
-export const HEAD_H = 1.2;
-export const HEAD_D = 1.2;
-export const HEAD_CHAMFER = 0.18;
+import { HEAD_CHAMFER, HEAD_D, HEAD_H, HEAD_W } from './headDims';
+export { HEAD_CHAMFER, HEAD_D, HEAD_H, HEAD_W };
 /** Width (and height) of the head front that the face canvas covers. */
 export const FACE_SPAN = 1.05;
 

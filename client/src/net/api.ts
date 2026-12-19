@@ -71,6 +71,8 @@ export interface BrowseOptions {
   sort?: 'new' | 'plays' | 'name';
   q?: string;
   type?: string;
+  /** 'brick': levels without scripts (Brick-Built); 'scripted': with scripts. */
+  kind?: 'all' | 'brick' | 'scripted';
   page?: number;
 }
 
@@ -268,6 +270,7 @@ export class OctabrixNet {
     if (opts.sort) p.set('sort', opts.sort);
     if (opts.q) p.set('q', opts.q.slice(0, 80));
     if (opts.type) p.set('type', opts.type);
+    if (opts.kind && opts.kind !== 'all') p.set('kind', opts.kind);
     if (opts.page) p.set('page', String(opts.page));
     const qs = p.toString();
     return this.request<LevelPage>('/levels' + (qs ? '?' + qs : ''));

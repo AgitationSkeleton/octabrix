@@ -3,7 +3,7 @@
  *
  *  Play mode   left thumb stick to move; drag anywhere else on the view to look; tap the view to
  *              attack toward that point (or use the building tool in hand there); pinch to zoom
- *              the camera; Jump, Attack, Alt and Duck buttons; the hotbar slots are tappable.
+ *              the camera; Jump, Attack, Alt and Spin buttons (Alt, Spin and Style with a saber in hand); the hotbar slots are tappable.
  *  Editor      tap to use the current tool where you tap (Mover and Stretcher: drag from a brick);
  *              drag one finger to orbit round the point in the middle of the view; two fingers to
  *              pan, pinch to zoom; the stick and Up / Down fly.
@@ -68,6 +68,7 @@ export class TouchControls {
   /** Touches that started on the game view. */
   private tracks = new Map<number, Track>();
   private mode: 'none' | 'look' | 'orbit' | 'pending' | 'tool' | 'two' = 'none';
+  private readonly bound = new WeakSet<HTMLCanvasElement>();
   private pinch0 = 0;
   private mid0 = { x: 0, y: 0 };
   /** Seconds left of a tap's attack pulse. */
@@ -125,7 +126,7 @@ export class TouchControls {
     };
     const menu = mk('Menu', 'tc-menu', 'both', 'Game menu');
     const play = mk('Play', 'tc-play', 'both', 'Play / Edit');
-    const swap = mk('Set', 'tc-swap', 'both', 'Swap building tools / weapons');
+    const swap = mk('Set', 'tc-swap', 'play', 'Swap building tools / weapons');
     const rot = mk('Turn', 'tc-rotate', 'both', 'Turn the brick, or change the tool\'s option');
     const undo = mk('Undo', 'tc-undo', 'edit', 'Undo');
     const redo = mk('Redo', 'tc-redo', 'edit', 'Redo');
@@ -174,7 +175,7 @@ export class TouchControls {
     const jump = mk('Jump', 'tc-jump big', 'play', 'Jump');
     const attack = mk('Attack', 'tc-attack big', 'play', 'Attack / use tool');
     const alt = mk('Alt', 'tc-alt', 'play', 'Alt attack');
-    const duck = mk('Duck', 'tc-duck', 'play', 'Duck');
+    const duck = mk('Spin', 'tc-duck', 'play', 'Spin attack: hold with forward + Attack (saber)');
     const stance = mk('Style', 'tc-stance', 'play', 'Saber stance / second blade');
     const upB = mk('Up', 'tc-up big', 'edit', 'Fly up');
     const downB = mk('Down', 'tc-down big', 'edit', 'Fly down');
@@ -225,8 +226,10 @@ export class TouchControls {
   }
 
   /** Per frame: show the building row while a building tool is in use. */
-  sync(building: boolean) {
+  sync(building: boolean, saber = false) {
     this.root.classList.toggle('tc-building', building);
+    // Alt, Spin and Style only do something with a saber in hand (kicks, spin attack, stances)
+    this.root.classList.toggle('tc-saber', saber);
   }
 
   /** The Attack button: with a building tool in hand, use it at the middle of the view. */
@@ -300,6 +303,8 @@ export class TouchControls {
 
   /** Hook the game canvas (called when the game starts). */
   bindCanvas(canvas: HTMLCanvasElement) {
+    if (this.bound.has(canvas)) return; // once per canvas
+    this.bound.add(canvas);
     canvas.addEventListener('touchstart', (e) => this.onStart(e), { passive: false });
     canvas.addEventListener('touchmove', (e) => this.onMove(e), { passive: false });
     canvas.addEventListener('touchend', (e) => this.onEnd(e), { passive: false });

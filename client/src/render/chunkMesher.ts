@@ -213,12 +213,18 @@ function boxFaces(b: Brick): FaceDef[] {
 /** Lava and water: tops heave, faces between touching bricks of the same liquid are dropped. */
 const isLiquid = (b: Brick | undefined) => !!b && (b.kind === 'lava' || b.kind === 'water');
 
-/** Does the neighbour `nb` hide the face of `b` that touches it? */
+/**
+ * Does the neighbour `nb` hide the face of `b` that touches it? Only a box covers the whole face
+ * next to it: a wheel or ball touches it at a line or a point, and a slope's sloped side leaves part
+ * of it open, so faces against those stay drawn.
+ */
 function hides(nb: Brick | undefined, b: Brick): boolean {
   if (!nb) return false;
   if (isLiquid(nb)) return isLiquid(b) && nb.kind === b.kind;
-  return isOpaque(nb);
+  return isOpaque(nb) && isBox(nb.type);
 }
+/** An opaque box: what hides a stud under it. */
+const hidesStud = (nb: Brick) => isOpaque(nb) && isBox(nb.type);
 
 /** The fine box one unit thick just outside a face, over the face rectangle [u0, u1] x [v0, v1] (world units from the face origin). */
 function outsideSlab(f: FaceDef, u0: number, u1: number, v0: number, v1: number): FineBox {
@@ -516,7 +522,7 @@ function studHidden(world: World, p: V3, f: Face): boolean {
       hi[a] = lo[a] + 5;
     }
   }
-  return world.covered({ x0: lo[0], y0: lo[1], z0: lo[2], x1: hi[0], y1: hi[1], z1: hi[2] }, isOpaque);
+  return world.covered({ x0: lo[0], y0: lo[1], z0: lo[2], x1: hi[0], y1: hi[1], z1: hi[2] }, hidesStud);
 }
 
 /**

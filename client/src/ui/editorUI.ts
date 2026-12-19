@@ -15,6 +15,10 @@ export type MenuAction =
   | 'reset-character'
   | 'new-empty'
   | 'new-test'
+  | 'new'
+  | 'save-slot'
+  | 'save-as'
+  | 'publish'
   | 'open'
   | 'save'
   | 'export-json'
@@ -33,7 +37,8 @@ export type MenuAction =
   | 'title'
   | `view:${string}`
   | `npc:${string}`
-  | `ctf:${string}`;
+  | `ctf:${string}`
+  | `script:${string}`;
 
 export interface MenuItem {
   label: string;

@@ -3,7 +3,7 @@
  * and Download; and Upload, from an autosave slot or a level file.
  */
 import { fromBase64, fromJSON, loadBinary, saveBinary } from '../world/levelFormat';
-import { LevelSort, SharedLevel, onlineAdapter } from './onlineAdapter';
+import { LevelKind, LevelSort, SharedLevel, onlineAdapter } from './onlineAdapter';
 import { formatDate, listSlots, slotData, startNewSlot, LEVEL_NAME_MAX } from './autosaves';
 import { cleanName, cleanTyping, hasChosenName } from './names';
 import { noticeOk } from './notice';
@@ -15,7 +15,7 @@ export function browseLevelsScreen(ctx: MenuContext) {
   root.dataset.screen = 'browse';
   ctx.host.append(root);
   const title = root.querySelector('.dialog-title')!.firstChild!;
-  const q = { search: '', sort: 'new' as LevelSort, page: 0 };
+  const q = { search: '', sort: 'new' as LevelSort, page: 0, kind: 'all' as LevelKind };
 
   function showList() {
     title.textContent = 'Browse Levels';
@@ -28,6 +28,14 @@ export function browseLevelsScreen(ctx: MenuContext) {
       void load();
     });
     sort.dataset.field = 'sort';
+    // Brick-Built levels (bricks only) and Scripted ones (with Lua scripts) apart
+    const kind = select<LevelKind>([['all', 'All levels'], ['brick', 'Brick-Built'], ['scripted', 'Scripted']], q.kind, (v) => {
+      q.kind = v;
+      q.page = 0;
+      void load();
+    });
+    kind.dataset.field = 'kind';
+    kind.title = 'Brick-Built levels are made of bricks only; Scripted levels run Lua scripts (tycoons, custom weapons, minigames...).';
     const s = textInput(q.search, 32, (v) => v.replace(/[^A-Za-z0-9 ]/g, ''), 'Search names and authors');
     s.dataset.field = 'search';
     const go = button('Search', () => {
@@ -41,7 +49,7 @@ export function browseLevelsScreen(ctx: MenuContext) {
     });
     const up = button('Upload a Level...', () => showUpload(), 'm-primary');
     up.dataset.action = 'upload';
-    bar.append(el('span', '', 'Sort'), sort, s, go, el('span', 'm-sep'), up);
+    bar.append(kind, el('span', '', 'Sort'), sort, s, go, el('span', 'm-sep'), up);
     body.append(bar);
     const list = el('div', 'm-level-list');
     body.append(list);
@@ -64,7 +72,7 @@ export function browseLevelsScreen(ctx: MenuContext) {
       try {
         const r = await adapter.browseLevels(q);
         list.innerHTML = '';
-        if (!r.levels.length) list.append(el('p', 'm-note', q.search ? 'No levels match.' : 'No levels yet.'));
+        if (!r.levels.length) list.append(el('p', 'm-note', q.search ? 'No levels match.' : q.kind === 'scripted' ? 'No Scripted levels yet.' : q.kind === 'brick' ? 'No Brick-Built levels yet.' : 'No levels yet.'));
         for (const l of r.levels) list.append(card(l));
         prev.disabled = r.page === 0;
         next.disabled = !r.more;
@@ -88,8 +96,10 @@ export function browseLevelsScreen(ctx: MenuContext) {
       th.append(img);
     } else th.append(el('span', 'm-thumb-none', l.name.slice(0, 1)));
     const info = el('div', 'm-level-info');
+    const nameRow = el('div', 'm-level-name');
+    nameRow.append(el('b', '', l.name), el('span', `m-kind ${l.scripted ? 'scripted' : 'brick'}`, l.scripted ? 'Scripted' : 'Brick-Built'));
     info.append(
-      el('b', '', l.name),
+      nameRow,
       el('div', 'm-note', `by ${l.author} - ${formatDate(l.uploaded)}`),
       el('div', 'm-desc', l.description),
       el('div', 'm-note', `Played ${l.plays} times - ${l.likes} likes${l.bricks ? ` - ${l.bricks} bricks` : ''}`),

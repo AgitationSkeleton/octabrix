@@ -487,3 +487,9 @@ body.char-setup .title-corner {
   height: auto; /* only as tall as the tab's own fields */
   min-height: 0;
 }
+
+/* Brick-Built / Scripted badge on a level card (browseLevels.ts) */
+.m-level-name { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.m-kind { font-size: 10px; font-weight: bold; padding: 0 5px; border-radius: 3px; line-height: 15px; color: #fff; text-transform: uppercase; letter-spacing: 0.3px; }
+.m-kind.brick { background: #4b974b; }
+.m-kind.scripted { background: #6b327c; }

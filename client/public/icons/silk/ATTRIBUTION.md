@@ -21,3 +21,7 @@ layers, lock, page_copy, page_white, page_white_code, page_white_world, paintbru
 shape_handles, user_edit, world, wrench.
 
 Players see the credit in the editor under Help > About Octabrix.
+
+Added for the script windows (same source, 2026-12-19), unchanged:
+
+application_side_tree, application_xp_terminal, arrow_branch, box, bricks, connect, cursor, database, film, font, group_gear, lightbulb, monitor, package, page_white_text, picture, script, script_add, script_edit, script_gear, server, sound, table_gear, tag_blue, textfield, transmit, user, world_link.

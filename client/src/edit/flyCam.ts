@@ -1,7 +1,8 @@
 /**
  * Editor fly camera, Studio style: hold the right mouse button to look around (the cursor is
  * captured while held), WASD to move, E/Space up, Q down, Shift faster, Left / Right arrows turn
- * (the Editor bindings, input/actions.ts), mouse wheel = speed. The left button stays free for tools.
+ * (the Editor bindings, input/actions.ts), mouse wheel = zoom toward the cursor (`zoom`, set by
+ * main.ts), Shift + wheel = flying speed. The left button stays free for tools.
  *
  * Play mode's first person (play/camView.ts) sets `fpMode`: then the mouse looks whenever the
  * pointer is locked to the view (no button needed), and the right button only captures it.
@@ -22,6 +23,8 @@ export class FlyCam {
   private looking = false;
   /** First person in play mode: mouse look while the pointer is locked; the right button just locks it. */
   fpMode = false;
+  /** The mouse wheel without Shift (main.ts: the editor zooms toward the cursor; play has its own). */
+  zoom: ((e: WheelEvent) => void) | null = null;
 
   constructor(
     readonly camera: THREE.PerspectiveCamera,
@@ -56,7 +59,8 @@ export class FlyCam {
       'wheel',
       (e) => {
         e.preventDefault();
-        this.speed = THREE.MathUtils.clamp(this.speed * (e.deltaY > 0 ? 0.85 : 1.18), 4, 200);
+        if (e.shiftKey || !this.zoom) this.speed = THREE.MathUtils.clamp(this.speed * ((e.deltaY || e.deltaX) > 0 ? 0.85 : 1.18), 4, 200);
+        else this.zoom(e);
       },
       { passive: false },
     );
@@ -81,8 +85,11 @@ export class FlyCam {
   update(dt: number) {
     const k = keyHeld;
     this.yaw += ((k('edit.turnLeft') ? 1 : 0) - (k('edit.turnRight') ? 1 : 0)) * TURN_RATE * dt;
-    const fwd = new THREE.Vector3(-Math.sin(this.yaw), 0, -Math.cos(this.yaw));
-    const right = new THREE.Vector3(-fwd.z, 0, fwd.x);
+    // free flight: forward is where the camera looks, up and down included (aim down and push
+    // forward to descend); the up / down keys and buttons still rise and sink straight
+    const cp = Math.cos(this.pitch);
+    const fwd = new THREE.Vector3(-Math.sin(this.yaw) * cp, Math.sin(this.pitch), -Math.cos(this.yaw) * cp);
+    const right = new THREE.Vector3(Math.cos(this.yaw), 0, -Math.sin(this.yaw));
     const move = new THREE.Vector3();
     if (k('edit.forward')) move.addScaledVector(fwd, 1);
     if (k('edit.back')) move.addScaledVector(fwd, -1);

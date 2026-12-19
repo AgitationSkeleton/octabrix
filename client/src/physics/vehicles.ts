@@ -6,10 +6,11 @@
  *  Car    raycast suspension (Rapier's ray-cast vehicle controller). The wheels are the wheel or
  *         ball bricks hinged to the chassis; they are drawn spinning and steering but have no
  *         collider of their own. W/S throttle and reverse, A/D steer the front wheels.
- *  Plane  flies toward where the pilot points (mouse cursor, or the stick / keys pushing the aim
- *         off the middle of the view): the nose turns there by itself and the wings bank into
- *         the turn. W/S speed up / slow down (the throttle stays where you leave it). Thrust along
- *         the nose, lift growing with airspeed, drag, and the velocity following the nose.
+ *  Plane  with a pilot: a ship, gravity off. Holding Attack (mouse 1) or W flies it straight at the
+ *         crosshair, the middle of the view (third person: the right mouse button turns the view;
+ *         first person and shoulder view: the mouse); the nose turns there and banks into turns.
+ *         Let go and it slows to a hover; S brakes. Without a pilot it is a brick again: gravity
+ *         on, sliding on its belly.
  *  Boat   floats like everything else in water (buoyancy is in physics.ts); while wet, W/S push
  *         along the bow and A/D turn, with a keel against sideways drift.
  *
@@ -32,6 +33,8 @@ export interface DriveInput {
    * spot the stick / keys push off the middle of the view. The plane turns its nose there itself.
    */
   aim?: { x: number; y: number; z: number } | null;
+  /** Plane: fly toward the aim now (Attack / mouse 1, or W, held). */
+  go?: boolean;
 }
 
 export interface WheelSpec {
@@ -181,107 +184,69 @@ export class Car extends Vehicle {
 // ---------------------------------------------------------------- plane
 
 /**
- * Wing-cap style flight (arcade, energy based): the velocity follows the nose, diving turns height
- * into speed and climbing turns it back, and the wings hold the plane up once it is fast enough.
- * Too slow and it stalls: the nose drops so it dives and picks up speed again.
+ * A ship while piloted: no gravity, it goes where the crosshair points while Attack / W is held,
+ * slows to a hover when let go, and its nose follows the aim. Unpiloted, gravity comes back.
  */
-const PLANE_THRUST = 70; // cruise push at full engine (studs/s^2)
-const PLANE_DRAG = 0.009; // speed^2 drag: top level speed about sqrt(THRUST / DRAG) = 88
-const PLANE_DIVE = 90; // how much a dive speeds it up (and a climb slows it), studs/s^2 per unit of nose slope
-const PLANE_FLY_SPEED = 34; // at and above this the wings carry the full weight
-const PLANE_FOLLOW = 3.2; // how fast the velocity swings round to the nose (1/s)
-const PLANE_CRUISE = 0.75; // the throttle a pilot gets on sitting in
-const PLANE_TURN_GAIN = 2.6; // turn rate per radian off the aim (1/s)
-const PLANE_TURN_MAX = 1.6; // fastest turn (rad/s)
+const SHIP_SPEED = 70; // cruise (studs/s) while going
+const SHIP_ACCEL = 2.2; // how fast the velocity reaches the aim's speed and direction (1/s)
+const SHIP_HOVER = 1.4; // how fast it slows to a hover when let go (1/s)
+const SHIP_BRAKE = 4; // S held (1/s)
+const SHIP_TURN_GAIN = 3.2; // nose turn rate per radian off the aim (1/s)
+const SHIP_TURN_MAX = 3; // fastest nose turn (rad/s)
 
 export class Plane extends Vehicle {
-  /** The throttle is still opening to cruise after the pilot sat in (W / S take over at once). */
-  private throttleOpening = true;
+  private piloted = false;
   constructor(body: RAPIER.RigidBody, seatDir: number) {
     super('plane', body, seatDir);
   }
 
-  /** Whether a pilot has sat in since the engine was last off (the throttle opens to cruise once). */
-  private started = false;
-
-  step(dt: number, input: DriveInput | null, wet: number) {
+  step(dt: number, input: DriveInput | null, _wet: number) {
     const b = this.body;
-    const { f, up, right } = this.axes();
-    // throttle: opens to cruise when a pilot sits in, then W / S (or the bumpers) move it up and down
-    // and it stays where it is left; without a pilot the engine winds down
-    if (input) {
-      if (!this.started) {
-        this.started = true;
-        this.throttle = Math.max(this.throttle, 0.05);
+    if (!input) {
+      // nobody flying: a brick again (it falls, slides and settles)
+      if (this.piloted) {
+        this.piloted = false;
+        b.setGravityScale(1, true);
       }
-      const cruise = PLANE_CRUISE;
-      if (input.throttle !== 0) this.throttle = THREE.MathUtils.clamp(this.throttle + input.throttle * dt * 0.5, 0, 1);
-      else if (this.throttle < cruise && this.throttleOpening) this.throttle = Math.min(cruise, this.throttle + dt * 0.6);
-      if (this.throttle >= cruise || input.throttle !== 0) this.throttleOpening = false;
-    } else {
       this.throttle = Math.max(0, this.throttle - dt * 0.5);
-      if (this.throttle === 0) {
-        this.started = false;
-        this.throttleOpening = true;
-      }
-    }
-    const lv = b.linvel();
-    const v = new THREE.Vector3(lv.x, lv.y, lv.z);
-    const air = Math.max(0, v.dot(f));
-    const grounded = wet > 0.3;
-    // speed along the nose: engine, drag, and the dive / climb exchange
-    let s = air + (PLANE_THRUST * this.throttle * (grounded ? 0.3 : 1) - PLANE_DRAG * air * air - PLANE_DIVE * f.y) * dt;
-    s = Math.max(0, s);
-    // wings: lift cancels gravity in proportion to speed (full at flying speed and above)
-    // a little more than its weight when fast, so it lifts off the ground by itself at speed
-    const carry = Math.min(1.2, (s / PLANE_FLY_SPEED) ** 2);
-    const g = 196.2;
-    v.y += g * carry * dt; // lift goes into the velocity set below (an impulse would be overwritten)
-    // the speed along the nose becomes s; the rest of the velocity (slip) swings round to the nose
-    // as the plane picks up speed, so it flies where it points and keeps its speed through turns
-    const slip = v.clone().addScaledVector(f, -v.dot(f));
-    const k = Math.min(1, PLANE_FOLLOW * dt * Math.min(1, s / 15));
-    const nv = f.clone().multiplyScalar(s).addScaledVector(slip, 1 - k);
-    b.setLinvel({ x: nv.x, y: nv.y, z: nv.z }, true);
-    if (!input) return;
-    const roll = Math.asin(THREE.MathUtils.clamp(right.y, -1, 1)); // > 0 = right wing up
-    const authority = Math.min(1, 0.3 + s / 30);
-    const stall = Math.max(0, 1 - carry); // 0 flying .. 1 stalled
-    if (input.aim && s > 4) {
-      // point-to-fly: turn the nose toward the aim at a rate that grows with how far off it is,
-      // and bank into the turn (the bank is for looks and feel; the turn itself is direct)
-      const d = new THREE.Vector3(input.aim.x, input.aim.y, input.aim.z);
-      if (d.lengthSq() > 1e-6) {
-        d.normalize();
-        // stalled: the aim is pulled down so the nose drops and it picks up speed
-        if (stall > 0) d.y -= stall * 0.6;
-        d.normalize();
-        const axis = new THREE.Vector3().crossVectors(f, d);
-        const angle = Math.atan2(axis.length(), f.dot(d));
-        const turn = axis.lengthSq() > 1e-9 ? axis.normalize().multiplyScalar(Math.min(PLANE_TURN_MAX, angle * PLANE_TURN_GAIN) * authority) : new THREE.Vector3();
-        // bank: lean into the horizontal part of the turn. A right turn has a negative yaw rate and
-        // wants the right wing down, a negative roll (roll > 0 = right wing up), so they share a sign
-        const yawRate = turn.y;
-        const wantRoll = THREE.MathUtils.clamp(yawRate * 0.55, -1.1, 1.1);
-        const rollRate = (roll - wantRoll) * 2.2; // + about forward rolls the right wing down
-        turn.addScaledVector(f, rollRate);
-        this.steerRates(turn, 0.18);
-      }
       return;
     }
-    // (no aim given: the older direct controls, A/D bank and turn, pitch up / down)
-    const rollRate = (input.steer !== 0 ? input.steer * 1.8 : roll * 1.5) * authority;
-    // stalled: the nose drops by itself so it dives and recovers
-    const pitchRate = (input.pitch * 1.2 - stall * 0.9 * Math.max(0, f.y + 0.3)) * authority;
-    const yawRate = -input.steer * 0.6 * authority;
-    // + rate about forward rolls the right wing down; about right pitches the nose up
-    const target = new THREE.Vector3().addScaledVector(f, rollRate).addScaledVector(right, pitchRate).addScaledVector(up, yawRate);
-    // banked turns: a bank also swings the nose round
-    target.addScaledVector(new THREE.Vector3(0, 1, 0), Math.sin(roll) * 0.9 * Math.min(1, s / 30));
-    this.steerRates(target, 0.12);
+    if (!this.piloted) {
+      this.piloted = true;
+      b.setGravityScale(0, true);
+      b.setLinearDamping(0);
+    }
+    b.wakeUp();
+    const { f, right } = this.axes();
+    const lv = b.linvel();
+    const v = new THREE.Vector3(lv.x, lv.y, lv.z);
+    const aim = input.aim ? new THREE.Vector3(input.aim.x, input.aim.y, input.aim.z) : null;
+    if (aim && aim.lengthSq() > 1e-6) aim.normalize();
+    const go = !!input.go || input.throttle > 0;
+    this.throttle = go ? 1 : 0;
+    // velocity: toward the aim at cruise speed while going; else a smooth stop to a hover
+    if (go && aim) {
+      const want = aim.clone().multiplyScalar(SHIP_SPEED);
+      v.lerp(want, 1 - Math.exp(-SHIP_ACCEL * dt));
+    } else {
+      v.multiplyScalar(Math.exp(-(input.throttle < 0 ? SHIP_BRAKE : SHIP_HOVER) * dt));
+    }
+    b.setLinvel({ x: v.x, y: v.y, z: v.z }, true);
+    // nose: turn toward the aim (always, so the pilot lines up before going), banking into turns
+    const roll = Math.asin(THREE.MathUtils.clamp(right.y, -1, 1)); // > 0 = right wing up
+    const turn = new THREE.Vector3();
+    if (aim) {
+      const axis = new THREE.Vector3().crossVectors(f, aim);
+      const angle = Math.atan2(axis.length(), f.dot(aim));
+      if (axis.lengthSq() > 1e-9) turn.copy(axis.normalize().multiplyScalar(Math.min(SHIP_TURN_MAX, angle * SHIP_TURN_GAIN)));
+    }
+    // bank: lean into the horizontal part of the turn (a right turn has a negative yaw rate and
+    // wants the right wing down, a negative roll); level out otherwise
+    const wantRoll = THREE.MathUtils.clamp(turn.y * 0.45, -0.9, 0.9);
+    turn.addScaledVector(f, (roll - wantRoll) * 2.4);
+    this.steerRates(turn, 0.25);
   }
 }
-
 // ---------------------------------------------------------------- boat
 
 const BOAT_THRUST = 55;

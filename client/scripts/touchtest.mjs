@@ -108,12 +108,10 @@ try {
   check('Group latches, then lets go after one use (like Shift + click)', groupOn && !after.on, JSON.stringify({ groupOn, ...after }));
   await shot('touch-editor-building-row');
 
-  // weapons set: no building row
+  // the editor has only building tools: no Set button (weapons are for play mode)
   await ev(() => window.__octabrix.setTool('delete'));
-  await tapSel('.tc-swap');
-  const rowW = await box('.tc-build');
-  check('weapons set: the building row hides', !rowW?.visible, JSON.stringify(rowW));
-  await tapSel('.tc-swap');
+  const swapE = await box('.tc-swap');
+  check('editor: no Set button (weapons only in play)', !swapE?.visible, JSON.stringify(swapE));
 
   // ---- play mode: View, Aim, Scores ----
   await tapSel('.tc-play');

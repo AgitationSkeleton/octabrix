@@ -265,9 +265,13 @@ export function placementOrigin(hit: Hit, size: [number, number, number]): [numb
     }
     const step = a === 1 ? (hit.studFace ? 5 : 2) : 5;
     const org = hit.lattice[a];
-    const c = Math.floor((hit.at[a] - org) / step);
+    const rel = (hit.at[a] - org) / step;
+    const c = Math.floor(rel);
     const w = Math.max(1, Math.ceil(S[a] / step - 1e-9));
-    out[a] = org + step * (a === 1 ? c : c - Math.floor((w - 1) / 2));
+    // centred on the cursor: an even-width brick goes to the side of the stud the cursor is on, so it
+    // overhangs either way (it used to always reach +x / +z, so overhanging -x / -z meant pointing past
+    // the ledge, at the floor)
+    out[a] = org + step * (a === 1 ? c : Math.round(rel - w / 2));
   }
   // a slope's top (strip or sloped face): on the strip, front edge flush with the strip's front edge
   const st = hit.slopeTop;
@@ -478,9 +482,59 @@ class Ghost {
   }
 }
 
+/** Outlines of every selected brick, as one line mesh (a selection may be hundreds of bricks). */
+class SelectionLines {
+  readonly lines: THREE.LineSegments;
+  constructor(scene: THREE.Scene) {
+    this.lines = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x40ff80, depthTest: false, transparent: true, opacity: 0.9 }));
+    this.lines.renderOrder = 4999;
+    this.lines.visible = false;
+    this.lines.frustumCulled = false;
+    scene.add(this.lines);
+  }
+  show(bricks: BrickData[]) {
+    if (!bricks.length) {
+      this.lines.visible = false;
+      return;
+    }
+    const pad = 0.05;
+    const pos = new Float32Array(bricks.length * 24 * 3);
+    let o = 0;
+    for (const b of bricks) {
+      const [fx, fy, fz] = footprint(b);
+      const x0 = b.x - pad, y0 = b.y * PLATE_HEIGHT - pad, z0 = b.z - pad;
+      const x1 = b.x + fx + pad, y1 = (b.y + fy) * PLATE_HEIGHT + pad, z1 = b.z + fz + pad;
+      const c = [[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], [x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]];
+      for (const [a, e] of [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7]]) {
+        pos.set(c[a], o);
+        pos.set(c[e], o + 3);
+        o += 6;
+      }
+    }
+    this.lines.geometry.dispose();
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    this.lines.geometry = g;
+    this.lines.visible = true;
+  }
+}
+
+/** Tools where Shift+click already means something (eyedroppers, the Copier's group): Ctrl selects there. */
+const SHIFT_ACTIONS = new Set<ToolId>(['paint', 'copy', 'surface', 'place']);
+/** Tools that act on the whole selection when a selected brick is clicked. */
+const GROUP_TOOLS = new Set<ToolId>(['move', 'delete', 'paint', 'lock', 'copy']);
+/** Tools where dragging a box over empty space selects (main.ts draws the box). */
+export const BOX_SELECT_TOOLS = new Set<ToolId>(['move', 'delete', 'paint', 'lock', 'copy', 'configure']);
+
 // ---------------------------------------------------------------------------------------------
 
 export class ToolManager {
+  /** Bricks selected for group edits: Ctrl / Shift+click, or a box dragged over empty space. */
+  readonly selection = new Set<number>();
+  /** Told when the selection changes (the Explorer shows it). */
+  onSelection: ((ids: number[]) => void) | null = null;
+  private selLines!: SelectionLines;
+  private selKey = '';
   current: ToolId = 'place';
   private outline: Outline;
   private ghost: Ghost;
@@ -535,6 +589,7 @@ export class ToolManager {
   constructor(private ctx: ToolContext) {
     this.outline = new Outline(ctx.scene);
     this.selOutline = new Outline(ctx.scene);
+    this.selLines = new SelectionLines(ctx.scene);
     this.ghost = new Ghost(ctx.scene, ctx.ghostMaterial, ctx.world);
     this.gizmo = new HandleGizmo(ctx.scene);
     // switching the Stretcher's or Mover's mode drops the selection
@@ -577,6 +632,65 @@ export class ToolManager {
   private bodySubject(): boolean {
     const b = this.stretching?.brick ?? this.pulling?.brick ?? (this.selected !== null ? this.selectedBrick() : null) ?? (this.lastBody ? this.lastHit?.brick : null);
     return !!b && this.ctx.session.inBody(b.id);
+  }
+
+  // ---------------------------------------------------------------- group selection
+
+  /** The selected bricks that still exist. */
+  selectedBricks(): Brick[] {
+    const out: Brick[] = [];
+    for (const id of [...this.selection]) {
+      const b = this.ctx.session.record(id);
+      if (b) out.push(b);
+      else this.selection.delete(id);
+    }
+    return out;
+  }
+
+  /** Select bricks (add: to what is selected; else instead of it). */
+  selectIds(ids: number[], add: boolean) {
+    if (!add) this.selection.clear();
+    for (const id of ids) this.selection.add(id);
+    this.selectionChanged();
+  }
+
+  clearSelection() {
+    if (!this.selection.size) return;
+    this.selection.clear();
+    this.selectionChanged();
+  }
+
+  private selectionChanged() {
+    this.selKey = '';
+    this.drawSelection();
+    this.onSelection?.([...this.selection]);
+    const n = this.selection.size;
+    if (n) this.ctx.status(`${n} brick${n === 1 ? '' : 's'} selected: click one to ${this.groupVerb()} them all; Esc drops the selection.`);
+  }
+
+  private groupVerb(): string {
+    return { move: 'move', delete: 'delete', paint: 'paint', lock: 'lock or anchor', copy: 'copy' }[this.current as string] ?? 'move, delete, paint or copy';
+  }
+
+  /** Redraw the selection's outlines if it (or the level) changed. */
+  private drawSelection() {
+    const key = this.selection.size ? `${this.ctx.session.revision}:${[...this.selection].join(',')}` : '';
+    if (key === this.selKey) return;
+    this.selKey = key;
+    this.selLines.show(this.selection.size ? this.selectedBricks().filter((b) => !this.ctx.session.inBody(b.id)) : []);
+  }
+
+  /** Delete every selected brick that is not locked (one undo step). True if any went. */
+  deleteSelection(): boolean {
+    const ids = this.selectedBricks().filter((b) => !this.locked(b)).map((b) => b.id);
+    if (!ids.length) return false;
+    const ok = this.ctx.session.remove(ids);
+    if (ok) {
+      this.ctx.status(`Deleted ${ids.length} brick${ids.length === 1 ? '' : 's'}.`);
+      this.selection.clear();
+      this.selectionChanged();
+    }
+    return ok;
   }
 
   /** Esc / empty click: drop the selection (axis modes). */
@@ -813,6 +927,7 @@ export class ToolManager {
     this.lastHit = hit;
     this.outline.show(null, 0);
     this.ghost.hide();
+    this.drawSelection();
 
     // axis modes: handles on the selected brick
     const kind = this.axisKind();
@@ -885,11 +1000,30 @@ export class ToolManager {
     return !!b?.locked && this.ctx.session.enforceLocks;
   }
 
-  pointerDown(shift: boolean) {
+  pointerDown(shift: boolean, ctrl = false) {
     const ctx = this.ctx;
     const hit = this.lastHit;
     const b = hit?.brick ?? null;
     const lockedMsg = () => ctx.status('That brick is locked.');
+
+    // Ctrl+click (and Shift+click where Shift means nothing else) adds bricks to the selection
+    const selectClick = ctrl || (shift && !SHIFT_ACTIONS.has(this.current));
+    if (selectClick && this.current !== 'place' && !this.axisKind()) {
+      if (b && !this.lastFigure) {
+        if (ctrl && this.selection.has(b.id)) this.selection.delete(b.id);
+        else this.selection.add(b.id);
+        this.selectionChanged();
+        if (!this.selection.size) ctx.status('Nothing selected.');
+      }
+      return;
+    }
+    // a click on a selected brick: the tool works on the whole selection
+    if (b && this.selection.size > 1 && this.selection.has(b.id) && GROUP_TOOLS.has(this.current) && !(this.current === 'move' && this.axisKind()) && !shift) {
+      if (this.groupAction(b)) return;
+    } else if (this.selection.size && !selectClick) {
+      // a plain click elsewhere drops the selection (then the tool does its usual thing)
+      this.clearSelection();
+    }
 
     // axis modes: grab a handle of the selected brick, or select / deselect with a click
     const kind = this.axisKind();
@@ -1007,10 +1141,12 @@ export class ToolManager {
           });
           ctx.status(loose ? 'Loose: gravity will move it.' : 'Anchored.');
         } else {
-          ctx.session.update(b.id, (d) => {
-            d.locked = !d.locked;
+          const wasLocked = !!b.locked;
+          const done = ctx.session.update(b.id, (d) => {
+            d.locked = !wasLocked;
           });
-          ctx.status(b.locked ? 'Unlocked.' : 'Locked: players cannot pick it up or change it.');
+          if (!done) ctx.status(wasLocked ? 'Could not unlock that brick.' : 'Could not lock that brick.');
+          else ctx.status(wasLocked ? 'Unlocked.' : 'Locked: players cannot pick it up or change it.');
         }
         break;
       case 'configure':
@@ -1037,6 +1173,75 @@ export class ToolManager {
       }
     }
     this.refresh();
+  }
+
+  /** A tool on every selected brick (clicked: one of them). False: nothing done (the usual click goes on). */
+  private groupAction(clicked: Brick): boolean {
+    const ctx = this.ctx;
+    const all = this.selectedBricks();
+    const free = all.filter((x) => !this.locked(x));
+    // (the Lock tool works on locked bricks: that is how they are unlocked)
+    if (!free.length && this.current !== 'lock') {
+      ctx.status('Those bricks are locked.');
+      return true;
+    }
+    switch (this.current) {
+      case 'move': {
+        const lifted = ctx.session.lift(free.map((x) => x.id));
+        this.moving = { lifted, stamp: makeStamp(lifted), target: null };
+        this.refresh();
+        return true;
+      }
+      case 'delete': {
+        const f = this.frameOf(clicked);
+        if (ctx.session.remove(free.map((x) => x.id))) {
+          ctx.onDeleted?.(clicked, f);
+          ctx.status(`Deleted ${free.length} bricks.`);
+          this.selection.clear();
+          this.selectionChanged();
+        }
+        return true;
+      }
+      case 'paint': {
+        const color = ctx.state.color;
+        const opacity = ctx.state.opacity;
+        ctx.session.batch([], free.map((x) => [x.id, (d: BrickData) => {
+          d.color = color;
+          d.opacity = opacity;
+        }] as [number, (d: BrickData) => void]));
+        ctx.status(`Painted ${free.length} bricks.`);
+        return true;
+      }
+      case 'lock': {
+        if (ctx.state.lockMode === 'anchor') {
+          const loose = clicked.anchored !== false;
+          ctx.session.batch([], all.map((x) => [x.id, (d: BrickData) => {
+            if (loose) d.anchored = false;
+            else delete d.anchored;
+          }] as [number, (d: BrickData) => void]));
+          ctx.status(loose ? `${all.length} bricks loose.` : `${all.length} bricks anchored.`);
+        } else {
+          const lock = !clicked.locked;
+          ctx.session.batch([], all.map((x) => [x.id, (d: BrickData) => {
+            d.locked = lock;
+          }] as [number, (d: BrickData) => void]));
+          ctx.status(lock ? `Locked ${all.length} bricks.` : `Unlocked ${all.length} bricks.`);
+        }
+        return true;
+      }
+      case 'copy': {
+        this.stamp = anchorCopiedSpecials(makeStamp(all));
+        ctx.status(`Copied ${all.length} bricks.`);
+        ctx.setTool('place');
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /** The brick under the cursor now (null: nothing, or a figure). */
+  hoverBrick(): Brick | null {
+    return this.lastFigure ? null : (this.lastHit?.brick ?? null);
   }
 
   pointerUp() {

@@ -367,7 +367,7 @@ export function createLiveAdapter(net: OctabrixNet = new OctabrixNet()): OnlineA
     async browseLevels(q: LevelQuery): Promise<MenuLevelPage> {
       try {
         const sort = q.sort === 'name' ? 'name' : q.sort === 'new' ? 'new' : 'plays';
-        const r = await net.browseLevels({ sort, q: q.search.trim(), page: q.page });
+        const r = await net.browseLevels({ sort, q: q.search.trim(), page: q.page, kind: q.kind ?? 'all' });
         return {
           page: r.page,
           more: r.more,
@@ -382,6 +382,7 @@ export function createLiveAdapter(net: OctabrixNet = new OctabrixNet()): OnlineA
               likes: 0,
               bricks: l.bricks,
               thumb: l.thumb ? net.thumbnailUrl(l.code) : null,
+              scripted: l.scripted === true,
             }),
           ),
         };
